@@ -1,0 +1,31 @@
+name: Download counts
+# Writes GitHub's own totals down once a day, in downloads.csv on the branch "stats". See scripts/note-downloads.py.
+on:
+  schedule:
+    - cron: "40 23 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: downloads
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq 'add' > "$RUNNER_TEMP/releases.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin stats; then
+            git worktree add "$RUNNER_TEMP/stats" -B stats origin/stats
+          else
+            git worktree add --detach "$RUNNER_TEMP/stats"
+            cd "$RUNNER_TEMP/stats" && git checkout --orphan stats && git rm -rfq . && cd -
+          fi
+          python3 scripts/note-downloads.py "$RUNNER_TEMP/releases.json" "$RUNNER_TEMP/stats/downloads.csv"
+          cd "$RUNNER_TEMP/stats"
+          git add downloads.csv
+          git diff --cached --quiet || { git commit -qm "Download counts"; git push origin stats; }
