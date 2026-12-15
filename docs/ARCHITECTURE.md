@@ -45,6 +45,10 @@ The new database is written to a temporary file and renamed into place, so a cra
 
 When the address is not in a list, the connection filter looks at the name the app asked for, if macOS knows it. `SiteNames.swift` has the endings of each country and a short list of Russian services with another ending. The filter never reads name lookups or traffic to find a name. The packet filter sees no names. The user can turn this off in Settings.
 
+## Unblocked sites
+
+The user can let a site or an address through from the log. That choice is stored with the countries, in the root-owned folder, and goes for every app. A name includes the names under it. The connection filter checks it first and passes the address on to the packet filter. "Block again" cuts open connections too.
+
 ## When does it say "Protection active"?
 
 Only when all of this is true:
@@ -58,7 +62,7 @@ Only when all of this is true:
 
 - Settings, lists and log are in `/Library/Application Support/Ruzzhound`, owned by root and unreadable to other users.
 - The app and the extension talk over XPC. Each side requires the other to be signed by the same team with the expected identifier.
-- The app can only ask for status, log, country choice, an update, clearing the log, and erasing Ruzzhound's own data. There is no command that takes a path, a URL or a shell argument.
+- The app can only ask for status, log, the choice of countries and unblocked sites, an update, clearing the log, and erasing Ruzzhound's own data. There is no command that takes a path, a URL or a shell argument.
 
 ## Fail open
 

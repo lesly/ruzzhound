@@ -139,11 +139,30 @@ import Testing
         defer { try? FileManager.default.removeItem(at: url) }
         #expect(Policy().countries == [.russia, .belarus])
         #expect(try JSONDecoder().decode(Policy.self, from: Data(#"{"countries":["RU"]}"#.utf8)) == Policy(countries: [.russia]))
-        let policy = Policy(countries: [.iran, .northKorea])
+        let policy = Policy(countries: [.iran, .northKorea], usesSiteNames: false, unblocked: ["example.ru"])
         try policy.write(to: url)
         #expect(try Policy(contentsOf: url) == policy)
         try Data("{".utf8).write(to: url)
         #expect(throws: (any Error).self) { try Policy(contentsOf: url) }
+    }
+}
+
+@Suite struct UnblockTests {
+    @Test func includesNamesUnderTheSite() {
+        let policy = Policy(unblocked: ["Example.RU."])
+        for name in ["example.ru", "EXAMPLE.ru.", "api.example.ru", "a.b.example.ru"] { #expect(policy.isUnblocked(name), "\(name)") }
+        for name in ["ru", "other.ru", "notexample.ru", "example.ru.com", "77.88.8.8"] { #expect(!policy.isUnblocked(name), "\(name)") }
+        #expect(!Policy(unblocked: ["api.example.ru"]).isUnblocked("example.ru"))
+    }
+
+    @Test func worksForAddresses() {
+        var policy = Policy()
+        policy.setUnblocked("77.88.8.8", true)
+        policy.setUnblocked("2A02:6B8:0::FEED:0FF", true)
+        #expect(policy.isUnblocked("77.88.8.8") && policy.isUnblocked("2a02:6b8::feed:ff"))
+        #expect(!policy.isUnblocked("77.88.8.1") && !policy.isUnblocked("8.8"))
+        policy.setUnblocked("77.88.8.8", false)
+        #expect(!policy.isUnblocked("77.88.8.8"))
     }
 }
 
