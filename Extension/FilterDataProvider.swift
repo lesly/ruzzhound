@@ -39,10 +39,16 @@ final class FilterDataProvider: NEFilterDataProvider {
 
         let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)
         FilterEngine.shared.record(BlockedEvent(
-            kind: .connection, app: app?.name, appPath: app?.path, address: address.description, country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol),
+            kind: .connection, app: app?.name, appPath: app?.path, host: siteName(of: flow), address: address.description, country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol),
             port: UInt16(endpoint.port)))
         return .drop()
     }
+}
+
+/// The name the app asked for. macOS knows it when the app uses Apple's networking, and leaves it out otherwise.
+private func siteName(of flow: NEFilterSocketFlow) -> String? {
+    guard let name = flow.remoteHostname, !name.isEmpty, IPAddress(name) == nil else { return nil }
+    return String(name.prefix(253))
 }
 
 /// Safari.app for a process inside it (helpers included), or the executable itself for command line tools.

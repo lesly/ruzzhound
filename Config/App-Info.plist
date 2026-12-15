@@ -15,4 +15,9 @@
 <key>LSUIElement</key><true/>
 <key>NSHumanReadableCopyright</key><string>Open source under the MIT License.</string>
 <key>NSSystemExtensionUsageDescription</key><string>Ruzzhound uses a network filter to block outgoing connections to the countries you choose.</string>
+<key>SUFeedURL</key><string>https://github.com/lesly/ruzzhound/releases/latest/download/appcast.xml</string>
+<key>SUPublicEDKey</key><string>C+0wWeG140ov2a96BUqSrWFxugYAEL1gprZjVGn6rXE=</string>
+<key>SUEnableAutomaticChecks</key><true/>
+<key>SURequireSignedFeed</key><true/>
+<key>SUVerifyUpdateBeforeExtraction</key><true/>
 </dict></plist>

@@ -1,13 +1,16 @@
-/// Destination, protocol and port of one IP packet. Reads headers only, never the payload.
+/// Destination, protocol, port and size of one IP packet. Reads headers only, never the content.
 public struct PacketHeader: Equatable, Sendable {
     public var destination: IPAddress
     public var transport: UInt8
     public var port: UInt16?
+    /// The packet carries content, judged by the lengths in its headers.
+    public var carriesData = false
 
-    init(destination: IPAddress, transport: UInt8, port: UInt16?) {
+    init(destination: IPAddress, transport: UInt8, port: UInt16?, carriesData: Bool = false) {
         self.destination = destination
         self.transport = transport
         self.port = port
+        self.carriesData = carriesData
     }
 
     /// `frame` starts at the link layer. Returns nil for anything without a complete IP header (ARP, truncated frames).
@@ -40,6 +43,8 @@ public struct PacketHeader: Equatable, Sendable {
         // Only the first fragment carries ports.
         let isFirstFragment = (UInt16(packet[6]) << 8 | UInt16(packet[7])) & 0x1fff == 0
         port = isFirstFragment ? packet.port(of: transport, at: headerLength) : nil
+        carriesData = packet.hasContent(
+            of: transport, at: headerLength, end: Int(UInt16(packet[2]) << 8 | UInt16(packet[3])))
     }
 
     private init?(ipv6 packet: UnsafeRawBufferPointer) {
@@ -54,6 +59,8 @@ public struct PacketHeader: Equatable, Sendable {
         }
         transport = next
         port = packet.port(of: next, at: offset)
+        carriesData = packet.hasContent(
+            of: next, at: offset, end: 40 + Int(UInt16(packet[4]) << 8 | UInt16(packet[5])))
     }
 }
 
@@ -64,5 +71,14 @@ private extension UnsafeRawBufferPointer {
 
     func port(of transport: UInt8, at offset: Int) -> UInt16? {
         transport == 6 || transport == 17 ? uint16(at: offset + 2) : nil
+    }
+
+    /// Compares where the TCP or UDP header ends with where the packet ends. `end` comes from the IP header.
+    func hasContent(of transport: UInt8, at offset: Int, end: Int) -> Bool {
+        switch transport {
+        case 6 where count > offset + 12: end > offset + Int(self[offset + 12] >> 4) * 4
+        case 17: end > offset + 8
+        default: false
+        }
     }
 }

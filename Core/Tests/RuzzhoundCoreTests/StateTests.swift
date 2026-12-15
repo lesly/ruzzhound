@@ -20,6 +20,25 @@ import Testing
         #expect(parse(macs + [0x86, 0xdd] + packet) == PacketHeader(destination: IPAddress("2a02:6b8::1")!, transport: 17, port: 53))
     }
 
+    @Test func tellsContentFromEmptyPackets() {
+        func tcp(total: UInt8, flags: UInt8 = 0x10) -> Bool? {
+            var packet = tcp4 + [UInt8](repeating: 0, count: 8) + [0x50, flags] + [UInt8](repeating: 0, count: 60)
+            packet[3] = total
+            return parse(macs + [8, 0] + packet)?.carriesData
+        }
+        #expect(tcp(total: 40) == false)  // 20 bytes IP + 20 bytes TCP
+        #expect(tcp(total: 41) == true)
+        var udp = tcp4
+        udp[9] = 17
+        udp[3] = 28
+        #expect(parse(macs + [8, 0] + udp)?.carriesData == false)
+        udp[3] = 60
+        #expect(parse(macs + [8, 0] + udp)?.carriesData == true)
+        var ping = tcp4
+        ping[9] = 1
+        #expect(parse(macs + [8, 0] + ping)?.carriesData == false)
+    }
+
     @Test func ignoresPortsInLaterFragments() {
         var packet = tcp4
         packet[7] = 8
@@ -57,6 +76,27 @@ import Testing
         #expect(log.events.map(\.count) == [2, 1, 1])
         #expect(log.today(now: start + 100) == (3, 1))
         #expect(Set(log.events.map(\.id)).count == 3)
+    }
+
+    @Test func describesInPlainWords() {
+        var web = event()
+        #expect(web.purpose == "Web, encrypted" && web.outcome == "Nothing was sent" && web.destination == "77.88.8.8")
+        web.host = "example.ru"
+        web.port = 80
+        #expect(web.purpose == "Web, not encrypted" && web.destination == "example.ru")
+        var log = BlockLog()
+        log.record(event(kind: .packet))
+        #expect(log.events[0].outcome == "Cut off")
+        var full = event(kind: .packet, after: 5)
+        full.carriedData = true
+        log.record(full)
+        #expect(log.events.count == 1 && log.events[0].outcome == "Cut off while sending data")
+    }
+
+    /// A log saved by an older version has no site name and no size.
+    @Test func readsOlderLogs() throws {
+        let old = #"{"id":1,"kind":"packet","date":0,"address":"77.88.8.8","country":"RU","transport":6,"port":443,"count":2}"#
+        #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(old.utf8)).outcome == "Cut off")
     }
 
     @Test func totalsRestartEachDay() {

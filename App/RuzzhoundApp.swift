@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if DebugCommands.runIfAsked(model: model) { return }
         #endif
         UNUserNotificationCenter.current().delegate = self
+        AppUpdater.shared.start()
         Task {
             await model.start()
             if model.needsSetup { WindowPresenter.shared.show(.setup, model: model) }

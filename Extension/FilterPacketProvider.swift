@@ -2,7 +2,7 @@ import RuzzhoundCore
 import NetworkExtension
 
 /// Catches what the connection filter never sees: connections opened before protection started or before a country was
-/// switched on, and protocols other than TCP and UDP.
+/// switched on, and protocols other than TCP and UDP. Looks at headers only.
 final class FilterPacketProvider: NEFilterPacketProvider {
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {
         packetHandler = { _, _, direction, bytes, length in
@@ -12,7 +12,7 @@ final class FilterPacketProvider: NEFilterPacketProvider {
             else { return .allow }
             FilterEngine.shared.record(BlockedEvent(
                 kind: .packet, address: packet.destination.description, country: country, transport: packet.transport,
-                port: packet.port))
+                port: packet.port, carriedData: packet.carriesData))
             return .drop
         }
         FilterEngine.shared.setPacketFilter(running: true)
