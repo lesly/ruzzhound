@@ -1,0 +1,217 @@
+import AppKit
+import RuzzhoundCore
+import ServiceManagement
+
+/// What the interface shows and does. `protection` always comes from what macOS and the extension report.
+@MainActor
+final class AppModel: ObservableObject {
+    @Published private(set) var protection = Protection.starting
+    @Published private(set) var status: FilterStatus?
+    @Published private(set) var events: [BlockedEvent] = []
+    @Published private(set) var isUpdatingLists = false
+    @Published private(set) var isLaunchedAtLogin = SMAppService.mainApp.status == .enabled
+    @Published var errorMessage: String?
+
+    /// What the user just asked for, shown until macOS has answered.
+    @Published private var requestedProtection: Bool?
+
+    private var installation = ExtensionInstaller.State()
+    private var isEnabled = false
+    private var isInstalling = false
+    private var startingUntil = Date.distantPast
+    private var isUninstalling = false
+    private var visibleViews = 0
+    private var refreshLoop: Task<Void, Never>?
+    private let notifier = Notifier()
+
+    var isInApplicationsFolder: Bool { Bundle.main.bundlePath.hasPrefix("/Applications/") }
+    var needsSetup: Bool { !installation.isInstalled }
+    /// Follows the filter's configuration, so the switch never claims more than macOS accepted.
+    var isProtectionOn: Bool { isEnabled && installation.isInstalled }
+
+    init() {}
+
+    #if DEBUG
+    /// Made-up data for DebugSnapshots. Never refreshes.
+    init(sample protection: Protection) {
+        isUninstalling = true
+        self.protection = protection
+        isEnabled = protection != .paused
+        installation.isInstalled = protection != .permissionRequired
+        status = FilterStatus(
+            version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: Date(), policy: Policy(),
+            databaseUpdated: Date() - 3 * 3600, blockedConnectionsToday: 12, blockedPacketsToday: 3)
+        events = [("Safari", "77.88.8.8", 6, 443), ("Telegram", "5.255.255.70", 17, 443), (nil, "87.240.132.72", 1, nil)]
+            .enumerated().map { index, row in
+                BlockedEvent(
+                    id: index, kind: row.0 == nil ? .packet : .connection, app: row.0, address: row.1, country: .russia,
+                    transport: UInt8(row.2), port: row.3)
+            }
+    }
+    #endif
+
+    /// Moves at once on a click, then follows what macOS reports.
+    var isSwitchOn: Bool { requestedProtection ?? isProtectionOn }
+
+    func start() async {
+        await refresh()
+        await updateExtensionIfNeeded()
+        startRefreshLoop()
+    }
+
+    // MARK: Refresh
+
+    func viewAppeared() {
+        guard !isUninstalling else { return }
+        visibleViews += 1
+        startRefreshLoop()
+    }
+
+    func viewDisappeared() { visibleViews = max(0, visibleViews - 1) }
+
+    /// Every 2 seconds while a window is open, otherwise once a minute to keep the icon honest. Local calls only.
+    private func startRefreshLoop() {
+        refreshLoop?.cancel()
+        refreshLoop = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                await refresh()
+                let isBusy = visibleViews > 0 || protection == .starting || protection == .permissionRequired
+                try? await Task.sleep(for: .seconds(isBusy ? 2 : 60), tolerance: .seconds(isBusy ? 0.5 : 15))
+            }
+        }
+    }
+
+    func refresh() async {
+        guard !isUninstalling else { return }
+        if let state = try? await ExtensionInstaller.state() { installation = state }
+        if let enabled = try? await FilterConfiguration.isEnabled() { isEnabled = enabled }
+
+        var fresh: FilterStatus?
+        if installation.isInstalled {
+            // Also answers while paused, so the country choice and the log stay visible.
+            fresh = try? await FilterClient.status()
+            let passed = fresh?.selfTestPassed ?? .distantPast
+            if fresh?.connectionFilterRunning == true, abs(passed.timeIntervalSinceNow) > 5 * 60 {
+                await SelfTest.run()
+                fresh = try? await FilterClient.status()
+            }
+            if let latest = try? await FilterClient.events(), latest != events { events = latest }
+        }
+        if let fresh { status = fresh }
+        protection = Protection(
+            isInstalled: installation.isInstalled, needsApproval: installation.needsApproval, isEnabled: isEnabled,
+            isStarting: Date() < startingUntil, status: fresh)
+        notifier.update(protection: protection, events: events)
+    }
+
+    // MARK: Protection
+
+    func setProtection(_ on: Bool) async {
+        requestedProtection = on
+        defer { requestedProtection = nil }
+        await perform {
+            if on {
+                if !self.installation.isInstalled { try await self.install() }
+                self.startingUntil = Date() + 20
+                try await FilterConfiguration.setEnabled(true)
+            } else {
+                try await FilterConfiguration.setEnabled(false)
+            }
+        }
+    }
+
+    private func install() async throws {
+        guard !isInstalling else { return }
+        isInstalling = true
+        defer { isInstalling = false }
+        try await ExtensionInstaller.install { [weak self] in
+            guard let self else { return }
+            installation.needsApproval = true
+            protection = .permissionRequired
+        }
+        installation = try await ExtensionInstaller.state()
+    }
+
+    /// A newer app brings a newer extension. macOS swaps it without asking again.
+    private func updateExtensionIfNeeded() async {
+        let bundled = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        guard installation.isInstalled, installation.version != bundled else { return }
+        startingUntil = Date() + 20
+        await perform { try await self.install() }
+    }
+
+    func setCountry(_ country: Country, blocked: Bool) async {
+        var policy = status?.policy ?? Policy()
+        if blocked { policy.countries.insert(country) } else { policy.countries.remove(country) }
+        // The switch moves at once. The refresh in perform() puts the real value back if the change failed.
+        status?.policy = policy
+        await perform { try await FilterClient.set(policy) }
+    }
+
+    // MARK: Lists and log
+
+    func updateLists() async {
+        isUpdatingLists = true
+        await perform { try await FilterClient.updateDatabase() }
+        isUpdatingLists = false
+    }
+
+    func clearLog() async {
+        await perform {
+            try await FilterClient.clearLog()
+            self.events = []
+        }
+    }
+
+    // MARK: Settings
+
+    func setLaunchAtLogin(_ on: Bool) async {
+        await perform {
+            if on { try SMAppService.mainApp.register() } else { try await SMAppService.mainApp.unregister() }
+        }
+        isLaunchedAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    /// Removes the filter, its data and the extension, then moves the app to the Trash. Other apps' filters are untouched.
+    func uninstall() async {
+        isUninstalling = true
+        do {
+            // The filter goes first, so macOS does not start the extension again while its data is being deleted.
+            try await FilterConfiguration.remove()
+            if installation.isInstalled {
+                try? await FilterClient.eraseData()
+                try await ExtensionInstaller.uninstall()
+            }
+        } catch is ExtensionInstaller.NeedsRestart {
+            // The extension is already off. macOS deletes it at the next restart.
+        } catch {
+            isUninstalling = false
+            errorMessage = "Ruzzhound was not removed. \(error.localizedDescription)"
+            await refresh()
+            return
+        }
+        try? await SMAppService.mainApp.unregister()
+        UserDefaults.standard.removePersistentDomain(forName: Identity.appID)
+        _ = try? await NSWorkspace.shared.recycle([Bundle.main.bundleURL])
+        NSApp.terminate(nil)
+    }
+
+    private func perform(_ action: @escaping () async throws -> Void) async {
+        errorMessage = nil
+        do { try await action() } catch { errorMessage = describe(error) }
+        await refresh()
+    }
+
+    private func describe(_ error: Error) -> String {
+        if let failure = error as? DatabaseUpdater.Failure { return failure.description }
+        let error = error as NSError
+        if error.domain == "OSSystemExtensionErrorDomain", error.code == 3 {
+            return "Move Ruzzhound to your Applications folder, then open it again."
+        }
+        if error.domain == "NEFilterErrorDomain", error.code == 5 {
+            return "macOS needs your permission to filter network traffic. Turn protection on again and choose Allow."
+        }
+        return error.localizedDescription
+    }
+}

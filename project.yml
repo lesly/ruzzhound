@@ -1,0 +1,63 @@
+name: Ruzzhound
+options:
+  bundleIdPrefix: com.leslygarreau
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 8YHJ6KMT8P
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "5.0"
+    DEAD_CODE_STRIPPING: YES
+packages:
+  RuzzhoundCore:
+    path: Core
+targets:
+  Ruzzhound:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: ["**/CLAUDE.md"]
+    dependencies:
+      - package: RuzzhoundCore
+      - target: RuzzhoundFilter
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/SystemExtensions
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.leslygarreau.ruzzhound
+        PRODUCT_NAME: Ruzzhound
+        INFOPLIST_FILE: Config/App-Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Config/App.entitlements
+  RuzzhoundFilter:
+    type: system-extension
+    platform: macOS
+    sources:
+      - path: Extension
+        excludes: ["**/CLAUDE.md"]
+    dependencies:
+      - package: RuzzhoundCore
+      - sdk: NetworkExtension.framework
+      - sdk: libbsm.tbd
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.leslygarreau.ruzzhound.filter
+        PRODUCT_NAME: com.leslygarreau.ruzzhound.filter
+        PRODUCT_MODULE_NAME: RuzzhoundFilter
+        INFOPLIST_FILE: Config/Extension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Extension.entitlements
+        SKIP_INSTALL: YES
+schemes:
+  Ruzzhound:
+    build:
+      targets:
+        Ruzzhound: all

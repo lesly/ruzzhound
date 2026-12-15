@@ -1,0 +1,118 @@
+import Foundation
+import Testing
+@testable import RuzzhoundCore
+
+@Suite struct PacketTests {
+    private func parse(_ bytes: [UInt8]) -> PacketHeader? { bytes.withUnsafeBytes { PacketHeader(ethernetFrame: $0) } }
+    private let macs = [UInt8](repeating: 0, count: 12)
+    private let tcp4: [UInt8] = [0x45, 0, 0, 40, 0, 0, 0x40, 0, 64, 6, 0, 0, 192, 168, 1, 2, 77, 88, 8, 8, 0xc0, 0, 1, 0xbb]
+
+    @Test func readsIPv4() {
+        let header = parse(macs + [8, 0] + tcp4)
+        #expect(header == PacketHeader(destination: IPAddress("77.88.8.8")!, transport: 6, port: 443))
+        #expect(parse(macs + [0x81, 0, 0, 5, 8, 0] + tcp4) == header)
+    }
+
+    @Test func readsIPv6WithExtensionHeader() {
+        var packet: [UInt8] = [0x60, 0, 0, 0, 0, 12, 0, 64] + [UInt8](repeating: 0, count: 16)
+        packet += [0x2a, 2, 6, 0xb8] + [UInt8](repeating: 0, count: 11) + [1]
+        packet += [17, 0, 0, 0, 0, 0, 0, 0] + [0xc0, 0, 0, 53]
+        #expect(parse(macs + [0x86, 0xdd] + packet) == PacketHeader(destination: IPAddress("2a02:6b8::1")!, transport: 17, port: 53))
+    }
+
+    @Test func ignoresPortsInLaterFragments() {
+        var packet = tcp4
+        packet[7] = 8
+        #expect(parse(macs + [8, 0] + packet)?.port == nil)
+    }
+
+    @Test func survivesTruncatedFrames() {
+        let frame = macs + [8, 0] + tcp4
+        for size in 0..<34 { #expect(parse(Array(frame.prefix(size))) == nil, "\(size)") }
+        #expect(parse(macs + [8, 6] + tcp4) == nil)
+        #expect(parse(macs + [8, 0, 0x41] + tcp4.dropFirst()) == nil)
+    }
+
+    @Test func survivesRandomBytes() {
+        for _ in 0..<20_000 {
+            let bytes = (0..<Int.random(in: 0...90)).map { _ in UInt8.random(in: 0...255) }
+            _ = parse(bytes)
+            _ = bytes.withUnsafeBytes { PacketHeader(ipPacket: $0) }
+        }
+    }
+}
+
+@Suite struct LogTests {
+    private let start = Date(timeIntervalSince1970: 1_790_000_000)
+    private func event(_ address: String = "77.88.8.8", kind: BlockedEvent.Kind = .connection, after seconds: TimeInterval = 0) -> BlockedEvent {
+        BlockedEvent(kind: kind, date: start + seconds, app: "Safari", address: address, country: .russia, transport: 6, port: 443)
+    }
+
+    @Test func mergesRepeatsAndCountsKindsApart() {
+        var log = BlockLog()
+        log.record(event())
+        log.record(event(after: 10))
+        log.record(event(kind: .packet, after: 20))
+        log.record(event(after: 100))
+        #expect(log.events.map(\.count) == [2, 1, 1])
+        #expect(log.today(now: start + 100) == (3, 1))
+        #expect(Set(log.events.map(\.id)).count == 3)
+    }
+
+    @Test func totalsRestartEachDay() {
+        var log = BlockLog()
+        log.record(event())
+        #expect(log.today(now: start + 86_400) == (0, 0))
+        log.record(event(after: 86_400))
+        #expect(log.today(now: start + 86_400) == (1, 0))
+    }
+
+    @Test func keepsWithinLimits() {
+        var log = BlockLog()
+        for i in 0..<1_200 { log.record(event("77.88.\(i / 256).\(i % 256)")) }
+        #expect(log.events.count == BlockLog.maxEvents)
+        #expect(log.events.last?.address == "77.88.4.175")
+        log.record(event(after: BlockLog.maxAge + 1))
+        #expect(log.events.count == 1)
+        log.clear()
+        #expect(log.events.isEmpty && log.today(now: start + BlockLog.maxAge + 1) == (0, 0))
+    }
+}
+
+@Suite struct PolicyTests {
+    @Test func survivesSaveAndLoad() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ruzzhound-policy-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(Policy().countries == [.russia, .belarus])
+        let policy = Policy(countries: [.iran, .northKorea])
+        try policy.write(to: url)
+        #expect(try Policy(contentsOf: url) == policy)
+        try Data("{".utf8).write(to: url)
+        #expect(throws: (any Error).self) { try Policy(contentsOf: url) }
+    }
+}
+
+@Suite struct ProtectionTests {
+    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+    private func state(_ change: (inout FilterStatus?) -> Void = { _ in }, approval: Bool = false, installed: Bool = true, enabled: Bool = true, starting: Bool = false) -> Protection {
+        var status: FilterStatus? = FilterStatus(version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: now - 60, policy: Policy(), databaseUpdated: now)
+        change(&status)
+        return Protection(isInstalled: installed, needsApproval: approval, isEnabled: enabled, isStarting: starting, status: status, now: now)
+    }
+    private func isProblem(_ state: Protection) -> Bool { if case .problem = state { true } else { false } }
+
+    @Test func activeOnlyWhenEverythingIsConfirmed() {
+        #expect(state() == .active)
+        #expect(state(enabled: false) == .paused)
+        #expect(state(approval: true) == .permissionRequired)
+        #expect(state(installed: false) == .permissionRequired)
+        #expect(state({ $0 = nil }, starting: true) == .starting)
+        #expect(isProblem(state({ $0 = nil })))
+        #expect(isProblem(state({ $0?.connectionFilterRunning = false })))
+        #expect(isProblem(state({ $0?.selfTestPassed = nil })))
+        #expect(isProblem(state({ $0?.selfTestPassed = now - 16 * 60 })))
+        #expect(isProblem(state({ $0?.policy.countries = [] })))
+        #expect(isProblem(state({ $0?.databaseUpdated = nil })))
+        #expect(isProblem(state({ $0?.databaseUpdated = now - 15 * 86_400 })))
+    }
+}

@@ -1,0 +1,26 @@
+.build/
+DerivedData/
+*.xcodeproj
+xcuserdata/
+.DS_Store
+.claude/settings.local.json
+Core/.build/
+signing/
+*.p12
+*.provisionprofile
+
+# Notes the claude-mem plugin writes into source folders
+/App/**/CLAUDE.md
+/Extension/**/CLAUDE.md
+/Core/**/CLAUDE.md
+/Config/**/CLAUDE.md
+/scripts/**/CLAUDE.md
+/docs/**/CLAUDE.md
+/second-brain/**/CLAUDE.md
+
+# Private working notes, not part of the public project
+/second-brain/
+/BRIEF.md
+/CLAUDE.md
+/AGENTS.md
+/.claude/
