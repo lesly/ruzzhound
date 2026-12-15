@@ -11,8 +11,8 @@ public enum Protection: Equatable, Sendable {
     /// Lists older than this still block, but the user should know that updates keep failing.
     public static let staleAfter: TimeInterval = 14 * 24 * 60 * 60
 
-    /// The app repeats its self test every few minutes. An older pass no longer proves anything.
-    public static let selfTestValidFor: TimeInterval = 15 * 60
+    /// The app repeats its self test every few minutes. Older proof that the filter works no longer counts.
+    public static let proofValidFor: TimeInterval = 15 * 60
 
     public init(
         isInstalled: Bool, needsApproval: Bool, isEnabled: Bool, isStarting: Bool, status: FilterStatus?,
@@ -37,9 +37,9 @@ public enum Protection: Equatable, Sendable {
     private static func filterProblem(_ status: FilterStatus?, _ now: Date) -> String? {
         guard let status else { return "The network filter is not answering." }
         guard status.connectionFilterRunning else { return "The network filter is not running." }
-        guard let passed = status.selfTestPassed, abs(now.timeIntervalSince(passed)) < selfTestValidFor else {
-            return "The network filter did not pass its self test."
+        let hasProof = [status.selfTestPassed, status.connectionSeen].contains {
+            $0.map { abs(now.timeIntervalSince($0)) < proofValidFor } ?? false
         }
-        return nil
+        return hasProof ? nil : "The network filter does not see any connections."
     }
 }

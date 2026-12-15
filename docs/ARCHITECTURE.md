@@ -42,7 +42,7 @@ Only when all of this is true:
 
 1. macOS reports the extension as installed and the filter as enabled.
 2. The extension answers and says its connection filter is running.
-3. The self test passed in the last 15 minutes. The app opens a connection to `192.0.2.77`, an address reserved for documentation that leads nowhere, and the filter must catch it.
+3. In the last 15 minutes the filter caught the self test or judged another connection. For the self test, the app opens a connection to `192.0.2.77`, an address reserved for documentation that leads nowhere. Another firewall can stop that test before it reaches Ruzzhound, so any other connection the filter has judged counts as proof too.
 4. At least one country is selected and valid lists are loaded.
 
 ## Security

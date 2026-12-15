@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import RuzzhoundCore
 import UserNotifications
 
@@ -10,6 +10,8 @@ final class Notifier {
     private var failedChecks = 0
     private var wasActive = false
     private var lastEventID: Int?
+    private var lastNotice: [String: Date] = [:]
+    private static let quietTime: TimeInterval = 60 * 60
 
     static func requestPermission() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
@@ -31,19 +33,46 @@ final class Notifier {
             failedChecks = 0
         }
 
-        let newest = events.last { $0.kind == .connection }
-        defer { lastEventID = newest?.id ?? lastEventID }
-        guard UserDefaults.standard.bool(forKey: Self.blockedKey), let lastEventID, let newest, newest.id > lastEventID
-        else { return }
-        send(
-            title: "Connection to \(newest.country.name) blocked",
-            body: "\(newest.app ?? "An app") tried to reach \(newest.address).", id: "blocked")
+        let previousID = lastEventID
+        lastEventID = events.last?.id ?? lastEventID
+        // Nothing to compare with on the first look: those events are old news.
+        guard UserDefaults.standard.bool(forKey: Self.blockedKey), let previousID else { return }
+        for event in events where event.id > previousID && event.kind == .connection { announce(event) }
     }
 
-    private func send(title: String, body: String, id: String) {
+    /// Some apps try again every minute, so each app gets at most one notification an hour.
+    private func announce(_ event: BlockedEvent) {
+        let app = event.app ?? "An app"
+        if let last = lastNotice[app], Date().timeIntervalSince(last) < Self.quietTime { return }
+        lastNotice[app] = Date()
+        send(
+            title: "\(app) was blocked", body: "It tried to connect to \(event.country.name).", id: "blocked-\(app)",
+            image: event.appIcon.flatMap(Self.pngFile))
+    }
+
+    /// macOS always shows our own icon on the left of a notification. The blocked app's icon goes on the right.
+    static func pngFile(of icon: NSImage) -> URL? {
+        let size = 256
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+            isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        icon.draw(in: CGRect(x: 0, y: 0, width: size, height: size))
+        NSGraphicsContext.restoreGraphicsState()
+        // macOS moves the file into its own storage when the notification is sent.
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).png")
+        guard let png = bitmap.representation(using: .png, properties: [:]), (try? png.write(to: file)) != nil else { return nil }
+        return file
+    }
+
+    private func send(title: String, body: String, id: String, image: URL? = nil) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        if let image, let attachment = try? UNNotificationAttachment(identifier: "app", url: image) {
+            content.attachments = [attachment]
+        }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 }
