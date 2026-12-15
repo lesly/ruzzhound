@@ -79,7 +79,8 @@ enum DebugSnapshots {
         try await snapshot(SetupGuide(fixedStep: .failed).environmentObject(blocked), "\(folder)/setup-blocked")
         let caught = AppModel(sample: .active, blockers: OtherFilter.running())
         try await snapshot(SetupGuide(fixedStep: .done).environmentObject(caught), "\(folder)/setup-caught")
-        try await snapshot(LogView().frame(width: 1170, height: 340).environmentObject(model), "\(folder)/log")
+        try await snapshot(SettingsView().environmentObject(model), "\(folder)/settings")
+        try await snapshot(LogView().frame(width: 1190, height: 340).environmentObject(model), "\(folder)/log")
         let event = sampleEvents[3]
         try await snapshot(
             BannerView(banner: .init(

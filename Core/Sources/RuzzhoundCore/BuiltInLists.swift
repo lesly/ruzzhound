@@ -18,6 +18,13 @@ public enum BuiltInLists {
         return CountryDatabase(updated: date, ranges: ranges)
     }
 
+    public static func loadExtra() throws -> CountryDatabase {
+        guard let url = Bundle.module.url(forResource: "db-ip", withExtension: "txt", subdirectory: "Lists") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        return try CountryDatabase(contentsOf: url, mayLackCountries: true)
+    }
+
     private static func text(_ country: Country, _ family: Int) throws -> String? {
         guard let url = Bundle.module.url(
             forResource: "\(country.rawValue.lowercased())-\(family)", withExtension: "zone", subdirectory: "Lists")

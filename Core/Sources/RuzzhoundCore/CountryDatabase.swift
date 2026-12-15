@@ -1,6 +1,6 @@
 import Foundation
 
-/// The validated IP ranges of every supported country.
+/// The validated IP ranges of every supported country, from one source.
 public struct CountryDatabase: Equatable, Sendable {
     public struct Ranges: Equatable, Sendable {
         public var v4: CIDRTable<IPv4>
@@ -43,7 +43,8 @@ public struct CountryDatabase: Equatable, Sendable {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    public init(serialized text: String) throws {
+    /// The second list is an addition, so a country may be empty there. In the main one that means something is broken.
+    public init(serialized text: String, mayLackCountries: Bool = false) throws {
         var lines = text.split(separator: "\n")[...]
         guard let first = lines.popFirst(), first.hasPrefix(Self.header),
               let seconds = Int(first.dropFirst(Self.header.count))
@@ -71,15 +72,15 @@ public struct CountryDatabase: Equatable, Sendable {
                 throw Corrupt(description: "\(country.name) is missing")
             }
             ranges[country] = Ranges(
-                v4: try ZoneFile.parseIPv4(v4.joined(separator: "\n")),
-                v6: v6.isEmpty && country.mayLackIPv6
+                v4: v4.isEmpty && mayLackCountries ? CIDRTable() : try ZoneFile.parseIPv4(v4.joined(separator: "\n")),
+                v6: v6.isEmpty && (mayLackCountries || country.mayLackIPv6)
                     ? CIDRTable() : try ZoneFile.parseIPv6(v6.joined(separator: "\n")))
         }
         self.init(updated: Date(timeIntervalSince1970: TimeInterval(seconds)), ranges: ranges)
     }
 
-    public init(contentsOf url: URL) throws {
-        try self.init(serialized: String(contentsOf: url, encoding: .utf8))
+    public init(contentsOf url: URL, mayLackCountries: Bool = false) throws {
+        try self.init(serialized: String(contentsOf: url, encoding: .utf8), mayLackCountries: mayLackCountries)
     }
 
     /// Writes a temporary file, then renames it over the old one, so a crash leaves either the old or the new database.

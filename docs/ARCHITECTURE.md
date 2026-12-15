@@ -27,7 +27,12 @@ Each country has a sorted table of IPv4 ranges and one of IPv6 ranges. A lookup 
 
 The app ships with a set of lists, so it protects before the first download. The extension then updates them every 24 hours over HTTPS, and once an hour while updates fail.
 
-An update is refused as a whole, and the old lists stay, when any file:
+There are two sources:
+
+- **IPdeny** says where an address block is registered. This is the main list. Nothing works without it.
+- **DB-IP Lite** says where a block is used and who runs it, so it also knows Russian hosts in blocks registered elsewhere, and networks registered in Russia that run servers in other countries. `scripts/make-extra-lists.py` turns it into one small file on Ruzzhound's website every week. It leaves out everything that any source calls Ukrainian, networks without a known owner, global services such as Amazon and Cloudflare, and blocks smaller than /24. The list only adds addresses, and either source can fail without holding back the other.
+
+An update of a source is refused as a whole, and its old list stays, when any file:
 
 - is missing, empty or has one line that is not a valid range,
 - contains a local, reserved or multicast range, or a range that is far too large,
@@ -35,6 +40,10 @@ An update is refused as a whole, and the old lists stay, when any file:
 - covers less than half of what the previous list did.
 
 The new database is written to a temporary file and renamed into place, so a crash leaves either the old one or the new one.
+
+## Site names
+
+When the address is not in a list, the connection filter looks at the name the app asked for, if macOS knows it. `SiteNames.swift` has the endings of each country and a short list of Russian services with another ending. The filter never reads name lookups or traffic to find a name. The packet filter sees no names. The user can turn this off in Settings.
 
 ## When does it say "Protection active"?
 

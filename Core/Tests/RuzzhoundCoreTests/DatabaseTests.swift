@@ -62,6 +62,17 @@ import Testing
         }
     }
 
+    /// DB-IP knows Russian hosts in blocks that are registered elsewhere.
+    @Test func secondListOnlyAdds() throws {
+        let main = try BuiltInLists.load(), extra = try BuiltInLists.loadExtra()
+        let before = Matcher(database: main, enabled: [.russia]), after = Matcher(database: main, extra: extra, enabled: [.russia])
+        let more = extra.ranges[.russia]!.v4.blocks.filter { before.country(of: .v4($0.base)) == nil }
+        #expect(more.count > 1000)
+        #expect(more.allSatisfy { after.country(of: .v4($0.base)) == .russia })
+        #expect(main.ranges[.russia]!.v4.blocks.allSatisfy { after.country(of: .v4($0.base)) == .russia })
+        #expect(Matcher(database: main, extra: extra, enabled: [.belarus]).country(of: .v4(more[0].base)) != .russia)
+    }
+
     @Test func matcherFollowsSelectedCountries() throws {
         let database = try BuiltInLists.load()
         let yandex = IPAddress("77.88.8.8")!, yandex6 = IPAddress("2a02:6b8::feed:0ff")!, belarus = IPAddress("178.124.129.12")!
@@ -80,7 +91,8 @@ import Testing
 
     /// Ukraine is never a target. 91.198.36.14 is rada.gov.ua's network, 195.230.131.1 is in Ukraine's list too.
     @Test func leavesUkraineAndEverydayServicesAlone() throws {
-        let matcher = Matcher(database: try BuiltInLists.load(), enabled: Set(Country.allCases))
+        let matcher = Matcher(
+            database: try BuiltInLists.load(), extra: try BuiltInLists.loadExtra(), enabled: Set(Country.allCases))
         for address in ["195.230.131.1", "1.1.1.1", "8.8.8.8", "17.253.144.10", "192.168.1.1", "127.0.0.1", "100.100.100.100", "224.0.0.251", "2606:4700:4700::1111", "fe80::1", "::1", "ff02::fb"] {
             #expect(matcher.country(of: IPAddress(address)!) == nil, "\(address)")
         }
@@ -121,6 +133,20 @@ import Testing
         ]
         for change in cases {
             await #expect(throws: (any Error).self) { try await updater(change).update(from: current) }
+        }
+    }
+
+    @Test func updatesTheSecondList() async throws {
+        let old = try BuiltInLists.loadExtra()
+        func update(_ text: String?) async throws -> CountryDatabase {
+            try await DatabaseUpdater(pause: .zero) { $0 == DatabaseUpdater.extraURL ? text : nil }.updateExtra(from: old)
+        }
+        #expect(try await update(old.serialized()) == old)
+        var gutted = old
+        gutted.ranges[.russia]!.v4 = CIDRTable([CIDR("5.8.0.0/22")!])
+        let dangerous = old.serialized().replacingOccurrences(of: "[RU 4]\n", with: "[RU 4]\n17.0.0.0/8\n")
+        for text in [nil, "", "<html>error</html>", String(old.serialized().dropLast(10)), gutted.serialized(), dangerous] {
+            await #expect(throws: DatabaseUpdater.Failure.self) { try await update(text) }
         }
     }
 
