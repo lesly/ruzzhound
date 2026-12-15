@@ -91,7 +91,7 @@ h1 {
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 40px; }
 .grid article { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
 .grid svg { width: 32px; height: 32px; fill: var(--blue); }
-.grid h3 { margin-top: 16px; }
+.grid svg + h3 { margin-top: 16px; }
 .grid p, .steps p { margin-top: 4px; color: var(--muted); }
 
 .tagline p { max-width: 880px; font-size: 48px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
