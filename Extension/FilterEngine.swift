@@ -16,6 +16,7 @@ final class FilterEngine: @unchecked Sendable {
         var connectionFilterRunning = false
         var packetFilterRunning = false
         var selfTestPassed: Date?
+        var connectionSeen: Date?
         var isUpdating = false
         var updateError: String?
         var lastUpdateAttempt = Date.distantPast
@@ -89,12 +90,14 @@ final class FilterEngine: @unchecked Sendable {
         }
     }
 
+    func connectionSeen() { state.withLock { $0.connectionSeen = Date() } }
     func selfTestCaught() { state.withLock { $0.selfTestPassed = Date() } }
 
     func setConnectionFilter(running: Bool) {
         state.withLock {
             $0.connectionFilterRunning = running
             $0.selfTestPassed = nil
+            $0.connectionSeen = nil
         }
     }
 
@@ -108,7 +111,8 @@ final class FilterEngine: @unchecked Sendable {
             let today = $0.log.today()
             return FilterStatus(
                 version: version, connectionFilterRunning: $0.connectionFilterRunning,
-                packetFilterRunning: $0.packetFilterRunning, selfTestPassed: $0.selfTestPassed, policy: $0.policy,
+                packetFilterRunning: $0.packetFilterRunning, selfTestPassed: $0.selfTestPassed,
+                connectionSeen: $0.connectionSeen, policy: $0.policy,
                 databaseUpdated: $0.database?.updated,
                 isUpdating: $0.isUpdating, updateError: $0.updateError, blockedConnectionsToday: today.connections,
                 blockedPacketsToday: today.packets)

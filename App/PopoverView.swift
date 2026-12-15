@@ -137,7 +137,7 @@ struct PopoverView: View {
                 Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(Color.inkMuted)
             }
             .padding(.horizontal, 12)
-            .frame(height: 48)
+            .frame(height: 52)
             .clipped()
             .card()
             .contentShape(Rectangle())
@@ -180,11 +180,7 @@ private struct LatestEvent: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "hand.raised.fill")
-                .font(.system(size: 11)).foregroundStyle(Color.bad)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Color.bad.opacity(0.12)))
-                .accessibilityHidden(true)
+            BlockedAppIcon(event: event, size: 30, showsBadge: true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(event.app ?? "Packet") to \(event.country.name)").font(.system(size: 12, weight: .medium)).lineLimit(1)
                 Text(event.address).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted).lineLimit(1)

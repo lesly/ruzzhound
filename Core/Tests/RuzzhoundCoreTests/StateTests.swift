@@ -111,6 +111,8 @@ import Testing
         #expect(isProblem(state({ $0?.connectionFilterRunning = false })))
         #expect(isProblem(state({ $0?.selfTestPassed = nil })))
         #expect(isProblem(state({ $0?.selfTestPassed = now - 16 * 60 })))
+        #expect(isProblem(state({ $0?.selfTestPassed = nil; $0?.connectionSeen = now - 16 * 60 })))
+        #expect(state({ $0?.selfTestPassed = nil; $0?.connectionSeen = now - 5 }) == .active)
         #expect(isProblem(state({ $0?.policy.countries = [] })))
         #expect(isProblem(state({ $0?.databaseUpdated = nil })))
         #expect(isProblem(state({ $0?.databaseUpdated = now - 15 * 86_400 })))

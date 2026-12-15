@@ -34,23 +34,26 @@ final class FilterDataProvider: NEFilterDataProvider {
             FilterEngine.shared.selfTestCaught()
             return .drop()
         }
+        FilterEngine.shared.connectionSeen()
         guard let country = FilterEngine.shared.country(of: address) else { return .allow() }
 
+        let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)
         FilterEngine.shared.record(BlockedEvent(
-            kind: .connection, app: (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(appName),
-            address: address.description, country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol),
+            kind: .connection, app: app?.name, appPath: app?.path, address: address.description, country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol),
             port: UInt16(endpoint.port)))
         return .drop()
     }
 }
 
-/// "Safari" for a process inside Safari.app (helpers included), or the executable's name for command line tools.
-private func appName(auditToken: Data) -> String? {
+/// Safari.app for a process inside it (helpers included), or the executable itself for command line tools.
+private func blockedApp(auditToken: Data) -> (name: String, path: String)? {
     guard auditToken.count == MemoryLayout<audit_token_t>.size else { return nil }
     var token = auditToken.withUnsafeBytes { $0.loadUnaligned(as: audit_token_t.self) }
     var path = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
     guard proc_pidpath_audittoken(&token, &path, UInt32(path.count)) > 0 else { return nil }
     let parts = String(cString: path).split(separator: "/")
-    let app = parts.first { $0.hasSuffix(".app") }?.dropLast(4)
-    return (app ?? parts.last).map(String.init)
+    if let index = parts.firstIndex(where: { $0.hasSuffix(".app") }) {
+        return (String(parts[index].dropLast(4)), "/" + parts[...index].joined(separator: "/"))
+    }
+    return parts.last.map { (String($0), String(cString: path)) }
 }

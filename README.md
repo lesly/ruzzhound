@@ -1,4 +1,4 @@
-<p align="center"><img src="App/Assets.xcassets/AppIcon.appiconset/icon_128@2x.png" width="128" alt="Ruzzhound icon: a hound on a yellow shield"></p>
+<p align="center"><img src="App/Assets.xcassets/AppIcon.appiconset/icon_128@2x.png" width="128" alt="Ruzzhound icon: a small dog in a harness on a shield with the Ukrainian colours, stopping an arrow on its way to a globe"></p>
 
 # Ruzzhound
 
@@ -16,8 +16,9 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Covers IPv4 and IPv6, TCP and UDP (so also HTTP/3), and ping.
 - Cuts connections that were already open when you turn it on.
 - Updates its country lists once a day. If an update fails, the last good lists stay in use.
+- Shows which app was blocked, with its icon. It can also notify you.
 - Keeps a log of what it blocked, on your Mac only, for 7 days.
-- Says "Protection active" only after the filter has passed a real self test.
+- Says "Protection active" only after the filter has proved that it sees your connections.
 
 Ukraine is never blocked.
 
@@ -34,8 +35,7 @@ No account, no analytics, no tracking. Ruzzhound contacts one server: `www.ipden
 You need macOS 13 or newer.
 
 1. Drag Ruzzhound to your Applications folder and open it.
-2. Click **Turn on protection**.
-3. macOS asks you to allow the network filter. Ruzzhound shows you where to click.
+2. Follow the short guide. Your Mac asks for permission twice, and Ruzzhound shows you exactly where to click.
 
 To remove it, open Settings in Ruzzhound and click **Uninstall Ruzzhound**.
 

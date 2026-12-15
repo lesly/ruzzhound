@@ -16,14 +16,18 @@ final class WindowPresenter {
     func show(_ kind: Kind, model: AppModel) {
         if windows[kind]?.isVisible != true {
             let view: AnyView = switch kind {
-            case .setup: AnyView(SetupView())
+            case .setup: AnyView(SetupGuide())
             case .log: AnyView(LogView())
             case .settings: AnyView(SettingsView())
             }
-            let window = NSWindow(contentViewController: NSHostingController(rootView: view.environmentObject(model)))
+            let host = NSHostingController(rootView: view.environmentObject(model))
+            // The guide changes size by itself. The others take the size of their content.
+            if kind == .setup { host.sizingOptions = [] }
+            let window = NSWindow(contentViewController: host)
             window.title = kind.rawValue
             window.styleMask = kind == .log ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable]
             window.isReleasedWhenClosed = false
+            if kind == .setup { SetupWindow.shared.prepare(window) }
             window.center()
             windows[kind] = window
         }
