@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruzzhound: stop your Mac from talking to Russia</title>
-<meta name="description" content="Ruzzhound is a free, open source Mac app. When an app on your Mac tries to connect to Russia, Ruzzhound blocks it and shows you which app it was.">
+<title>Block connections to Russia on your Mac | Ruzzhound</title>
+<meta name="description" content="Free, open source firewall app for Mac. When an app tries to reach Russia or Belarus, it blocks the connection and shows you which app it was.">
 <meta name="theme-color" content="#f7f7f8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self' https://analytics.leslyg.com; connect-src https://analytics.leslyg.com; font-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://lesly.github.io/ruzzhound/">
@@ -17,13 +17,35 @@
 <meta property="og:description" content="A free guard dog for your Mac. It blocks connections to Russia and shows you which app tried.">
 <meta property="og:url" content="https://lesly.github.io/ruzzhound/">
 <meta property="og:image" content="https://lesly.github.io/ruzzhound/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Ruzzhound icon, a small dog on a shield, next to the menu that shows the blocked countries">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Ruzzhound",
+  "description": "A free, open source firewall app for Mac that blocks outgoing connections to Russia, Belarus, Iran and North Korea and shows which app tried.",
+  "url": "https://lesly.github.io/ruzzhound/",
+  "image": "https://lesly.github.io/ruzzhound/assets/icon.png",
+  "screenshot": "https://lesly.github.io/ruzzhound/assets/popover.png",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "macOS 13 or newer",
+  "downloadUrl": "https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg",
+  "license": "https://github.com/lesly/ruzzhound/blob/main/LICENSE",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Lesly Garreau", "url": "https://github.com/lesly" },
+  "sameAs": "https://github.com/lesly/ruzzhound"
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
-  <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="32" height="32">Ruzzhound</a>
+  <a class="brand" href="#top"><img src="assets/icon.webp" alt="" width="32" height="32">Ruzzhound</a>
   <nav aria-label="Main">
     <a href="#how">How it works</a>
     <a href="#limits">Limits</a>
@@ -37,7 +59,7 @@
 <main id="main">
   <section class="hero" id="top">
     <div class="hero-copy">
-      <img class="hero-icon" src="assets/icon.png" width="112" height="112" alt="The Ruzzhound icon: a small dog in a harness on a shield, stopping an arrow on its way to a globe">
+      <img class="hero-icon" src="assets/icon.webp" width="112" height="112" alt="The Ruzzhound icon: a small dog in a harness on a shield, stopping an arrow on its way to a globe">
       <h1>Stop your Mac<br>from talking<br>to Russia</h1>
       <p class="lead">Ruzzhound is a free guard dog for your Mac. When an app tries to connect to Russia, it blocks the connection and shows you which app it was.</p>
       <a class="button" href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg">
@@ -48,7 +70,7 @@
     <div class="stage">
       <img class="shot popover" src="assets/popover.png" width="320" height="452" alt="The Ruzzhound menu: protection is active, Russia and Belarus are blocked, 12 connections blocked today">
       <div class="notice" role="img" aria-label="Example of a notification, with the dog biting through a cable: Weather Bar was blocked. Tried to reach ads.weatherbar.example in Russia. Nothing was sent.">
-        <img src="assets/bite.png" alt="" width="98" height="98">
+        <img src="assets/bite.webp" alt="" width="98" height="98">
         <div><strong>Weather Bar was blocked</strong><span>Tried to reach ads.weatherbar.example in Russia. Nothing was sent.</span></div><b>W</b>
       </div>
       <p class="caption">The apps in these pictures are made up.</p>
@@ -137,6 +159,7 @@
     <h2>Questions people ask</h2>
     <div class="faq">
       <details><summary>Is it really free?</summary><p>Yes. There is no paid version, no ads and no account. The code is open under the MIT License.</p></details>
+      <details><summary>Is Ruzzhound a firewall?</summary><p>Yes, a small one with one job. Many firewall apps for the Mac ask you about each app or each connection. Ruzzhound only asks which countries you want to block. Then it watches all your apps and blocks the outgoing connections it recognizes.</p></details>
       <details><summary>Will it break my internet?</summary><p>No. Only connections to the countries you select are stopped. If a site you need is blocked, click Unblock next to it in the log. You can also pause Ruzzhound with one switch.</p></details>
       <details><summary>Can Ruzzhound see my passwords or messages?</summary><p>No. It reads the address on the envelope and never opens the letter. Its log stays on your Mac, for 7 days. If you choose to report an app, you see what is sent first: the name and identifier of that app, its developer with the team number, and the country.</p></details>
       <details><summary>An app was blocked. What should I do?</summary><p>Nothing, if you like the app and it still works. Most connections are stopped before they open, so nothing is sent. The log tells you if an app was cut off while sending. If you do not trust the app, click it in the log. Finder shows you where it is, and you can delete it.</p></details>
@@ -150,7 +173,7 @@
   </section>
 
   <section class="final reveal">
-    <img src="assets/icon.png" width="96" height="96" alt="" loading="lazy">
+    <img src="assets/icon.webp" width="96" height="96" alt="" loading="lazy">
     <h2>Let the dog out</h2>
     <p class="lead">Free and open source. Remove it whenever you like.</p>
     <a class="button" href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg">

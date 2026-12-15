@@ -57,7 +57,8 @@ def website(folder):
     save(step, "step2.png")
 
     icon = Image.open(ROOT / "design/icon.png")
-    icon.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.png", optimize=True)
+    icon.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.png", optimize=True)  # for phones and search engines
+    icon.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.webp", quality=90, method=6)  # on the pages
     icon.crop((80, 80, 944, 960)).resize((64, 64), Image.LANCZOS).save(ASSETS / "favicon.png", optimize=True)
 
     social = Image.new("RGB", (1200, 630), PAGE)
