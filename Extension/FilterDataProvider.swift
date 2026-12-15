@@ -32,7 +32,12 @@ final class FilterDataProvider: NEFilterDataProvider {
         }
         FilterEngine.shared.connectionSeen()
         let name = siteName(of: flow, endpoint)
-        guard let found = FilterEngine.shared.country(of: IPAddress(endpoint.hostname), site: name) else { return .allow() }
+        // macOS also puts the site name on its own name lookups. Dropping those would make it think that the DNS server is
+        // broken, and slow down everything else. The connection that follows is the one to stop.
+        let isLookup = endpoint.port == "53"
+        guard let found = FilterEngine.shared.country(of: IPAddress(endpoint.hostname), site: isLookup ? nil : name) else {
+            return .allow()
+        }
 
         let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)
         FilterEngine.shared.record(BlockedEvent(
