@@ -183,7 +183,7 @@ private struct LatestEvent: View {
             BlockedAppIcon(event: event, size: 30, showsBadge: true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(event.app ?? "Packet") to \(event.country.name)").font(.system(size: 12, weight: .medium)).lineLimit(1)
-                Text(event.address).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted).lineLimit(1)
+                Text("\(event.destination) · \(event.outcome)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(event.date, format: .dateTime.hour().minute()).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted)

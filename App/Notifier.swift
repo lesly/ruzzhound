@@ -46,7 +46,7 @@ final class Notifier {
         if let last = lastNotice[app], Date().timeIntervalSince(last) < Self.quietTime { return }
         lastNotice[app] = Date()
         send(
-            title: "\(app) was blocked", body: "It tried to connect to \(event.country.name).", id: "blocked-\(app)",
+            title: "\(app) was blocked", body: "It tried to reach \(event.destination) in \(event.country.name) (\(event.purpose)). \(event.outcome).", id: "blocked-\(app)",
             image: event.appIcon.flatMap(Self.pngFile))
     }
 

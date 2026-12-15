@@ -14,15 +14,21 @@ struct LogView: View {
                     Text(event.app ?? "Unknown").foregroundStyle(event.app == nil ? .secondary : .primary)
                 }
             }
-            TableColumn("Destination") { Text($0.address).monospaced().textSelection(.enabled) }
-                .width(min: 120, ideal: 150)
-            TableColumn("Country") { Text($0.country.name) }.width(min: 70, ideal: 90)
-            TableColumn("Protocol") { Text($0.transportName) }.width(60)
-            TableColumn("Port") { Text($0.port.map(String.init) ?? "") }.width(50)
-            TableColumn("Blocked") { event in
-                Text((event.kind == .connection ? "Connection" : "Packet") + (event.count > 1 ? " x\(event.count)" : ""))
+            TableColumn("Tried to reach") { event in
+                Text(event.destination).textSelection(.enabled).help(event.address)
             }
-            .width(min: 90, ideal: 110)
+            .width(min: 130, ideal: 170)
+            TableColumn("Country") { Text($0.country.name) }.width(min: 70, ideal: 90)
+            TableColumn("Kind") { Text($0.purpose) }.width(min: 110, ideal: 130)
+            TableColumn("What happened") { event in
+                Text(event.outcome + (event.count > 1 ? " (\(event.count) \(event.kind == .connection ? "tries" : "packets"))" : ""))
+                    .foregroundStyle(event.carriedData == true ? Color.bad : Color.ink)
+            }
+            .width(min: 130, ideal: 235)
+            TableColumn("Protocol") { event in
+                Text(event.transportName + (event.port.map { " \($0)" } ?? "")).monospacedDigit()
+            }
+            .width(70)
         }
         .overlay {
             if model.events.isEmpty {
@@ -34,10 +40,10 @@ struct LogView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Text("Kept on this Mac only, for 7 days and up to 1,000 rows.")
+            Text("Kept on this Mac only, for 7 days and up to 1,000 rows. Ruzzhound judges by address and size, and never reads the content.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(8).background(.bar)
         }
-        .frame(minWidth: 820, minHeight: 320)
+        .frame(minWidth: 1100, minHeight: 320)
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
     }
