@@ -35,7 +35,7 @@ struct SettingsView: View {
                 Toggle("Also block by site name", isOn: Binding(
                     get: { (model.status?.policy ?? Policy()).usesSiteNames }, set: { on in Task { await model.setSiteNames(on) } }))
                     .toggleStyle(SpringSwitchStyle()).disabled(model.needsSetup)
-                note("Blocks names such as .ru and .by, and services such as yandex.net, even when their server is in another country. Follows the countries you selected.")
+                note("Blocks names such as .ru, .by, .ir and .kp, and services such as yandex.net, even when their server is in another country. Follows the countries you selected.")
                 LabeledContent("Connection history") {
                     Button("Clear") { isConfirmingClear = true }.disabled(model.needsSetup)
                 }
