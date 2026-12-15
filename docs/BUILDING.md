@@ -29,7 +29,7 @@ Debug builds accept test commands, for example `Ruzzhound.app/Contents/MacOS/Ruz
 
 Only the maintainer can do this, because it needs the project's signing identity and update key.
 
-1. Run `scripts/refresh-lists.sh`, write `release-notes/<version>.md`, and commit.
+1. Run `scripts/refresh-lists.sh`, write `release-notes/<version>.md`, and commit. If a screen changed, make the pictures again with `scripts/make-pictures.py`.
 2. Run `scripts/build-release.sh <version>`. It tests, builds, signs, notarizes, and makes `Ruzzhound.dmg` and the signed update feed.
 3. Install that DMG and try it.
 4. Push the commit, then run `scripts/build-release.sh <version> --publish`.
