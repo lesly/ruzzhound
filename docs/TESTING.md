@@ -6,7 +6,7 @@ The app was called GeoBlock when these tests were run. The filter code is the sa
 
 ## Unit tests
 
-Run on 2026-12-15: **33 of 33 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
+Run on 2026-12-15: **36 of 36 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
 
 ## Build
 
@@ -15,7 +15,7 @@ Run on 2026-12-15: **33 of 33 passed** (`cd Core && swift test`). They cover IPv
 | Network filter capability granted by Apple (development) | Passed, 2026-12-15 |
 | Universal build (Apple Silicon and Intel) | Passed, 2026-12-15 |
 | App size under 15 MB | Passed: 8.3 MB |
-| Developer ID signing and notarization | Not run |
+| Developer ID signing and notarization | Passed, 2026-12-15: accepted by Apple and by Gatekeeper |
 
 ## On a real Mac
 
@@ -40,7 +40,7 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | First launch guide, both macOS permissions | Passed with a real user, after which the guide was improved. The improved flow was checked step by step, not from a clean install |
 | Guide stays clear of System Settings | Passed on a 1710 point wide screen: no overlap |
 | Another filter that stops our self test first (the old GeoBlock build) | Passed: protection active, because the filter sees other connections |
-| Uninstall | Not run |
+| Uninstall | Passed: app, filter, data and settings gone |
 | Tailscale | Passed: devices reachable |
 | Tailscale MagicDNS | Inconclusive, see the notes |
 | Tailscale exit node | Not run |

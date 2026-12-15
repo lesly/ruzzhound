@@ -27,9 +27,13 @@ Debug builds accept test commands, for example `Ruzzhound.app/Contents/MacOS/Ruz
 
 ## Release
 
-1. Run `scripts/release-setup.sh` once. It creates a signing keychain for Ruzzhound.
-2. On developer.apple.com create two **Developer ID** profiles, for the app and for the filter, with the Network Extensions capability. Save them in `signing/` (see the top of `scripts/build-release.sh`).
-3. Run `scripts/refresh-lists.sh` and commit.
-4. Run `scripts/build-release.sh 1.0.0`. It tests, builds, signs, notarizes and writes `Ruzzhound.dmg` with its checksum.
+Only the maintainer can do this, because it needs the project's signing identity and update key.
 
-Signatures and timestamps differ between two builds of the same commit. The code and the lists do not depend on anything outside the repository.
+1. Run `scripts/refresh-lists.sh`, write `release-notes/<version>.md`, and commit.
+2. Run `scripts/build-release.sh <version>`. It tests, builds, signs, notarizes, and makes `Ruzzhound.dmg` and the signed update feed.
+3. Install that DMG and try it.
+4. Push the commit, then run `scripts/build-release.sh <version> --publish`.
+
+The script's first lines list the keychain, key and profiles it expects. `scripts/release-setup.sh` creates a keychain for a new maintainer. If you fork Ruzzhound, also change the update address and key in `Config/App-Info.plist`.
+
+Signatures and timestamps differ between two builds of the same commit. The code and the lists do not depend on anything outside the repository, except Sparkle 2.10.0, which is pinned in `project.yml`.
