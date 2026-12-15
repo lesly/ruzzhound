@@ -23,6 +23,7 @@ import Testing
         #expect(report(app: "a\nb") == nil && report(app: "a\u{202E}b") == nil && report(developer: "<b>") == nil)
         #expect(report(bundle: "../etc") == nil && report(bundle: "a b.c") == nil && report(bundle: "ab") == nil)
         #expect(report(team: "abcde12345") == nil && report(team: "SHORT") == nil)
+        #expect(report(developer: AppReport.storeDeveloper) != nil)
         #expect(report(app: "Погода & Co.", developer: "Приклад, ТОВ") != nil)
     }
 

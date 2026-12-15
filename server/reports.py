@@ -25,7 +25,7 @@ MAX_BODY = 2048
 MAX_PER_SENDER = 40  # a day
 MAX_PER_DAY = 20_000
 MAX_ROWS = 50_000
-MONTHS_KEPT = 12
+MONTHS_KEPT = 12  # this one included
 
 NAME = re.compile(r"[^\x00-\x1f\x7f-\x9f​-‏ -‮⁠-⁯﻿<>]{1,80}")
 FIELDS = {
@@ -51,6 +51,10 @@ def checked(body):
     return values
 
 
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
 class Totals:
     def __init__(self, path):
         self.lock = threading.Lock()
@@ -69,16 +73,16 @@ class Totals:
                 (month, *report)).rowcount
             if changed:
                 return True
-            oldest = f"{today.year - (MONTHS_KEPT // 12)}-{today.month:02d}"
-            self.database.execute("DELETE FROM totals WHERE month < ?", (oldest,))
             if self.database.execute("SELECT COUNT(*) FROM totals").fetchone()[0] >= MAX_ROWS:
                 return False
             self.database.execute("INSERT INTO totals VALUES (?,?,?,?,?,?,1)", (month, *report))
             return True
 
-    def works(self):
-        with self.lock:
-            return self.database.execute("SELECT COUNT(*) FROM totals").fetchone() is not None
+    def clean(self, today):
+        """Deletes old months. The health check calls this every minute, so it also happens when no report comes in."""
+        months = today.year * 12 + today.month - 1 - (MONTHS_KEPT - 1)
+        with self.lock, self.database:
+            self.database.execute("DELETE FROM totals WHERE month < ?", (f"{months // 12}-{months % 12 + 1:02d}",))
 
 
 class Limits:
@@ -107,7 +111,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path != "/health":
             return self.answer(404)
-        self.answer(200 if self.server.totals.works() else 503)
+        try:
+            self.server.totals.clean(utc_today())
+        except sqlite3.Error:
+            return self.answer(503)
+        self.answer(200)
 
     def do_POST(self):
         if self.path != "/report":
@@ -115,7 +123,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         length = self.headers.get("Content-Length", "")
         if not length.isascii() or not length.isdigit() or not 0 < int(length) <= MAX_BODY:
             return self.answer(413)
-        today = datetime.datetime.now(datetime.timezone.utc).date()
+        today = utc_today()
         # The tunnel sets this header, and the container can only be reached through the tunnel.
         if not self.server.limits.allow(self.headers.get("CF-Connecting-IP", ""), today):
             return self.answer(429)

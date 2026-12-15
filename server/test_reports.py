@@ -62,6 +62,11 @@ class ReportsTest(unittest.TestCase):
         for path in ("/", "/report", "/reports.db", "/health/../report"):
             self.assertEqual(self.send(None, "GET", path), 404)
 
+    def test_health_check_cleans(self):
+        self.server.totals.add(list(GOOD.values()), datetime.date(2020, 1, 1))
+        self.assertEqual(self.send(None, "GET", "/health"), 200)
+        self.assertEqual(self.rows(), [])
+
     def test_limits_one_sender(self):
         limits = reports.Limits()
         answers = [limits.allow("a", TODAY) for _ in range(reports.MAX_PER_SENDER + 1)]
@@ -71,14 +76,17 @@ class ReportsTest(unittest.TestCase):
 
     def test_forgets_old_months_and_stops_when_full(self):
         totals, report = self.server.totals, list(GOOD.values())
-        totals.add(report, datetime.date(2025, 11, 1))
-        totals.add(report, datetime.date(2025, 12, 1))
-        self.assertTrue(totals.add(report, TODAY))
-        self.assertEqual([row[0] for row in self.rows()], ["2025-12", "2026-12"])
+        for day in (datetime.date(2025, 12, 31), datetime.date(2026, 1, 1), TODAY):
+            self.assertTrue(totals.add(report, day))
+        totals.clean(TODAY)
+        self.assertEqual([row[0] for row in self.rows()], ["2026-01", "2026-12"])
+        totals.clean(datetime.date(2027, 1, 1))
+        self.assertEqual([row[0] for row in self.rows()], ["2026-12"])
+        totals.add(report, datetime.date(2027, 1, 1))
         original, reports.MAX_ROWS = reports.MAX_ROWS, 2
         self.addCleanup(setattr, reports, "MAX_ROWS", original)
         self.assertFalse(totals.add(["Other", *report[1:]], TODAY))
-        self.assertTrue(totals.add(report, TODAY))
+        self.assertTrue(totals.add(report, TODAY))  # one that is already there still counts
 
 
 if __name__ == "__main__":
