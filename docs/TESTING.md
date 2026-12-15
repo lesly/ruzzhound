@@ -37,6 +37,8 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | Second list (1.0.2) | Passed: 6 of 6 addresses that only this list has were stopped. 159 everyday sites, Ukrainian ones included, are on no list |
 | Blocking by site name (1.0.2) | Passed with kaspersky.com and presstv.ir, whose servers are on no list, from an app with Apple's networking, curl and Chrome. .ru, .su and .by names only in unit tests: the DNS server of this Mac does not resolve them |
 | Unblock and Block again (1.0.2) | Passed for a site blocked by name and for one blocked by address. An open connection to an unblocked site survives a change of another setting, and is cut by Block again when its address is in a list |
+| Reporting an app (1.0.3) | Passed from a debug build to the real receiver: two reports arrived as one total, with no address or time stored. The window in the released app was not clicked through yet |
+| What can be reported (1.0.3) | Passed with 10 installed apps: Safari, Dia, Calculator and Xcode were refused, Mac App Store and Developer ID apps were read correctly |
 | Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |
 | After reboot | Not run |
 | After sleep and wake | Not run |
