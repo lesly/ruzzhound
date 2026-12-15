@@ -35,7 +35,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         self.address = address
         self.country = country
         self.transport = transport
-        self.port = port
+        self.port = port == 0 ? nil : port  // macOS reports 0 for protocols without ports, such as ping
         self.carriedData = carriedData
     }
 
@@ -46,6 +46,13 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         case 17: "UDP"
         default: "IP \(transport)"
         }
+    }
+
+    /// The app's name. Tools without a window, such as curl, are marked, because their names mean nothing to most people.
+    public var appLabel: String? {
+        guard let app else { return nil }
+        let isTool = appPath.map { !$0.hasSuffix(".app") } ?? false
+        return isTool ? "\(app) (command line tool)" : app
     }
 
     /// The site name if there is one, otherwise the address.
