@@ -51,7 +51,7 @@ The user can let a site or an address through from the log. That choice is store
 
 ## Reporting an app
 
-"Report" in the log sends one small message, after the user has seen it: the app's name, identifier, developer and team, and the country. `AppReport.swift` has no field for anything else. The app reads those facts from the reported app's signature, so a renamed app cannot pass for another one. Browsers and mail apps cannot be reported, because they open what the user picks.
+"Report" in the log sends one small message, after the user has seen it: the app's name, identifier, developer and team, and the country. `AppReport.swift` has no field for anything else. The app reads those facts from the reported app's signature, so a renamed app cannot pass for another one. Browsers and mail apps cannot be reported, because they open what the user picks, and neither can apps from Apple.
 
 `server/reports.py` receives it and adds one to a total for the month. It writes no log and no IP address. Its limits and the empty read side are in the file itself. The network filter has no part in this: it never sends anything.
 

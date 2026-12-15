@@ -9,6 +9,9 @@ public struct AppReport: Codable, Equatable, Sendable {
     public let team: String
     public let country: Country
 
+    /// Stands in for the developer of an app from the Mac App Store.
+    public static let storeDeveloper = "Not named (Mac App Store app)"
+
     /// Nil when a value is not what the server accepts.
     public init?(app: String, bundle: String, developer: String, team: String, country: Country) {
         guard Self.isName(app), Self.isName(developer),

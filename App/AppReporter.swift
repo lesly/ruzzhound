@@ -18,7 +18,7 @@ enum AppReporter {
         event.kind == .connection && event.appPath?.hasSuffix(".app") == true && event.appFile != nil
     }
 
-    /// Reads who made the app from its signature, so a renamed or changed app cannot pass for another one.
+    /// Reads who made the app from its signature, so a renamed app cannot pass for another one.
     static func report(for event: BlockedEvent) async throws -> AppReport {
         guard let file = event.appFile else { throw NotPossible("This app is no longer on your Mac.") }
         // These open what the user picks, so a block says nothing about the app.
@@ -50,10 +50,12 @@ enum AppReporter {
               let team = signed[kSecCodeInfoTeamIdentifier] as? String, let plist = signed[kSecCodeInfoPList] as? [String: Any],
               let name = (plist["CFBundleDisplayName"] ?? plist["CFBundleName"]) as? String
         else { throw unsigned }
+        if bundle.hasPrefix("com.apple.") { throw NotPossible("This app is from Apple. Only apps from other makers can be reported.") }
 
         var certificateName: CFString?
         if let leaf = (signed[kSecCodeInfoCertificates] as? [SecCertificate])?.first { SecCertificateCopyCommonName(leaf, &certificateName) }
-        let developer = (certificateName as String?).flatMap(AppReport.developer(inCertificate:)) ?? "Mac App Store"
+        // Apple signs the apps in its store itself, so there only the team number tells who made them.
+        let developer = (certificateName as String?).flatMap(AppReport.developer(inCertificate:)) ?? AppReport.storeDeveloper
         guard let report = AppReport(app: name, bundle: bundle, developer: developer, team: team, country: country) else { throw unsigned }
         return report
     }
@@ -77,14 +79,17 @@ enum AppReporter {
         }
     }
 
-    // MARK: One report for each app, remembered on this Mac only
+    // MARK: One report for each app, remembered in this account on this Mac only
 
+    /// By identifier, so it also holds when the app moves to another folder.
     static func wasReported(_ event: BlockedEvent) -> Bool {
-        event.appPath.map { UserDefaults.standard.stringArray(forKey: reportedKey)?.contains($0) == true } ?? false
+        guard let reported = UserDefaults.standard.stringArray(forKey: reportedKey), let file = event.appFile,
+              let bundle = Bundle(url: file)?.bundleIdentifier else { return false }
+        return reported.contains(bundle)
     }
 
-    static func markReported(_ event: BlockedEvent) {
-        guard let path = event.appPath, !wasReported(event) else { return }
-        UserDefaults.standard.set((UserDefaults.standard.stringArray(forKey: reportedKey) ?? []) + [path], forKey: reportedKey)
+    static func markReported(_ report: AppReport) {
+        let reported = UserDefaults.standard.stringArray(forKey: reportedKey) ?? []
+        if !reported.contains(report.bundle) { UserDefaults.standard.set(reported + [report.bundle], forKey: reportedKey) }
     }
 }

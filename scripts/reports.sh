@@ -10,7 +10,7 @@ host="${RUZZHOUND_HOST:-hermes}"
 if [[ "${1:-}" == deploy ]]; then
   python3 -m unittest discover -q server
   git archive HEAD server | ssh "$host" 'mkdir -p ~/ruzzhound && tar -x -C ~/ruzzhound'
-  ssh "$host" 'cd ~/ruzzhound/server && docker compose up -d --build --wait --quiet-pull 2>&1 | tail -3'
+  ssh "$host" 'cd ~/ruzzhound/server && docker compose --progress quiet up -d --build --wait'
 else
   ssh "$host" 'docker exec ruzzhound-reports python /app/reports.py show'
 fi

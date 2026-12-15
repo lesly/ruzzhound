@@ -58,7 +58,8 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 0) {
                 row("App", report.app)
                 row("Identifier", report.bundle)
-                row("Developer", "\(report.developer) (\(report.team))")
+                row("Developer", report.developer)
+                row("Team", report.team)
                 row("Blocked for", report.country.name, isLast: true)
             }
             .card()
@@ -100,7 +101,7 @@ struct ReportView: View {
         Task {
             do {
                 try await AppReporter.send(report)
-                AppReporter.markReported(event)
+                AppReporter.markReported(report)
                 stage = .sent
                 onSent()
             } catch {
