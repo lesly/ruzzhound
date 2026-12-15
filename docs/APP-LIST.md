@@ -6,7 +6,7 @@ The [app list](https://lesly.github.io/ruzzhound/apps.html) names real apps made
 2. Install the app from its maker or the Mac App Store. Check that the identifier and the team match the report.
 3. Use it normally for a while, without choosing or typing a site from one of the countries.
 4. Look in Ruzzhound's log. It has to show a block for this app that the app started by itself. Write down the version, what it tried to reach, and why that was blocked: the address is registered there, it is used there, or the site name.
-5. Try again on another day, so a one-time mistake in an address list does not count.
+5. One block is not enough. There have to be many over several hours, or blocks on two different days. Look the address up in the registry too, so a mistake in an address list does not count.
 6. Add it to `site/apps.html` through a pull request. Say what Ruzzhound saw, for example "blocked an attempt to reach example.ru, which is registered in Russia". Never say that the app sends data to Russia or spies: a blocked attempt does not show that.
 
 When a developer asks for a correction, check the app again with its newest version. Remove the entry if the block is gone or was our mistake.
