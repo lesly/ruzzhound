@@ -20,26 +20,20 @@ final class WindowPresenter {
             case .log: AnyView(LogView())
             case .settings: AnyView(SettingsView())
             }
-            let window = NSWindow(contentViewController: NSHostingController(rootView: view.environmentObject(model)))
+            let host = NSHostingController(rootView: view.environmentObject(model))
+            // The guide changes size by itself. The others take the size of their content.
+            if kind == .setup { host.sizingOptions = [] }
+            let window = NSWindow(contentViewController: host)
             window.title = kind.rawValue
             window.styleMask = kind == .log ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable]
             window.isReleasedWhenClosed = false
+            if kind == .setup { SetupWindow.shared.prepare(window) }
             window.center()
             windows[kind] = window
         }
         NSApp.activate(ignoringOtherApps: true)
         windows[kind]?.makeKeyAndOrderFront(nil)
     }
-
-    /// Keeps the guide visible at the right edge, above System Settings, so both can be seen at once.
-    func moveAside(_ kind: Kind) {
-        guard let window = windows[kind], let area = window.screen?.visibleFrame else { return }
-        window.level = .floating
-        let origin = CGPoint(x: area.maxX - window.frame.width - 24, y: area.midY - window.frame.height / 2)
-        window.setFrame(CGRect(origin: origin, size: window.frame.size), display: true, animate: true)
-    }
-
-    func bringForward(_ kind: Kind) { windows[kind]?.orderFrontRegardless() }
 
     func close(_ kind: Kind) {
         windows[kind]?.close()

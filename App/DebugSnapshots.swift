@@ -25,6 +25,21 @@ enum DebugSnapshots {
         for (name, step) in steps {
             try await snapshot(SetupGuide(fixedStep: step).environmentObject(model), "\(folder)/setup-\(name)")
         }
+        for (name, step) in [("settings", SetupGuide.Step.systemSettings), ("allow", .allowFilter)] {
+            try await snapshot(SetupGuide(fixedStep: step, fixedCard: true).environmentObject(model), "\(folder)/card-\(name)")
+        }
+        // Where the card goes: a 1470 x 956 laptop, with System Settings in the middle, at the left and at the right.
+        let area = CGRect(x: 0, y: 0, width: 1470, height: 920)
+        for x in [365.0, 20, 710] {
+            let settings = CGRect(x: x, y: 150, width: 740, height: 697)
+            let card = SetupWindow.cardFrame(beside: settings, in: area)
+            print("Settings at \(Int(x)): card x \(Int(card.minX)) to \(Int(card.maxX)), overlap \(Int(card.intersection(settings).width))")
+        }
+        print("Other filters running:", OtherFilter.running().map(\.name))
+        let blocked = AppModel(sample: .problem("The network filter does not see any connections."), blockers: OtherFilter.running())
+        try await snapshot(SetupGuide(fixedStep: .failed).environmentObject(blocked), "\(folder)/setup-blocked")
+        let caught = AppModel(sample: .active, blockers: OtherFilter.running())
+        try await snapshot(SetupGuide(fixedStep: .done).environmentObject(caught), "\(folder)/setup-caught")
         // The pointer on its first target, and the second one.
         for (moment, delay) in [("a", 1.45), ("b", 3.2)] {
             try await snapshot(

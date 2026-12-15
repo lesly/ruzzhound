@@ -34,6 +34,7 @@ final class FilterDataProvider: NEFilterDataProvider {
             FilterEngine.shared.selfTestCaught()
             return .drop()
         }
+        FilterEngine.shared.connectionSeen()
         guard let country = FilterEngine.shared.country(of: address) else { return .allow() }
 
         let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)

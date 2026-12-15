@@ -19,6 +19,9 @@ public struct FilterStatus: Codable, Equatable, Sendable {
     public var packetFilterRunning: Bool
     /// When the filter last caught the app's self test.
     public var selfTestPassed: Date?
+    /// When the filter last judged any connection. Proves that macOS hands it traffic, even if another app stops the
+    /// self test before it gets here.
+    public var connectionSeen: Date?
     public var policy: Policy
     public var databaseUpdated: Date?
     public var isUpdating: Bool
@@ -27,7 +30,8 @@ public struct FilterStatus: Codable, Equatable, Sendable {
     public var blockedPacketsToday: Int
 
     public init(
-        version: String, connectionFilterRunning: Bool, packetFilterRunning: Bool, selfTestPassed: Date?, policy: Policy,
+        version: String, connectionFilterRunning: Bool, packetFilterRunning: Bool, selfTestPassed: Date?,
+        connectionSeen: Date? = nil, policy: Policy,
         databaseUpdated: Date?, isUpdating: Bool = false, updateError: String? = nil,
         blockedConnectionsToday: Int = 0, blockedPacketsToday: Int = 0
     ) {
@@ -35,6 +39,7 @@ public struct FilterStatus: Codable, Equatable, Sendable {
         self.connectionFilterRunning = connectionFilterRunning
         self.packetFilterRunning = packetFilterRunning
         self.selfTestPassed = selfTestPassed
+        self.connectionSeen = connectionSeen
         self.policy = policy
         self.databaseUpdated = databaseUpdated
         self.isUpdating = isUpdating

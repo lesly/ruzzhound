@@ -16,6 +16,9 @@ final class AppModel: ObservableObject {
     enum SetupStage { case notStarted, systemSettings, allowFilter, checking }
     @Published private(set) var setupStage = SetupStage.notStarted
 
+    /// Apps that probably stopped the self test before it reached our filter. Empty when the test passed.
+    @Published private(set) var testBlockers: [OtherFilter] = []
+
     /// What the user just asked for, shown until macOS has answered.
     @Published private var requestedProtection: Bool?
 
@@ -37,8 +40,9 @@ final class AppModel: ObservableObject {
 
     #if DEBUG
     /// Made-up data for DebugSnapshots. Never refreshes.
-    init(sample protection: Protection) {
+    init(sample protection: Protection, blockers: [OtherFilter] = []) {
         isUninstalling = true
+        testBlockers = blockers
         self.protection = protection
         isEnabled = protection != .paused
         installation.isInstalled = protection != .permissionRequired
@@ -54,6 +58,14 @@ final class AppModel: ObservableObject {
                 id: 3, kind: .connection, app: "Maps", appPath: "/System/Applications/Maps.app", address: "77.88.8.8",
                 country: .russia, transport: 6, port: 443),
         ]
+    }
+    #endif
+
+    #if DEBUG
+    /// For DebugCommands: shows a setup step without touching the filter.
+    func pretend(_ stage: SetupStage) {
+        isUninstalling = true
+        setupStage = stage
     }
     #endif
 
@@ -102,6 +114,8 @@ final class AppModel: ObservableObject {
             if fresh?.connectionFilterRunning == true, abs(passed.timeIntervalSinceNow) > 5 * 60 {
                 await SelfTest.run()
                 fresh = try? await FilterClient.status()
+                let blockers = fresh?.selfTestPassed == nil ? OtherFilter.running() : []
+                if blockers != testBlockers { testBlockers = blockers }
             }
             if let latest = try? await FilterClient.events(), latest != events { events = latest }
         }
@@ -130,7 +144,7 @@ final class AppModel: ObservableObject {
                 self.setupStage = isAllowed ? .checking : .allowFilter
                 try await FilterConfiguration.setEnabled(true)
                 self.setupStage = .checking
-                self.startingUntil = Date() + 20
+                self.startingUntil = Date() + 12
                 await self.waitUntilStarted()
             } else {
                 try await FilterConfiguration.setEnabled(false)

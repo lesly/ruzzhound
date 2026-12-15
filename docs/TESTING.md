@@ -37,6 +37,9 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | After sleep and wake | Not run |
 | After a Wi-Fi change | Not run |
 | Filter process quits | Passed: macOS restarted it within 3 seconds, nothing was exchanged with the test address afterwards. A real crash was not tested |
+| First launch guide, both macOS permissions | Passed with a real user, after which the guide was improved. The improved flow was checked step by step, not from a clean install |
+| Guide stays clear of System Settings | Passed on a 1710 point wide screen: no overlap |
+| Another filter that stops our self test first (the old GeoBlock build) | Passed: protection active, because the filter sees other connections |
 | Uninstall | Not run |
 | Tailscale | Passed: devices reachable |
 | Tailscale MagicDNS | Inconclusive, see the notes |

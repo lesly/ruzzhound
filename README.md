@@ -18,7 +18,7 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Updates its country lists once a day. If an update fails, the last good lists stay in use.
 - Shows which app was blocked, with its icon. It can also notify you.
 - Keeps a log of what it blocked, on your Mac only, for 7 days.
-- Says "Protection active" only after the filter has passed a real self test.
+- Says "Protection active" only after the filter has proved that it sees your connections.
 
 Ukraine is never blocked.
 
