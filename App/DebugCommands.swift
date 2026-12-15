@@ -139,6 +139,12 @@ enum DebugCommands {
             try await Task.sleep(for: .seconds(1))
             print("first block announced:", NSApp.windows.contains { $0.isVisible && $0.level == .statusBar && $0 is NSPanel })
             try await Task.sleep(for: .seconds(3))
+        case "--debug-identity":
+            // Shows what a report about an installed app would hold. Sends nothing.
+            for path in arguments {
+                let event = BlockedEvent(kind: .connection, app: "x", appPath: path, address: "192.0.2.1", country: .russia, transport: 6)
+                do { print(path, try await AppReporter.report(for: event)) } catch { print(path, "no report:", error.localizedDescription) }
+            }
         case "--debug-unblock", "--debug-block":
             var policy = try await FilterClient.status().policy
             for site in arguments { policy.setUnblocked(site, command == "--debug-unblock") }

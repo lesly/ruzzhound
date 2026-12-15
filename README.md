@@ -36,6 +36,7 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data and never reads the content.
 - Can notify you when an app is blocked, at most once an hour for each app.
 - Keeps a log of what it blocked, on your Mac only, for 7 days. Click an app there to find it in Finder, or unblock a site you need.
+- Lets you report a blocked app, if you want to. You see what is sent first, and nothing is ever sent by itself. Apps that we could confirm go on the [app list](https://lesly.github.io/ruzzhound/apps.html).
 - Says "Protection active" only after the filter has proved that it sees your connections.
 
 Ukraine is never blocked.
@@ -46,7 +47,7 @@ Ruzzhound cannot know every Russian service. One that runs on a foreign network,
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. Ruzzhound never reads the content of your traffic.
+No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound never reads the content of your traffic.
 
 ## Install
 

@@ -138,6 +138,11 @@ footer a:hover { color: var(--ink); }
 .page h1 { font-size: 48px; }
 .page h2 { margin-top: 40px; font-size: 24px; line-height: 32px; }
 .page p { margin-top: 12px; color: var(--muted); }
+.page .empty, .page .apps li { padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.page .empty { margin-top: 40px; text-align: center; }
+.page .apps { display: grid; gap: 16px; margin: 40px 0 0; padding: 0; list-style: none; }
+.page .empty h2, .page .apps h2 { margin-top: 0; font-size: 18px; line-height: 28px; }
+.page .empty p, .page .apps p { margin-top: 4px; }
 
 .js .reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms var(--curve), transform 700ms var(--curve); }
 .js .reveal.in { opacity: 1; transform: none; }
