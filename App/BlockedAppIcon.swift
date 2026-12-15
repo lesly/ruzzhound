@@ -3,10 +3,15 @@ import RuzzhoundCore
 import SwiftUI
 
 extension BlockedEvent {
+    /// Where the app is, when it is still there.
+    var appFile: URL? {
+        guard let appPath, FileManager.default.fileExists(atPath: appPath) else { return nil }
+        return URL(fileURLWithPath: appPath)
+    }
+
     /// The blocked app's own icon, as Finder shows it. Nil when the app is unknown or no longer there.
     var appIcon: NSImage? {
-        guard let appPath, FileManager.default.fileExists(atPath: appPath) else { return nil }
-        return NSWorkspace.shared.icon(forFile: appPath)
+        appFile.map { NSWorkspace.shared.icon(forFile: $0.path) }
     }
 }
 

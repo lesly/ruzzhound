@@ -93,10 +93,24 @@ import Testing
         #expect(log.events.count == 1 && log.events[0].outcome == "Cut off while sending data")
     }
 
+    @Test func marksCommandLineTools() {
+        func label(_ path: String?) -> String? {
+            BlockedEvent(kind: .connection, app: "curl", appPath: path, address: "77.88.8.8", country: .russia, transport: 6).appLabel
+        }
+        #expect(label("/usr/bin/curl") == "curl (command line tool)")
+        #expect(label("/Applications/curl.app") == "curl")
+        #expect(label(nil) == "curl")
+        let ping = BlockedEvent(kind: .connection, address: "77.88.8.8", country: .russia, transport: 1, port: 0)
+        #expect(ping.port == nil && ping.appLabel == nil)
+    }
+
     /// A log saved by an older version has no site name and no size.
     @Test func readsOlderLogs() throws {
         let old = #"{"id":1,"kind":"packet","date":0,"address":"77.88.8.8","country":"RU","transport":6,"port":443,"count":2}"#
         #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(old.utf8)).outcome == "Cut off")
+        #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(old.utf8)).protocolLabel == "TCP 443")
+        let ping = old.replacingOccurrences(of: #""transport":6,"port":443"#, with: #""transport":1,"port":0"#)
+        #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(ping.utf8)).protocolLabel == "ICMP")
     }
 
     @Test func totalsRestartEachDay() {

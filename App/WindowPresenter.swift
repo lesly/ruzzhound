@@ -28,9 +28,12 @@ final class WindowPresenter {
             window.styleMask = kind == .log ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable]
             window.isReleasedWhenClosed = false
             if kind == .setup { SetupWindow.shared.prepare(window) }
+            // Takes its final size first. Centered before that, the wide log ended up half off the screen.
+            if kind != .setup { window.setContentSize(host.view.fittingSize) }
             window.center()
             windows[kind] = window
         }
+        MenuBarItem.shared.close()
         NSApp.activate(ignoringOtherApps: true)
         windows[kind]?.makeKeyAndOrderFront(nil)
     }
