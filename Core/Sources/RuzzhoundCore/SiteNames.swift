@@ -9,17 +9,23 @@ public enum SiteNames {
         .northKorea: ["kp"],
     ]
 
-    /// Russian services that apps use under another ending: Yandex, VK and its ad network, Kaspersky, Dr.Web.
-    private static let russianServices: Set<String> = [
-        "yandex.com", "yandex.net", "yandex.st", "yastatic.net", "yandexcloud.net", "yandexadexchange.net",
-        "vk.com", "vk.me", "userapi.com", "vkuser.net", "vkuseraudio.net", "vkuservideo.net", "mycdn.me", "mradx.net",
-        "kaspersky.com", "kaspersky-labs.com", "drweb.com",
+    /// Well-known services under another ending. None are known for Belarus and North Korea.
+    private static let services: [Country: Set<String>] = [
+        // Yandex, VK and its ad network, Kaspersky, Dr.Web.
+        .russia: [
+            "yandex.com", "yandex.net", "yandex.st", "yastatic.net", "yandexcloud.net", "yandexadexchange.net",
+            "vk.com", "vk.me", "userapi.com", "vkuser.net", "vkuseraudio.net", "vkuservideo.net", "mycdn.me", "mradx.net",
+            "kaspersky.com", "kaspersky-labs.com", "drweb.com",
+        ],
+        // Aparat, Filimo, Digikala, the messengers Eitaa and Bale, and state television.
+        .iran: ["aparat.com", "filimo.com", "digikala.com", "eitaa.com", "bale.ai", "presstv.com"],
     ]
 
     public static func country(of name: String) -> Country? {
         let parts = name.lowercased().split(separator: ".").map(String.init)
         guard parts.count > 1, let ending = parts.last else { return nil }
         if let match = endings.first(where: { $0.value.contains(ending) }) { return match.key }
-        return russianServices.contains(parts.suffix(2).joined(separator: ".")) ? .russia : nil
+        let site = parts.suffix(2).joined(separator: ".")
+        return services.first { $0.value.contains(site) }?.key
     }
 }
