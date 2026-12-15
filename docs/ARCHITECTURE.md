@@ -1,0 +1,58 @@
+# How Ruzzhound works
+
+## Two parts
+
+**Ruzzhound.app** is the menu bar interface. It installs the filter, shows its state and changes settings. It does no filtering.
+
+**The system extension** (`com.leslygarreau.ruzzhound.filter`) does the filtering. macOS runs it as root, starts it after a reboot and keeps it running when the app is closed. It also downloads the lists and keeps the log.
+
+Both use **Core**, a small Swift package with the matching, list checks, updates and log. The unit tests are there.
+
+## Two filters
+
+| | Connection filter | Packet filter |
+|---|---|---|
+| Apple API | `NEFilterDataProvider` | `NEFilterPacketProvider` |
+| Sees | Each new outgoing connection, with the app's name | Each outgoing packet on the network interface |
+| Role | Main filter | Connections that were already open, and other protocols such as ping |
+| Log label | Connection | Packet |
+
+Both read only the destination address, protocol and port. Neither reads content.
+
+## Matching
+
+Each country has a sorted table of IPv4 ranges and one of IPv6 ranges. A lookup is a binary search: about 13 steps for Russia's 8,664 IPv4 ranges. No network request is made to decide about a connection. IPv4 addresses wrapped in IPv6 (`::ffff:0:0/96` and `64:ff9b::/96`) are unwrapped first.
+
+## Country lists
+
+The app ships with a set of lists, so it protects before the first download. The extension then updates them every 24 hours over HTTPS, and once an hour while updates fail.
+
+An update is refused as a whole, and the old lists stay, when any file:
+
+- is missing, empty or has one line that is not a valid range,
+- contains a local, reserved or multicast range, or a range that is far too large,
+- contains a few addresses that must always work, such as 1.1.1.1 or Apple's network,
+- covers less than half of what the previous list did.
+
+The new database is written to a temporary file and renamed into place, so a crash leaves either the old one or the new one.
+
+## When does it say "Protection active"?
+
+Only when all of this is true:
+
+1. macOS reports the extension as installed and the filter as enabled.
+2. The extension answers and says its connection filter is running.
+3. The self test passed in the last 15 minutes. The app opens a connection to `192.0.2.77`, an address reserved for documentation that leads nowhere, and the filter must catch it.
+4. At least one country is selected and valid lists are loaded.
+
+## Security
+
+- Settings, lists and log are in `/Library/Application Support/Ruzzhound`, owned by root and unreadable to other users.
+- The app and the extension talk over XPC. Each side requires the other to be signed by the same team with the expected identifier.
+- The app can only ask for status, log, country choice, an update, clearing the log, and erasing Ruzzhound's own data. There is no command that takes a path, a URL or a shell argument.
+
+## Fail open
+
+If the extension stops or crashes, macOS lets traffic through until it restarts. Ruzzhound does not cut the internet when it fails. The menu bar icon changes, and a notification appears when the app is running.
+
+Pausing switches off Ruzzhound's own filter in macOS. Other apps' filters and VPNs are never changed.

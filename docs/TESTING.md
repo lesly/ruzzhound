@@ -1,0 +1,58 @@
+# Test results
+
+A test is marked as passed only if it was really run. Machine: MacBook with Apple M3, macOS 27.0.
+
+The app was called GeoBlock when these tests were run. The filter code is the same.
+
+## Unit tests
+
+Run on 2026-12-15: **33 of 33 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
+
+## Build
+
+| Check | Result |
+|---|---|
+| Network filter capability granted by Apple (development) | Passed, 2026-12-15 |
+| Universal build (Apple Silicon and Intel) | Passed, 2026-12-15 |
+| App size under 15 MB | Passed: 5.3 MB |
+| Developer ID signing and notarization | Not run |
+
+## On a real Mac
+
+Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` was run with protection on and paused. Only an answer from the other side counts as "reached".
+
+| Test | Result |
+|---|---|
+| Block a direct IP connection (TCP 80 and 443, Russia; 443, Belarus) | Passed: no reply when on, reached when paused |
+| Block UDP (port 53, Russia) | Passed |
+| Block ping | Passed |
+| Block IPv6 | Not run: the test network has no IPv6 |
+| Block an already open connection | Passed on ports 80 and 853. Not provable on port 53 here: something on this Mac answers TCP DNS itself |
+| Switch a country on and off | Passed |
+| Pause and resume | Passed |
+| Country list update from IPdeny | Passed |
+| App upgrade replaces the running filter | Passed, protection active again |
+| Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |
+| After reboot | Not run |
+| After sleep and wake | Not run |
+| After a Wi-Fi change | Not run |
+| Filter process quits | Passed: macOS restarted it within 3 seconds, nothing was exchanged with the test address afterwards. A real crash was not tested |
+| Uninstall | Not run |
+| Tailscale | Passed: devices reachable |
+| Tailscale MagicDNS | Inconclusive, see the notes |
+| Tailscale exit node | Not run |
+| AdGuard for Mac | Passed: its network extension was on during every test above. Its settings were not tested one by one |
+| Other VPNs | Not run |
+| iCloud Private Relay | Not run |
+| AirDrop and local devices | Not run |
+| Docker and virtual machines | Not run |
+| Memory | About 24 MB: app 16 MB, filter 8 MB (up to 15 MB during downloads) |
+| Idle CPU | Filter about 0.8% of one core with normal background traffic, app under 0.1% |
+| Speed | 50 MB downloads: 224 to 305 Mbit/s on, 250 to 296 Mbit/s paused. Time to connect 33 ms on, 32 ms paused |
+| Intel Mac, macOS 13 to 26 | Not run |
+
+## Notes
+
+- A dropped connection can look open to an app for a moment. In 68 attempts on blocked addresses some reported "connected" after 0.6 to 37 ms, while a real round trip to those servers takes at least 75 ms. No data was exchanged in any of them.
+- The packet filter caught the first packet of some connections before the connection filter had decided. This is why both filters are used.
+- MagicDNS: the full device name was checked against Tailscale's DNS server with protection on and paused. It did not answer in either case, so Ruzzhound is not the cause, but this does not show that MagicDNS works. To be repeated.
