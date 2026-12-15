@@ -23,7 +23,7 @@ jobs:
             curl -fsS -o site/lists/db-ip.txt https://lesly.github.io/ruzzhound/lists/db-ip.txt
       # Browsers keep styles and pictures for a while. A new address for each version stops an old style sheet from
       # being used with a new page.
-      - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png))#\1?v=${GITHUB_SHA::8}#g" site/*.html
+      - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png|webp))#\1?v=${GITHUB_SHA::8}#g" site/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
