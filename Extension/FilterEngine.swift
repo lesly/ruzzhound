@@ -13,6 +13,8 @@ final class FilterEngine: @unchecked Sendable {
         var extra: CountryDatabase?
         var policy = Policy()
         var matcher: Matcher?
+        /// Addresses of unblocked sites. The packet filter sees no names, so the connection filter tells it.
+        var passes: Set<IPAddress> = []
         var log = BlockLog()
         var logNeedsSaving = false
         var connectionFilterRunning = false
@@ -87,11 +89,29 @@ final class FilterEngine: @unchecked Sendable {
 
     // MARK: Filtering
 
+    /// For a packet, which has no name.
     func country(of address: IPAddress) -> Country? {
-        state.withLock { $0.matcher }?.country(of: address)
+        guard let country = state.withLock({ $0.matcher })?.country(of: address) else { return nil }
+        return state.withLock { $0.passes.contains(address) || $0.policy.isUnblocked(address.description) } ? nil : country
     }
 
-    func country(ofSite name: String) -> Country? { state.withLock { $0.policy }.country(ofSite: name) }
+    /// For a connection. `isByName` says that the address alone would have been fine.
+    func country(of address: IPAddress?, site: String?) -> (country: Country, isByName: Bool)? {
+        let (matcher, policy) = state.withLock { ($0.matcher, $0.policy) }
+        let byAddress = address.flatMap { matcher?.country(of: $0) }
+        guard let country = byAddress ?? site.flatMap(policy.country(ofSite:)) else { return nil }
+        if let site, policy.isUnblocked(site) {
+            if let address {
+                state.withLock {
+                    if $0.passes.count >= 1000 { $0.passes.removeAll() }
+                    $0.passes.insert(address)
+                }
+            }
+            return nil
+        }
+        if let address, policy.isUnblocked(address.description) { return nil }
+        return (country, byAddress == nil)
+    }
 
     func record(_ event: BlockedEvent) {
         state.withLock {
@@ -135,6 +155,7 @@ final class FilterEngine: @unchecked Sendable {
         try policy.write(to: policyFile)
         state.withLock {
             $0.policy = policy
+            $0.passes = []
             $0.rebuildMatcher()
         }
     }

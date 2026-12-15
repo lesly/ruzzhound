@@ -40,6 +40,15 @@ struct SettingsView: View {
                     Button("Clear") { isConfirmingClear = true }.disabled(model.needsSetup)
                 }
             }
+            if let unblocked = model.status?.policy.unblocked, !unblocked.isEmpty {
+                Section("Unblocked by you") {
+                    ForEach(unblocked.sorted(), id: \.self) { destination in
+                        LabeledContent(destination) {
+                            Button("Block again") { Task { await model.setUnblocked(destination, false) } }
+                        }
+                    }
+                }
+            }
             Section("About") {
                 LabeledContent("Version", value: version)
                 LabeledContent("App updates") { Button("Check now") { AppUpdater.shared.checkNow() } }

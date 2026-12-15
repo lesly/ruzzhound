@@ -32,14 +32,13 @@ final class FilterDataProvider: NEFilterDataProvider {
         }
         FilterEngine.shared.connectionSeen()
         let name = siteName(of: flow, endpoint)
-        let byAddress = IPAddress(endpoint.hostname).flatMap { FilterEngine.shared.country(of: $0) }
-        guard let country = byAddress ?? name.flatMap({ FilterEngine.shared.country(ofSite: $0) }) else { return .allow() }
+        guard let found = FilterEngine.shared.country(of: IPAddress(endpoint.hostname), site: name) else { return .allow() }
 
         let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)
         FilterEngine.shared.record(BlockedEvent(
             kind: .connection, app: app?.name, appPath: app?.path, host: name, address: endpoint.hostname,
-            country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol), port: UInt16(endpoint.port),
-            isByName: byAddress == nil))
+            country: found.country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol), port: UInt16(endpoint.port),
+            isByName: found.isByName))
         return .drop()
     }
 }
