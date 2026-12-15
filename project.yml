@@ -16,6 +16,9 @@ settings:
 packages:
   RuzzhoundCore:
     path: Core
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.0
 targets:
   Ruzzhound:
     type: application
@@ -25,6 +28,7 @@ targets:
         excludes: ["**/*.md"]
     dependencies:
       - package: RuzzhoundCore
+      - package: Sparkle
       - target: RuzzhoundFilter
         embed: true
         codeSign: true

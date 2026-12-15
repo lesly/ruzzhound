@@ -10,27 +10,33 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public var app: String?
     /// Where the app is on disk, so the interface can show its icon.
     public var appPath: String?
+    /// The site name, when macOS knows it.
+    public var host: String?
     public var address: String
     public var country: Country
     public var transport: UInt8
     public var port: UInt16?
+    /// For packets: at least one of them carried content. Missing in logs from older versions.
+    public var carriedData: Bool?
     /// Identical blocks within a minute share one row.
     public var count = 1
 
     public init(
         id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, appPath: String? = nil,
-        address: String, country: Country,
-        transport: UInt8, port: UInt16? = nil
+        host: String? = nil, address: String, country: Country,
+        transport: UInt8, port: UInt16? = nil, carriedData: Bool? = nil
     ) {
         self.id = id
         self.kind = kind
         self.date = date
         self.app = app
         self.appPath = appPath
+        self.host = host
         self.address = address
         self.country = country
         self.transport = transport
         self.port = port
+        self.carriedData = carriedData
     }
 
     public var transportName: String {
@@ -39,6 +45,35 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         case 6: "TCP"
         case 17: "UDP"
         default: "IP \(transport)"
+        }
+    }
+
+    /// The site name if there is one, otherwise the address.
+    public var destination: String { host ?? address }
+
+    /// What the connection was most likely for, judged by its port. The content is never read.
+    public var purpose: String {
+        switch (transport, port) {
+        case (1, _), (58, _): "Network test (ping)"
+        case (_, 443): "Web, encrypted"
+        case (6, 80), (6, 8080): "Web, not encrypted"
+        case (_, 53): "Name lookup"
+        case (_, 853): "Name lookup, encrypted"
+        case (6, 25), (6, 465), (6, 587): "Sending email"
+        case (6, 110), (6, 143), (6, 993), (6, 995): "Reading email"
+        case (6, 5222), (6, 5223): "Messages"
+        case (17, 123): "Clock check"
+        case (6, 21), (6, 22): "File transfer or remote login"
+        default: "Other"
+        }
+    }
+
+    /// What became of it, in plain words.
+    public var outcome: String {
+        switch (kind, carriedData) {
+        case (.connection, _): "Nothing was sent"
+        case (.packet, true?): "Cut off while sending data"
+        case (.packet, _): "Cut off"
         }
     }
 
@@ -77,6 +112,7 @@ public struct BlockLog: Codable, Equatable, Sendable {
 
         if let index = events.suffix(50).lastIndex(where: { event.isRepeat(of: $0) }) {
             events[index].count += 1
+            if event.carriedData == true { events[index].carriedData = true }
             return
         }
         var event = event

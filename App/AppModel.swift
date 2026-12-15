@@ -49,15 +49,7 @@ final class AppModel: ObservableObject {
         status = FilterStatus(
             version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: Date(), policy: Policy(),
             databaseUpdated: Date() - 3 * 3600, blockedConnectionsToday: 12, blockedPacketsToday: 3)
-        events = [
-            BlockedEvent(id: 1, kind: .packet, address: "87.240.132.72", country: .russia, transport: 1),
-            BlockedEvent(
-                id: 2, kind: .connection, app: "Mail", appPath: "/System/Applications/Mail.app", address: "5.255.255.70",
-                country: .russia, transport: 17, port: 443),
-            BlockedEvent(
-                id: 3, kind: .connection, app: "Maps", appPath: "/System/Applications/Maps.app", address: "77.88.8.8",
-                country: .russia, transport: 6, port: 443),
-        ]
+        events = DebugSnapshots.sampleEvents
     }
     #endif
 

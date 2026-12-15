@@ -1,14 +1,29 @@
 <p align="center"><img src="App/Assets.xcassets/AppIcon.appiconset/icon_128@2x.png" width="128" alt="Ruzzhound icon: a small dog in a harness on a shield with the Ukrainian colours, stopping an arrow on its way to a globe"></p>
 
-# Ruzzhound
+<h1 align="center">Ruzzhound</h1>
 
-A free, open source Mac app that sniffs out connections to Russia and blocks them.
+<p align="center">A free, open source Mac app that sniffs out connections to Russia and blocks them.</p>
+
+<p align="center">
+  <a href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"><b>Download for Mac</b></a> ·
+  <a href="https://lesly.github.io/ruzzhound/">Website</a> ·
+  <a href="docs/TESTING.md">What was tested</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/assets/popover-dark.png">
+    <img src="site/assets/popover.png" width="320" alt="The Ruzzhound menu: protection is active, Russia and Belarus are blocked">
+  </picture>
+</p>
 
 Many apps talk to servers you never hear about. Ruzzhound checks where each connection goes. If the address belongs to Russia, the connection is stopped, and you can see which app tried.
 
 Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzhound lives in your menu bar, and protection keeps running when you close it.
 
-**Status: in development.** There is no signed download yet, so for now you have to build it yourself. [docs/TESTING.md](docs/TESTING.md) lists what has been tested.
+![The connection log: blocked apps, the site they tried to reach, the country, and whether anything was sent](site/assets/log.png)
+
+*The apps and sites in these pictures are made up.*
 
 ## What it does
 
@@ -16,7 +31,8 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Covers IPv4 and IPv6, TCP and UDP (so also HTTP/3), and ping.
 - Cuts connections that were already open when you turn it on.
 - Updates its country lists once a day. If an update fails, the last good lists stay in use.
-- Shows which app was blocked, with its icon. It can also notify you.
+- Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data and never reads the content.
+- Can notify you when an app is blocked.
 - Keeps a log of what it blocked, on your Mac only, for 7 days.
 - Says "Protection active" only after the filter has proved that it sees your connections.
 
@@ -28,14 +44,18 @@ Ruzzhound knows which country an IP address is registered in. It does not know w
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts one server: `www.ipdeny.com`, once a day, to download the country lists. That server sees your IP address, as any website does. Ruzzhound never reads the content of your traffic.
+No account, no analytics, no tracking. Ruzzhound contacts two servers, each once a day: `www.ipdeny.com` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. Ruzzhound never reads the content of your traffic.
 
 ## Install
 
 You need macOS 13 or newer.
 
-1. Drag Ruzzhound to your Applications folder and open it.
-2. Follow the short guide. Your Mac asks for permission twice, and Ruzzhound shows you exactly where to click.
+1. [Download Ruzzhound](https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg), open the file and drag Ruzzhound into Applications.
+2. Open it and follow the short guide. Your Mac asks for permission twice, and Ruzzhound shows you exactly where to click.
+
+| | | |
+|---|---|---|
+| ![Meet Ruzzhound](site/assets/step1.png) | ![Turn on the switch](site/assets/step2.png) | ![You are protected](site/assets/step3.png) |
 
 To remove it, open Settings in Ruzzhound and click **Uninstall Ruzzhound**.
 

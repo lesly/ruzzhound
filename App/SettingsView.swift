@@ -40,6 +40,8 @@ struct SettingsView: View {
             }
             Section("About") {
                 LabeledContent("Version", value: version)
+                LabeledContent("App updates") { Button("Check now") { AppUpdater.shared.checkNow() } }
+                note("Ruzzhound looks for a new version once a day and asks before installing it.")
                 note("Ruzzhound blocks known IP ranges of the countries you select. A service from one of those countries that is hosted elsewhere, and traffic inside some VPNs and proxies, can still get through.")
                 Link("Powered by IPDENY.COM IP database", destination: URL(string: "https://www.ipdeny.com")!)
                     .font(.caption)
@@ -50,7 +52,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 520)
+        .frame(width: 440, height: 600)
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
         .alert("Clear the connection history?", isPresented: $isConfirmingClear) {

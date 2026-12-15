@@ -44,8 +44,8 @@ enum DebugCommands {
         case "--debug-clear": try await FilterClient.clearLog(); print("Log cleared")
         case "--debug-log":
             for event in try await FilterClient.events() {
-                print(event.date.formatted(.iso8601), event.kind.rawValue, event.app ?? "-", event.address,
-                      event.country.rawValue, event.transportName, event.port.map(String.init) ?? "-", "x\(event.count)")
+                print(event.date.formatted(.iso8601), event.kind.rawValue, event.app ?? "-", event.destination, event.address,
+                      event.country.rawValue, event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
             }
         case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
         case "--debug-erase": try await FilterClient.eraseData(); print("Data erased, extension quits")

@@ -8,13 +8,6 @@ signing/
 *.p12
 *.provisionprofile
 
-/App/**/*.md
-/Extension/**/*.md
-/Core/**/*.md
-/Config/**/*.md
-/scripts/**/*.md
-/docs/**/*.md
-/second-brain/**/*.md
 
 # Private working notes, not part of the public project
 /second-brain/
