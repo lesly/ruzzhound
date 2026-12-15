@@ -47,7 +47,7 @@ When the address is not in a list, the connection filter looks at the name the a
 
 ## Unblocked sites
 
-The user can let a site or an address through from the log. That choice is stored with the countries, in the root-owned folder, and goes for every app. A name includes the names under it. The connection filter checks it first and passes the address on to the packet filter. "Block again" cuts open connections too.
+The user can let a site or an address through from the log. That choice is stored with the countries, in the root-owned folder, and goes for every app. A name includes the names under it. The connection filter checks it first and passes the address on to the packet filter. "Block again" stops new connections at once. It also cuts open ones when the address is in a list. When only the name was the reason, a connection that is already open can finish, because other sites may share its address. "Block again" on a name also removes the site above it, if that is what let it through.
 
 ## When does it say "Protection active"?
 

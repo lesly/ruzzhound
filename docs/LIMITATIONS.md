@@ -9,7 +9,8 @@ Ruzzhound lowers the chance that your Mac talks to a blocked country. It cannot 
 - A Russian service on a foreign network in another country, under a name like .com, is not blocked. A foreign service on a Russian address is.
 - The lists can contain mistakes, and they change every day.
 - **Ukraine is never a target.** Some networks in occupied Ukrainian territory are registered as Russian in the internet registries, so the source data lists them under Russia and they are blocked with it. This is how those networks are registered. Ruzzhound does not consider that territory Russian.
-- North Korea has one known IPv4 range and no IPv6 list.
+- North Korea has very few addresses: one registered IPv4 range, plus a few ranges in the second list.
+- When you block a site by name while it is being used, a connection that is already open can finish.
 
 ## Traffic
 

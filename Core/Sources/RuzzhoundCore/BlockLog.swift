@@ -96,7 +96,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     }
 
     fileprivate func isRepeat(of other: BlockedEvent) -> Bool {
-        kind == other.kind && app == other.app && address == other.address && transport == other.transport
+        kind == other.kind && app == other.app && host == other.host && address == other.address && transport == other.transport
             && port == other.port && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
     }
 }

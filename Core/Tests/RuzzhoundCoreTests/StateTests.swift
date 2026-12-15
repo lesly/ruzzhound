@@ -155,6 +155,21 @@ import Testing
         #expect(!Policy(unblocked: ["api.example.ru"]).isUnblocked("example.ru"))
     }
 
+    @Test func blocksAgainFromBelow() {
+        var policy = Policy(unblocked: ["example.ru", "other.ru"])
+        policy.setUnblocked("api.example.ru", false)
+        #expect(!policy.isUnblocked("api.example.ru") && !policy.isUnblocked("example.ru"))
+        #expect(policy.unblocked == ["other.ru"])
+    }
+
+    @Test func eachSiteGetsItsOwnRow() {
+        var log = BlockLog()
+        for host in ["a.example.ru", "b.example.ru", "a.example.ru"] {
+            log.record(BlockedEvent(kind: .connection, app: "Browser", host: host, address: "77.88.8.8", country: .russia, transport: 6, port: 443))
+        }
+        #expect(log.events.map(\.host) == ["a.example.ru", "b.example.ru"] && log.events[0].count == 2)
+    }
+
     @Test func worksForAddresses() {
         var policy = Policy()
         policy.setUnblocked("77.88.8.8", true)
