@@ -49,11 +49,11 @@ final class SetupWindow: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     /// macOS shows a message, then the switch in System Settings. Opens the list by itself once the message is gone.
-    func guideToSwitch(openList: @escaping () -> Void) {
+    func guideToSwitch(isReopened: Bool, openList: @escaping () -> Void) {
         work?.cancel()
         work = Task { [weak self] in
             await self?.layOut(card: true)
-            await self?.waitForMessage()
+            await self?.waitForMessage(mayStillCome: !isReopened)
             guard !Task.isCancelled else { return }
             openList()
             await self?.followSettings()
@@ -85,9 +85,9 @@ final class SetupWindow: NSObject, ObservableObject, NSWindowDelegate {
     // MARK: Watching
 
     /// Returns when the message has been answered, or after a few seconds if macOS does not show one.
-    private func waitForMessage() async {
+    private func waitForMessage(mayStillCome: Bool) async {
         var message: Int?
-        for _ in 0..<20 where message == nil {
+        for _ in 0..<(mayStillCome ? 20 : 1) where message == nil {
             message = Self.otherWindows().first { !knownWindows.contains($0.id) && Self.looksLikeMessage($0) }?.id
             if message == nil { try? await Task.sleep(for: .milliseconds(200)) }
             if Task.isCancelled { return }
@@ -97,19 +97,23 @@ final class SetupWindow: NSObject, ObservableObject, NSWindowDelegate {
         }
     }
 
+    /// Stays beside System Settings, and offers a way back when that window or the list in it is closed.
     private func followSettings() async {
         var last: CGRect?
+        var hasSeenList = false
         while !Task.isCancelled {
             let settings = Self.systemSettingsFrame()
-            if settings != last {
-                if let settings {
-                    phase = .list
-                    await layOut(card: true, beside: settings)
-                } else {
-                    phase = .closed
-                }
-                last = settings
+            let showsList = Self.settingsWindows().count > 1
+            if phase == .opening { hasSeenList = false }
+            if showsList { hasSeenList = true }
+            let now: Phase = if settings == nil {
+                phase == .opening ? .opening : .closed
+            } else {
+                hasSeenList && !showsList ? .closed : .list
             }
+            if now != phase { phase = now }
+            if let settings, settings != last { await layOut(card: true, beside: settings) }
+            last = settings
             try? await Task.sleep(for: .milliseconds(300))
         }
     }
@@ -204,9 +208,12 @@ final class SetupWindow: NSObject, ObservableObject, NSWindowDelegate {
             && abs(window.frame.midX - screen.frame.midX) < 120
     }
 
+    /// The list is a smaller sheet on top, so the largest window is the one to stay clear of.
     static func systemSettingsFrame() -> CGRect? {
-        // The list is a smaller sheet on top, so the largest window is the one to stay clear of.
+        settingsWindows().max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }?.frame
+    }
+
+    private static func settingsWindows() -> [OtherWindow] {
         otherWindows().filter { $0.app == settingsID && $0.frame.width > 300 }
-            .max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }?.frame
     }
 }

@@ -24,7 +24,7 @@ struct LogView: View {
             }
             .width(min: 130, ideal: 245)
             TableColumn("Protocol") { event in
-                Text(event.transportName + (event.port.map { " \($0)" } ?? "")).monospacedDigit()
+                Text(event.protocolLabel).monospacedDigit()
             }
             .width(70)
         }

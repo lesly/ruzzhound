@@ -48,6 +48,12 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         }
     }
 
+    /// The protocol and its port. Logs from 1.0.0 hold port 0 for pings, which have no port.
+    public var protocolLabel: String {
+        guard let port, port != 0 else { return transportName }
+        return "\(transportName) \(port)"
+    }
+
     /// The app's name. Tools without a window, such as curl, are marked, because their names mean nothing to most people.
     public var appLabel: String? {
         guard let app else { return nil }

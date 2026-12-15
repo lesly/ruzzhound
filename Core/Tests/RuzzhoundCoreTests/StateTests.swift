@@ -108,6 +108,9 @@ import Testing
     @Test func readsOlderLogs() throws {
         let old = #"{"id":1,"kind":"packet","date":0,"address":"77.88.8.8","country":"RU","transport":6,"port":443,"count":2}"#
         #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(old.utf8)).outcome == "Cut off")
+        #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(old.utf8)).protocolLabel == "TCP 443")
+        let ping = old.replacingOccurrences(of: #""transport":6,"port":443"#, with: #""transport":1,"port":0"#)
+        #expect(try JSONDecoder().decode(BlockedEvent.self, from: Data(ping.utf8)).protocolLabel == "ICMP")
     }
 
     @Test func totalsRestartEachDay() {
