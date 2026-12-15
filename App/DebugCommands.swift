@@ -20,6 +20,26 @@ enum DebugCommands {
         return true
     }
 
+    private static func openMenu(_ file: String?, _ model: AppModel) async throws {
+        try await Task.sleep(for: .seconds(1))
+        await model.start()
+        WindowPresenter.shared.show(.setup, model: model)
+        try await Task.sleep(for: .seconds(2))
+        MenuBarItem.shared.openAfterSetup()
+        for _ in 0..<12 {
+            try await Task.sleep(for: .milliseconds(250))
+            print("menu:", NSApp.windows.contains { $0.isVisible && $0.className.contains("Popover") }, "active:", NSApp.isActive,
+                "front:", NSWorkspace.shared.frontmostApplication?.localizedName ?? "")
+        }
+        for window in NSApp.windows { print("window", window.className, window.frame, "visible:", window.isVisible) }
+        if let file { try screenshot(to: file + "-menu.png") }
+    }
+
+    private static func firstTable(in view: NSView?) -> NSTableView? {
+        guard let view else { return nil }
+        return view as? NSTableView ?? view.subviews.lazy.compactMap { firstTable(in: $0) }.first
+    }
+
     private static func screenshot(to file: String) throws {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
@@ -50,28 +70,75 @@ enum DebugCommands {
         case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
         case "--debug-erase": try await FilterClient.eraseData(); print("Data erased, extension quits")
         case "--debug-guide":
-            // Shows the real guide next to the real System Settings and prints where both end up.
-            func report(_ moment: String) async throws {
-                try await Task.sleep(for: .seconds(3))
-                let guide = NSApp.windows.first { $0.isVisible && $0.level == .floating }?.frame ?? .zero
-                let settings = SetupWindow.systemSettingsFrame()
-                let overlap = settings.map { guide.intersection($0) } ?? .null
-                print(moment, "| guide", guide, "| settings", settings ?? .zero, "| overlap", overlap.isNull ? 0 : overlap.width,
-                      "| in front:", NSWorkspace.shared.frontmostApplication?.localizedName ?? "-")
+            // Plays the guide next to the real System Settings, without touching the filter, and prints what happens.
+            let start = Date()
+            func report(_ moment: String, _ seconds: Double) async throws {
+                var last = ""
+                for _ in 0..<Int(seconds * 5) {
+                    try await Task.sleep(for: .milliseconds(200))
+                    let guide = NSApp.windows.first { $0.isVisible && $0.level == .floating }?.frame ?? .zero
+                    let settings = SetupWindow.systemSettingsFrame()
+                    let overlap = settings.map { guide.intersection($0) } ?? .null
+                    let now = "\(moment) | \(SetupWindow.shared.phase) | guide \(Int(guide.minX)),\(Int(guide.minY)) \(Int(guide.width))x\(Int(guide.height)) | settings \(settings.map { "\(Int($0.minX)),\(Int($0.minY))" } ?? "none") | overlap \(overlap.isNull ? 0 : Int(overlap.width))"
+                    if now != last { print(String(format: "%5.1fs", Date().timeIntervalSince(start)), now) }
+                    last = now
+                }
             }
             WindowPresenter.shared.show(.setup, model: model)
-            try await report("welcome")
+            try await report("welcome", 2)
+            SetupWindow.shared.begin()
             model.pretend(.systemSettings)
-            try await report("step 2, before the button")
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.system_extension.network_extension.extension-point")!)
-            // A cold start of System Settings takes several seconds.
-            for _ in 0..<40 where SetupWindow.systemSettingsFrame() == nil { try await Task.sleep(for: .milliseconds(500)) }
-            try await report("step 2, System Settings open")
-            if let folder = arguments.first { try screenshot(to: folder) }
+            try await report("switch", 25)
+            SetupWindow.shared.openSettings(SetupGuide().settingsURL)
+            try await report("list again", 3)
+            WindowPresenter.shared.close(.setup)
+            try await Task.sleep(for: .seconds(1))
+            WindowPresenter.shared.show(.setup, model: model)
+            try await report("reopened", 8)
+            if let file = arguments.first { try screenshot(to: file) }
             model.pretend(.allowFilter)
-            try await report("step 3")
+            try await report("allow", 2)
             model.pretend(.checking)
-            try await report("step 4")
+            try await report("checking", 4)
+            WindowPresenter.shared.close(.setup)
+            try await openMenu(arguments.first, model)
+        case "--debug-menu": try await openMenu(arguments.first, model)
+        case "--debug-banner":
+            let event = DebugSnapshots.sampleEvents[3]
+            BannerPresenter.shared.show(.init(
+                icon: event.appIcon, title: "Weather Bar was blocked",
+                message: "Tried to reach ads.weatherbar.example in Russia. Nothing was sent."))
+            try await Task.sleep(for: .seconds(2))
+            if let file = arguments.first { try screenshot(to: file) }
+            try await Task.sleep(for: .seconds(7))
+        case "--debug-click":
+            // Clicks the first app in the log, as a person would, then checks that a first block is announced.
+            let sample = AppModel(sample: .active)
+            WindowPresenter.shared.show(.log, model: sample)
+            try await Task.sleep(for: .seconds(2))
+            guard let window = NSApp.windows.first(where: { $0.title == WindowPresenter.Kind.log.rawValue }),
+                  let table = firstTable(in: window.contentView) else { print("no table"); return }
+            print("log window", window.frame, "screen", window.screen?.visibleFrame ?? .zero, "table", table.frame.width, "of", table.enclosingScrollView?.contentSize.width ?? 0)
+            let cell = table.convert(table.frameOfCell(atColumn: 1, row: 0), to: nil)
+            let point = CGPoint(x: cell.minX + 50, y: cell.midY)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                if let event = NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                    NSApp.postEvent(event, atStart: false)
+                }
+                try await Task.sleep(for: .milliseconds(80))
+            }
+            try await Task.sleep(for: .seconds(3))
+            print("front after the click:", NSWorkspace.shared.frontmostApplication?.localizedName ?? "")
+            let notifier = Notifier()
+            var event = DebugSnapshots.sampleEvents[3]
+            notifier.announceNew([])
+            event.date = Date()
+            notifier.announceNew([event])
+            try await Task.sleep(for: .seconds(1))
+            print("first block announced:", NSApp.windows.contains { $0.isVisible && $0.level == .statusBar && $0 is NSPanel })
+            try await Task.sleep(for: .seconds(3))
         case "--debug-protection":
             await model.refresh()
             print(model.protection)

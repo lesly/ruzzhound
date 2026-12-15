@@ -37,7 +37,9 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | After sleep and wake | Not run |
 | After a Wi-Fi change | Not run |
 | Filter process quits | Passed: macOS restarted it within 3 seconds, nothing was exchanged with the test address afterwards. A real crash was not tested |
-| First launch guide, both macOS permissions | Passed with a real user, after which the guide was improved. The improved flow was checked step by step, not from a clean install |
+| First launch guide, both macOS permissions | Passed with a real user, after which the guide was improved. The 1.0.1 flow passed from a clean install of the signed build 109, filmed: about 30 seconds |
+| Menu opens by itself when setup ends (1.0.1) | Passed in the same film |
+| First block after installing is announced | Failed in build 109, fixed, then passed in a debug build |
 | Guide stays clear of System Settings | Passed on a 1710 point wide screen: no overlap |
 | Another filter that stops our self test first (the old GeoBlock build) | Passed: protection active, because the filter sees other connections |
 | Uninstall | Passed: app, filter, data and settings gone |
