@@ -41,7 +41,7 @@ struct LogView: View {
             Text("Click an app to find it in Finder. Kept on this Mac only, for 7 days and up to 1,000 rows. Ruzzhound judges by address and size, and never reads the content.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(8).background(.bar)
         }
-        .frame(minWidth: 1100, minHeight: 320)
+        .frame(minWidth: 1170, minHeight: 320)
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
     }

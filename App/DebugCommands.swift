@@ -35,6 +35,11 @@ enum DebugCommands {
         if let file { try screenshot(to: file + "-menu.png") }
     }
 
+    private static func firstTable(in view: NSView?) -> NSTableView? {
+        guard let view else { return nil }
+        return view as? NSTableView ?? view.subviews.lazy.compactMap { firstTable(in: $0) }.first
+    }
+
     private static func screenshot(to file: String) throws {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
@@ -106,6 +111,34 @@ enum DebugCommands {
             try await Task.sleep(for: .seconds(2))
             if let file = arguments.first { try screenshot(to: file) }
             try await Task.sleep(for: .seconds(7))
+        case "--debug-click":
+            // Clicks the first app in the log, as a person would, then checks that a first block is announced.
+            let sample = AppModel(sample: .active)
+            WindowPresenter.shared.show(.log, model: sample)
+            try await Task.sleep(for: .seconds(2))
+            guard let window = NSApp.windows.first(where: { $0.title == WindowPresenter.Kind.log.rawValue }),
+                  let table = firstTable(in: window.contentView) else { print("no table"); return }
+            print("log window", window.frame, "screen", window.screen?.visibleFrame ?? .zero, "table", table.frame.width, "of", table.enclosingScrollView?.contentSize.width ?? 0)
+            let cell = table.convert(table.frameOfCell(atColumn: 1, row: 0), to: nil)
+            let point = CGPoint(x: cell.minX + 50, y: cell.midY)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                if let event = NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                    NSApp.postEvent(event, atStart: false)
+                }
+                try await Task.sleep(for: .milliseconds(80))
+            }
+            try await Task.sleep(for: .seconds(3))
+            print("front after the click:", NSWorkspace.shared.frontmostApplication?.localizedName ?? "")
+            let notifier = Notifier()
+            var event = DebugSnapshots.sampleEvents[3]
+            notifier.announceNew([])
+            event.date = Date()
+            notifier.announceNew([event])
+            try await Task.sleep(for: .seconds(1))
+            print("first block announced:", NSApp.windows.contains { $0.isVisible && $0.level == .statusBar && $0 is NSPanel })
+            try await Task.sleep(for: .seconds(3))
         case "--debug-protection":
             await model.refresh()
             print(model.protection)
