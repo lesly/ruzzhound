@@ -11,19 +11,42 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="nav"><a class="brand" href="./"><img src="assets/icon.png" alt="" width="32" height="32">Ruzzhound</a><a class="button small" href="./">Back to the start</a></header>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="" width="32" height="32">Ruzzhound</a>
+  <nav aria-label="Main">
+    <a href="./#how">How it works</a>
+    <a href="./#limits">Limits</a>
+    <a href="./#questions">Questions</a>
+    <a class="keep" href="apps.html" aria-current="page">Apps<span> that call Russia</span></a>
+    <a href="https://github.com/lesly/ruzzhound">GitHub</a>
+  </nav>
+  <a class="button small" href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg">Download</a>
+</header>
+
+<main id="main">
   <section class="page">
-    <h1>The app list</h1>
+    <h1>Apps that call Russia</h1>
     <p>Mac apps that Ruzzhound blocked when they tried to reach Russia, Belarus, Iran or North Korea. People report them, and we check each one ourselves before it gets a place here.</p>
 
-    <!-- Before adding an app, check it as docs/APP-LIST.md says. -->
+    <!-- Before adding an app, check it as docs/APP-LIST.md says. It also says which icon and which link to use. -->
     <ul class="apps">
       <li>
-        <h2>Currencier 2.5.3</h2>
-        <p>A currency converter. The copy we checked came from the Mac App Store (com.currencier.macapp).</p>
-        <p>Ruzzhound blocked 66 attempts in less than two and a half hours to reach currencier.com, whose internet address is registered in Russia. The app made them by itself, about every two minutes.</p>
-        <p>Checked on 15 December 2026</p>
+        <div class="app">
+          <img src="assets/app-currencier.png" alt="" width="64" height="64">
+          <div>
+            <h2>Currencier</h2>
+            <p>Currency converter by KuzmenkoFamily, version 2.5.3</p>
+          </div>
+        </div>
+        <dl>
+          <div><dt>Tried to reach</dt><dd>currencier.com</dd></div>
+          <div><dt>Address registered in</dt><dd>Russia</dd></div>
+          <div><dt>Blocked</dt><dd>66 times</dd></div>
+        </dl>
+        <p>All within two and a half hours. The app made these attempts by itself, about every two minutes.</p>
+        <p class="source">Our copy came from the Mac App Store (com.currencier.macapp). The store no longer shows this app, so there is no link. Checked on 15 December 2026.</p>
       </li>
     </ul>
 
