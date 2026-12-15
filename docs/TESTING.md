@@ -6,7 +6,7 @@ The app was called GeoBlock when these tests were run. The filter code is the sa
 
 ## Unit tests
 
-Run on 2026-12-15: **44 of 44 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
+Run on 2026-12-15: **46 of 46 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
 
 ## Build
 

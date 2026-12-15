@@ -30,18 +30,22 @@ public struct Policy: Codable, Equatable, Sendable {
             ?? destination.lowercased().split(separator: ".", omittingEmptySubsequences: true).joined(separator: ".")
     }
 
+    /// Blocking a name again also removes the sites above it, because those are what let it through.
     public mutating func setUnblocked(_ destination: String, _ isUnblocked: Bool) {
-        if isUnblocked { unblocked.insert(Self.key(destination)) } else { unblocked.remove(Self.key(destination)) }
+        if isUnblocked { unblocked.insert(Self.key(destination)) } else { unblocked.subtract(Self.spellings(destination)) }
     }
 
     /// An unblocked site includes the names under it: example.ru also lets api.example.ru through, not the other way round.
     public func isUnblocked(_ destination: String) -> Bool {
-        if unblocked.isEmpty { return false }
-        let key = Self.key(destination)
-        if unblocked.contains(key) { return true }
-        if IPAddress(key) != nil { return false }
+        !unblocked.isEmpty && !unblocked.isDisjoint(with: Self.spellings(destination))
+    }
+
+    /// The entries that let this destination through: itself, and for a name every site above it.
+    private static func spellings(_ destination: String) -> [String] {
+        let key = key(destination)
         let parts = key.split(separator: ".")
-        return parts.count > 2 && (1...(parts.count - 2)).contains { unblocked.contains(parts[$0...].joined(separator: ".")) }
+        if parts.count < 3 || IPAddress(key) != nil { return [key] }
+        return (0...(parts.count - 2)).map { parts[$0...].joined(separator: ".") }
     }
 
     /// The country of a site name, if the user blocks it.

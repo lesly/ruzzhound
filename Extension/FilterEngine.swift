@@ -14,7 +14,7 @@ final class FilterEngine: @unchecked Sendable {
         var policy = Policy()
         var matcher: Matcher?
         /// Addresses of unblocked sites. The packet filter sees no names, so the connection filter tells it.
-        var passes: Set<IPAddress> = []
+        var passes: [IPAddress: String] = [:]
         var log = BlockLog()
         var logNeedsSaving = false
         var connectionFilterRunning = false
@@ -23,6 +23,7 @@ final class FilterEngine: @unchecked Sendable {
         var connectionSeen: Date?
         var isUpdating = false
         var updateError: String?
+        var extraFailed = false
         var lastUpdateAttempt = Date.distantPast
 
         mutating func rebuildMatcher() {
@@ -92,7 +93,7 @@ final class FilterEngine: @unchecked Sendable {
     /// For a packet, which has no name.
     func country(of address: IPAddress) -> Country? {
         guard let country = state.withLock({ $0.matcher })?.country(of: address) else { return nil }
-        return state.withLock { $0.passes.contains(address) || $0.policy.isUnblocked(address.description) } ? nil : country
+        return state.withLock { $0.passes[address] != nil || $0.policy.isUnblocked(address.description) } ? nil : country
     }
 
     /// For a connection. `isByName` says that the address alone would have been fine.
@@ -104,7 +105,7 @@ final class FilterEngine: @unchecked Sendable {
             if let address {
                 state.withLock {
                     if $0.passes.count >= 1000 { $0.passes.removeAll() }
-                    $0.passes.insert(address)
+                    $0.passes[address] = site
                 }
             }
             return nil
@@ -155,7 +156,7 @@ final class FilterEngine: @unchecked Sendable {
         try policy.write(to: policyFile)
         state.withLock {
             $0.policy = policy
-            $0.passes = []
+            $0.passes = $0.passes.filter { policy.isUnblocked($0.value) }
             $0.rebuildMatcher()
         }
     }
@@ -179,7 +180,7 @@ final class FilterEngine: @unchecked Sendable {
     // MARK: Updates and saving
 
     /// Returns nil on success or the reason it failed. The current lists stay in use until the new ones are saved.
-    func updateDatabase() async -> String? {
+    func updateDatabase(onlyExtra: Bool = false) async -> String? {
         let start = state.withLock { state -> (allowed: Bool, database: CountryDatabase?, extra: CountryDatabase?) in
             if state.isUpdating { return (false, nil, nil) }
             state.isUpdating = true
@@ -189,23 +190,23 @@ final class FilterEngine: @unchecked Sendable {
         guard start.allowed else { return "An update is already running." }
 
         // One source can fail without holding back the other.
-        let problems = [
-            await attempt("IPdeny") {
-                let new = try await DatabaseUpdater().update(from: start.database)
-                try new.write(to: self.databaseFile)
-                self.state.withLock { $0.database = new }
-            },
-            await attempt("DB-IP") {
-                let new = try await DatabaseUpdater().updateExtra(from: start.extra)
-                try new.write(to: self.extraFile)
-                self.state.withLock { $0.extra = new }
-            },
-        ].compactMap { $0 }
+        let mainProblem = onlyExtra ? nil : await attempt("IPdeny") {
+            let new = try await DatabaseUpdater().update(from: start.database)
+            try new.write(to: self.databaseFile)
+            self.state.withLock { $0.database = new }
+        }
+        let extraProblem = await attempt("DB-IP") {
+            let new = try await DatabaseUpdater().updateExtra(from: start.extra)
+            try new.write(to: self.extraFile)
+            self.state.withLock { $0.extra = new }
+        }
+        let problems = [mainProblem, extraProblem].compactMap { $0 }
         let reason = problems.isEmpty ? nil : problems.joined(separator: ", ")
         state.withLock {
             $0.rebuildMatcher()
             $0.isUpdating = false
             $0.updateError = reason
+            $0.extraFailed = extraProblem != nil
         }
         return reason
     }
@@ -229,12 +230,14 @@ final class FilterEngine: @unchecked Sendable {
         timer.setEventHandler { [weak self] in
             guard let self else { return }
             saveLog()
-            let isDue = state.withLock {
-                $0.connectionFilterRunning
-                    && abs(Date().timeIntervalSince($0.database?.updated ?? .distantPast)) >= DatabaseUpdater.refreshInterval
-                    && abs(Date().timeIntervalSince($0.lastUpdateAttempt)) >= 3600
+            let due = state.withLock { state -> (all: Bool, extra: Bool) in
+                guard state.connectionFilterRunning, abs(Date().timeIntervalSince(state.lastUpdateAttempt)) >= 3600 else {
+                    return (false, false)
+                }
+                let age = abs(Date().timeIntervalSince(state.database?.updated ?? .distantPast))
+                return (age >= DatabaseUpdater.refreshInterval, state.extraFailed)
             }
-            if isDue { Task { await self.updateDatabase() } }
+            if due.all || due.extra { Task { await self.updateDatabase(onlyExtra: !due.all) } }
         }
         timer.resume()
         self.timer = timer
