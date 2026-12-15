@@ -35,6 +35,7 @@ final class BannerPresenter {
         panel.level = .statusBar
         panel.isOpaque = false
         panel.backgroundColor = .clear
+        panel.hasShadow = false  // the view draws its own, and macOS would add a jagged outline around it
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         let view = BannerView(

@@ -139,6 +139,11 @@ enum DebugCommands {
             try await Task.sleep(for: .seconds(1))
             print("first block announced:", NSApp.windows.contains { $0.isVisible && $0.level == .statusBar && $0 is NSPanel })
             try await Task.sleep(for: .seconds(3))
+        case "--debug-unblock", "--debug-block":
+            var policy = try await FilterClient.status().policy
+            for site in arguments { policy.setUnblocked(site, command == "--debug-unblock") }
+            try await FilterClient.set(policy)
+            print("Unblocked:", policy.unblocked.sorted())
         case "--debug-protection":
             await model.refresh()
             print(model.protection)
