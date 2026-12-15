@@ -11,3 +11,5 @@ The switch, status mark, number, entrance and button motion in `App/Design.swift
 The IP lists come from [IPdeny](https://www.ipdeny.com), copyright IPDeny.com project. IPdeny allows redistribution of its zone files when its copyright file stays with them. That file is kept unchanged in `Core/Sources/RuzzhoundCore/Resources/Lists/Copyrights.txt` and ships inside the app. Checked on 2026-12-15.
 
 IPdeny builds its lists from the databases of the regional internet registries (RIPE, ARIN, APNIC, LACNIC, AFRINIC). Their terms are in the same file. The data may not be used for spam or advertising.
+
+The second list, `db-ip.txt`, is made from the free [DB-IP Lite](https://db-ip.com/db/lite.php) country and network databases, under the [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). [IP Geolocation by DB-IP](https://db-ip.com). Ruzzhound changes the data: it keeps four countries and leaves out everything Ukrainian, networks without a known owner, global services and very small blocks. `scripts/make-extra-lists.py` does this every week. The result is under the same license. Checked on 2026-12-15.

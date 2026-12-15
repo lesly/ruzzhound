@@ -9,6 +9,8 @@ final class FilterEngine: @unchecked Sendable {
 
     private struct State {
         var database: CountryDatabase?
+        /// The second list. Protection works without it.
+        var extra: CountryDatabase?
         var policy = Policy()
         var matcher: Matcher?
         var log = BlockLog()
@@ -22,7 +24,7 @@ final class FilterEngine: @unchecked Sendable {
         var lastUpdateAttempt = Date.distantPast
 
         mutating func rebuildMatcher() {
-            matcher = database.map { Matcher(database: $0, enabled: policy.countries) }
+            matcher = database.map { Matcher(database: $0, extra: extra, enabled: policy.countries) }
         }
     }
 
@@ -32,6 +34,7 @@ final class FilterEngine: @unchecked Sendable {
 
     private let folder = Identity.dataFolder
     private var databaseFile: URL { folder.appendingPathComponent("lists.db") }
+    private var extraFile: URL { folder.appendingPathComponent("db-ip.db") }
     private var policyFile: URL { folder.appendingPathComponent("policy.json") }
     private var logFile: URL { folder.appendingPathComponent("log.json") }
 
@@ -45,11 +48,14 @@ final class FilterEngine: @unchecked Sendable {
             Self.logger.error("Cannot prepare the data folder: \(error, privacy: .public)")
         }
 
-        let database = Self.loadDatabase(from: databaseFile)
+        let database = Self.newest(saved: { try CountryDatabase(contentsOf: self.databaseFile) }, builtIn: BuiltInLists.load)
+        let extra = Self.newest(
+            saved: { try CountryDatabase(contentsOf: self.extraFile, mayLackCountries: true) }, builtIn: BuiltInLists.loadExtra)
         let policy = (try? Policy(contentsOf: policyFile)) ?? Policy()
         let log = (try? JSONDecoder().decode(BlockLog.self, from: Data(contentsOf: logFile))) ?? BlockLog()
         state.withLock {
             $0.database = database
+            $0.extra = extra
             $0.policy = policy
             $0.log = log
             $0.log.trim()
@@ -59,17 +65,19 @@ final class FilterEngine: @unchecked Sendable {
     }
 
     /// The saved lists, or the built-in ones when nothing valid is saved or the app shipped newer ones.
-    private static func loadDatabase(from file: URL) -> CountryDatabase? {
+    private static func newest(
+        saved load: () throws -> CountryDatabase, builtIn loadBuiltIn: () throws -> CountryDatabase
+    ) -> CountryDatabase? {
         var saved: CountryDatabase?
         do {
-            saved = try CountryDatabase(contentsOf: file)
+            saved = try load()
         } catch CocoaError.fileReadNoSuchFile {
             logger.info("No saved lists yet")
         } catch {
             logger.error("Saved lists refused: \(String(describing: error), privacy: .public)")
         }
         do {
-            let builtIn = try BuiltInLists.load()
+            let builtIn = try loadBuiltIn()
             return saved.map { $0.updated >= builtIn.updated ? $0 : builtIn } ?? builtIn
         } catch {
             logger.fault("Built-in lists refused: \(String(describing: error), privacy: .public)")
@@ -82,6 +90,8 @@ final class FilterEngine: @unchecked Sendable {
     func country(of address: IPAddress) -> Country? {
         state.withLock { $0.matcher }?.country(of: address)
     }
+
+    func country(ofSite name: String) -> Country? { state.withLock { $0.policy }.country(ofSite: name) }
 
     func record(_ event: BlockedEvent) {
         state.withLock {
@@ -149,33 +159,45 @@ final class FilterEngine: @unchecked Sendable {
 
     /// Returns nil on success or the reason it failed. The current lists stay in use until the new ones are saved.
     func updateDatabase() async -> String? {
-        let start = state.withLock { state -> (allowed: Bool, database: CountryDatabase?) in
-            if state.isUpdating { return (false, nil) }
+        let start = state.withLock { state -> (allowed: Bool, database: CountryDatabase?, extra: CountryDatabase?) in
+            if state.isUpdating { return (false, nil, nil) }
             state.isUpdating = true
             state.lastUpdateAttempt = Date()
-            return (true, state.database)
+            return (true, state.database, state.extra)
         }
         guard start.allowed else { return "An update is already running." }
 
+        // One source can fail without holding back the other.
+        let problems = [
+            await attempt("IPdeny") {
+                let new = try await DatabaseUpdater().update(from: start.database)
+                try new.write(to: self.databaseFile)
+                self.state.withLock { $0.database = new }
+            },
+            await attempt("DB-IP") {
+                let new = try await DatabaseUpdater().updateExtra(from: start.extra)
+                try new.write(to: self.extraFile)
+                self.state.withLock { $0.extra = new }
+            },
+        ].compactMap { $0 }
+        let reason = problems.isEmpty ? nil : problems.joined(separator: ", ")
+        state.withLock {
+            $0.rebuildMatcher()
+            $0.isUpdating = false
+            $0.updateError = reason
+        }
+        return reason
+    }
+
+    private func attempt(_ source: String, _ update: () async throws -> Void) async -> String? {
         do {
-            let database = try await DatabaseUpdater().update(from: start.database)
-            try database.write(to: databaseFile)
-            state.withLock {
-                $0.database = database
-                $0.rebuildMatcher()
-                $0.isUpdating = false
-                $0.updateError = nil
-            }
-            Self.logger.info("Country lists updated")
+            try await update()
+            Self.logger.info("\(source, privacy: .public) list updated")
             return nil
         } catch {
             let reason = (error as? DatabaseUpdater.Failure)?.description ?? error.localizedDescription
-            Self.logger.error("Country lists not updated: \(reason, privacy: .public)")
-            state.withLock {
-                $0.isUpdating = false
-                $0.updateError = reason
-            }
-            return reason
+            Self.logger.error("\(source, privacy: .public) list not updated: \(reason, privacy: .public)")
+            return "\(source): \(reason)"
         }
     }
 

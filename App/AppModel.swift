@@ -189,8 +189,14 @@ final class AppModel: ObservableObject {
     }
 
     func setCountry(_ country: Country, blocked: Bool) async {
+        await change { if blocked { $0.countries.insert(country) } else { $0.countries.remove(country) } }
+    }
+
+    func setSiteNames(_ on: Bool) async { await change { $0.usesSiteNames = on } }
+
+    private func change(_ edit: (inout Policy) -> Void) async {
         var policy = status?.policy ?? Policy()
-        if blocked { policy.countries.insert(country) } else { policy.countries.remove(country) }
+        edit(&policy)
         // The switch moves at once. The refresh in perform() puts the real value back if the change failed.
         status?.policy = policy
         await perform { try await FilterClient.set(policy) }

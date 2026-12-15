@@ -26,29 +26,28 @@ final class FilterDataProvider: NEFilterDataProvider {
         guard let flow = flow as? NEFilterSocketFlow, let endpoint = flow.remoteEndpoint as? NWHostEndpoint else {
             return .allow()
         }
-        guard let address = IPAddress(endpoint.hostname) else {
-            FilterEngine.logger.debug("Connection without an IP address: protocol \(flow.socketProtocol)")
-            return .allow()
-        }
         if endpoint.hostname == Identity.selfTestAddress {
             FilterEngine.shared.selfTestCaught()
             return .drop()
         }
         FilterEngine.shared.connectionSeen()
-        guard let country = FilterEngine.shared.country(of: address) else { return .allow() }
+        let name = siteName(of: flow, endpoint)
+        let byAddress = IPAddress(endpoint.hostname).flatMap { FilterEngine.shared.country(of: $0) }
+        guard let country = byAddress ?? name.flatMap({ FilterEngine.shared.country(ofSite: $0) }) else { return .allow() }
 
         let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)
         FilterEngine.shared.record(BlockedEvent(
-            kind: .connection, app: app?.name, appPath: app?.path, host: siteName(of: flow), address: address.description, country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol),
-            port: UInt16(endpoint.port)))
+            kind: .connection, app: app?.name, appPath: app?.path, host: name, address: endpoint.hostname,
+            country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol), port: UInt16(endpoint.port),
+            isByName: byAddress == nil))
         return .drop()
     }
 }
 
 /// The name the app asked for. macOS knows it when the app uses Apple's networking, and leaves it out otherwise.
-private func siteName(of flow: NEFilterSocketFlow) -> String? {
-    guard let name = flow.remoteHostname, !name.isEmpty, IPAddress(name) == nil else { return nil }
-    return String(name.prefix(253))
+private func siteName(of flow: NEFilterSocketFlow, _ endpoint: NWHostEndpoint) -> String? {
+    [flow.remoteHostname, endpoint.hostname].compactMap { $0 }.first { !$0.isEmpty && IPAddress($0) == nil }
+        .map { String($0.prefix(253)) }
 }
 
 /// Safari.app for a process inside it (helpers included), or the executable itself for command line tools.

@@ -46,8 +46,10 @@ final class Notifier {
         let app = event.appLabel ?? "An app"
         if let last = lastNotice[app], Date().timeIntervalSince(last) < Self.quietTime { return }
         lastNotice[app] = Date()
+        // Blocked by name, the server itself can be anywhere.
+        let place = event.isByName == true ? ", a site from \(event.country.name)" : " in \(event.country.name)"
         BannerPresenter.shared.show(.init(
             icon: event.appIcon, title: "\(app) was blocked",
-            message: "Tried to reach \(event.destination) in \(event.country.name). \(event.outcome)."))
+            message: "Tried to reach \(event.destination)\(place). \(event.outcome)."))
     }
 }

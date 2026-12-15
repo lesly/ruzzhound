@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths: [site/**, .github/workflows/pages.yml]
+  schedule:
+    - cron: "17 5 * * 1"  # the second address list, every Monday
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +20,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Nothing goes online without a list: if DB-IP or a registry does not answer, the one that is online now stays.
+      - run: |
+          python3 scripts/make-extra-lists.py site/lists/db-ip.txt ||
+            curl -fsS -o site/lists/db-ip.txt https://lesly.github.io/ruzzhound/lists/db-ip.txt
       # Browsers keep styles and pictures for a while. A new address for each version stops an old style sheet from
       # being used with a new page.
       - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png))#\1?v=${GITHUB_SHA::8}#g" site/*.html

@@ -138,6 +138,7 @@ import Testing
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ruzzhound-policy-\(UUID()).json")
         defer { try? FileManager.default.removeItem(at: url) }
         #expect(Policy().countries == [.russia, .belarus])
+        #expect(try JSONDecoder().decode(Policy.self, from: Data(#"{"countries":["RU"]}"#.utf8)) == Policy(countries: [.russia]))
         let policy = Policy(countries: [.iran, .northKorea])
         try policy.write(to: url)
         #expect(try Policy(contentsOf: url) == policy)
