@@ -18,9 +18,6 @@ struct SettingsView: View {
                 note("Protection runs after a restart even when this is off. This only controls the menu bar icon and the warnings.")
                 Toggle("Tell me when an app is blocked", isOn: $notifiesBlocked)
                     .toggleStyle(SpringSwitchStyle())
-                    .onChange(of: notifiesBlocked) { on in
-                        if on { Task { await Notifier.requestPermission() } }
-                    }
                 note("At most once an hour for each app.")
             }
             Section {

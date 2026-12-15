@@ -74,12 +74,17 @@ h1 {
 .stage { position: relative; display: grid; justify-items: center; }
 .popover { width: 320px; }
 .notice {
-  position: absolute; left: -48px; bottom: 16px; display: flex; gap: 12px; align-items: center;
-  width: 320px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-  box-shadow: 0 16px 40px rgb(24 24 27 / 0.16); animation: arrive 800ms var(--curve) 700ms both;
+  position: absolute; left: -80px; bottom: 40px; display: flex; gap: 8px; align-items: center; justify-content: space-between; overflow: hidden;
+  width: 344px; height: 84px; padding: 0 12px 0 100px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 16px 40px rgb(24 24 27 / 0.18); animation: arrive 800ms var(--curve) 700ms both;
+}
+.notice img { position: absolute; left: -3px; top: 4px; max-width: none; }
+.notice b {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+  background: #0a84ff; color: #fff; font-size: 20px; line-height: 28px; font-weight: 700;
 }
 .notice strong, .notice span { display: block; font-size: 14px; line-height: 20px; }
-.notice span { color: var(--muted); }
+.notice span { font-size: 12px; line-height: 16px; color: var(--muted); }
 .caption { margin-top: 24px; font-size: 12px; line-height: 16px; color: var(--muted); }
 @keyframes arrive { from { opacity: 0; transform: translateX(-32px); } }
 

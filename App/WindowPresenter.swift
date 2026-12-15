@@ -31,6 +31,7 @@ final class WindowPresenter {
             window.center()
             windows[kind] = window
         }
+        MenuBarItem.shared.close()
         NSApp.activate(ignoringOtherApps: true)
         windows[kind]?.makeKeyAndOrderFront(nil)
     }

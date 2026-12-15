@@ -3,6 +3,7 @@ import SwiftUI
 
 /// First launch, for people who have never opened System Settings. One thing at a time, with a picture of what to click.
 /// Each step ends by itself when macOS reports that it is done, and success shows only after proof that the filter works.
+/// The order and the pictures follow a filmed installation on macOS 27.
 struct SetupGuide: View {
     enum Step: Equatable { case move, welcome, systemSettings, allowFilter, checking, failed, done }
 
@@ -11,13 +12,15 @@ struct SetupGuide: View {
     @AppStorage(Notifier.blockedKey) private var notifiesBlocked = false
     @State private var hasStarted = false
     @State private var showsHelp = false
+    @State private var isMoving = false
+    @State private var moveProblem: String?
     /// Set by DebugSnapshots to draw one step.
     var fixedStep: Step?
-    var fixedCard = false
+    var fixedPhase: SetupWindow.Phase?
 
     var body: some View {
         Group {
-            if fixedCard || window.isCard, step == .systemSettings || step == .allowFilter {
+            if isCardStep, window.isCard || fixedStep != nil {
                 card.frame(width: SetupWindow.cardSize.width, height: fixedStep == nil ? nil : SetupWindow.cardSize.height)
             } else {
                 full.frame(width: SetupWindow.fullSize.width, height: fixedStep == nil ? nil : SetupWindow.fullSize.height)
@@ -33,16 +36,21 @@ struct SetupGuide: View {
         .onChange(of: step) { new in
             showsHelp = false
             switch new {
-            case .systemSettings: window.move(to: .besideSettings)
-            case .allowFilter: window.move(to: .card)
-            default: window.move(to: .center)
+            case .systemSettings: window.guideToSwitch { openList() }
+            case .allowFilter: window.stayAside()
+            case .checking, .done:
+                window.closeSettings()
+                window.expand()
+            case .move, .welcome, .failed: window.expand()
             }
         }
     }
 
+    private var isCardStep: Bool { step == .systemSettings || step == .allowFilter }
+
     private var full: some View {
         VStack(spacing: 0) {
-            SetupSteps(current: stepNumber, hasFailed: step == .failed)
+            SetupSteps(current: stepNumber, outcome: step == .failed ? .failed : step == .done ? .finished : .running)
             Spacer(minLength: 14)
             // A new step replaces the old one, so its parts rise in one after the other.
             VStack(spacing: 18) { content }.id(step)
@@ -53,31 +61,71 @@ struct SetupGuide: View {
         .padding(.bottom, 22)
     }
 
-    /// What is left of the guide beside System Settings: the picture, one sentence and a way to open the list again.
+    // MARK: The card beside macOS's own windows
+
     private var card: some View {
-        VStack(spacing: 12) {
-            Text("Step \(stepNumber) of \(SetupSteps.names.count)")
-                .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                .padding(.horizontal, 10).frame(height: 22).background(Capsule().fill(Color.brand))
-            Text(step == .allowFilter ? "Now click Allow" : "Turn on Ruzzhound").font(.system(size: 18, weight: .semibold))
-            Group {
-                if step == .allowFilter { AllowFilterDemo() } else { demo }
-            }
-            .scaleEffect(0.65).frame(width: 260, height: 124)
-            Text(.init(step == .allowFilter
-                ? "Your Mac asks one more question. Click **Allow**."
-                : isNewSettings
-                    ? "Turn on the switch next to **Ruzzhound**. Type your Mac password if asked, then click **Done**."
-                    : "Click **Allow** next to Ruzzhound. Type your Mac password if asked."))
-                .font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
-            if step == .systemSettings {
-                Button("Show me the list") { NSWorkspace.shared.open(settingsURL) }.buttonStyle(PillButtonStyle())
-            }
-            waiting("Waiting for you")
+        VStack(spacing: 0) {
+            SetupSteps(current: stepNumber, isCompact: true)
+            Spacer(minLength: 8)
+            VStack(spacing: 14) { cardContent }.id(cardKey).transition(.opacity)
+            Spacer(minLength: 8)
         }
+        .animation(.easeOut(duration: 0.2), value: cardKey)
         .padding(.horizontal, 20)
-        .padding(.top, 24)
-        .padding(.bottom, 14)
+        .padding(.top, 34)
+        .padding(.bottom, 16)
+    }
+
+    private var phase: SetupWindow.Phase { fixedPhase ?? window.phase }
+    private var cardKey: String { step == .allowFilter ? "allow" : "\(phase)" }
+
+    @ViewBuilder private var cardContent: some View {
+        if step == .allowFilter {
+            cardText("Now click Allow", "Click **Allow**, the grey button. The blue one says Don't Allow.")
+            AllowFilterDemo()
+            small("Ruzzhound only looks at where a connection goes. It never reads what you send.")
+        } else {
+            switch phase {
+            case .message:
+                cardText("Click OK", "Your Mac shows a message about Ruzzhound. Click **OK**.")
+                MessageDemo()
+                small("The next page opens by itself.")
+            case .opening:
+                ShieldEmblem(protection: .starting, size: 64)
+                cardText("One moment", "System Settings is opening. This can take a few seconds.")
+            case .list, .closed:
+                cardText("Turn on Ruzzhound", isNewSettings
+                    ? "Turn on the switch next to **Ruzzhound**. Type your Mac password if asked."
+                    : "Click **Allow** next to Ruzzhound. Type your Mac password if asked.")
+                demo.scaleEffect(0.65).frame(width: 260, height: 124)
+                if phase == .closed || showsHelp {
+                    Button("Open the list again") { openList() }.buttonStyle(PillButtonStyle(isPrimary: true))
+                }
+                if showsHelp {
+                    small(isNewSettings
+                        ? "Or go there yourself: **General > Login Items & Extensions**, at the bottom click the **\u{24D8}** next to **Network Extensions**."
+                        : "Or go there yourself: **Privacy & Security**, almost at the bottom.")
+                } else {
+                    Button("I can't find it") { withAnimation(.easeOut(duration: 0.2)) { showsHelp = true } }
+                        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
+                }
+            }
+        }
+    }
+
+    private func cardText(_ title: String, _ message: String) -> some View {
+        VStack(spacing: 6) {
+            Text(title).font(.system(size: 18, weight: .semibold)).accessibilityAddTraits(.isHeader)
+            Text(.init(message)).font(.system(size: 13)).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func small(_ message: String) -> some View {
+        Text(.init(message)).font(.system(size: 12)).foregroundStyle(Color.inkMuted).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func openList() {
+        window.openSettings(settingsURL)
     }
 
     private var stepNumber: Int {
@@ -96,10 +144,11 @@ struct SetupGuide: View {
         case .systemSettings: return .systemSettings
         case .allowFilter: return .allowFilter
         case .checking: return .checking
+        case .preparing: return .welcome
         case .notStarted: break
         }
-        if model.protection == .active { return .done }
         if !model.isInApplicationsFolder { return .move }
+        if model.protection == .active { return .done }
         return hasStarted ? .failed : .welcome
     }
 
@@ -109,30 +158,28 @@ struct SetupGuide: View {
         switch step {
         case .move:
             icon.rise(0)
-            text("First, move Ruzzhound", "Drag Ruzzhound into your Applications folder. Then open it from there.").rise(1)
-            primary("Show me Ruzzhound") { NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL]) }.rise(2)
+            text("First, a good home", "Ruzzhound has to live in your Applications folder. It can move there by itself.").rise(1)
+            if let moveProblem {
+                text("", moveProblem).rise(2)
+            } else if isMoving {
+                waiting("Moving").rise(2)
+            } else {
+                primary("Move and open") { move() }.rise(2)
+            }
         case .welcome:
             icon.rise(0)
             text("Meet Ruzzhound", "Your guard dog for the internet. When an app on this Mac tries to connect to Russia, Ruzzhound stops it.").rise(1)
             note("clock", "Setup takes about a minute. Your Mac will ask for your permission twice. We show you exactly where to click.").rise(2)
-            primary("Let's go") { begin() }.rise(3)
-        case .systemSettings:
-            text("Turn on Ruzzhound", "For your safety, only you can switch it on. Here is how.").rise(0)
-            demo.rise(1)
-            instructions(isNewSettings
-                ? ["If your Mac shows a message first, click **OK**.", "Click the button below. A list opens.", "Find **Ruzzhound** and turn on its switch.", "Type your Mac password if asked, then click **Done**."]
-                : ["If your Mac shows a message first, click **OK**.", "Click the button below. A page opens.", "Scroll down to **Security**.", "Click **Allow** next to Ruzzhound. Type your Mac password if asked."]).rise(2)
-            VStack(spacing: 10) {
-                primary("Open System Settings") { NSWorkspace.shared.open(settingsURL) }
-                waiting("Waiting for you. This window moves on by itself.")
-                help
+            Group {
+                if model.setupStage == .preparing {
+                    waiting("Getting ready").frame(height: 42)
+                } else {
+                    primary("Let's go") { begin() }
+                }
             }
             .rise(3)
-        case .allowFilter:
-            text("Now click Allow", "Your Mac shows one more question. Click **Allow**.").rise(0)
-            AllowFilterDemo().rise(1)
-            note("eye.slash", "The question sounds scary, but Ruzzhound only looks at where a connection goes. It never reads what you send.").rise(2)
-            waiting("Waiting for you. This window moves on by itself.").rise(3)
+        case .systemSettings, .allowFilter:
+            EmptyView()  // shown as a card
         case .checking:
             ShieldEmblem(protection: .starting, size: 84).rise(0)
             text("Checking your protection", "Ruzzhound tests itself. This takes a few seconds.").rise(1)
@@ -154,7 +201,7 @@ struct SetupGuide: View {
             .rise(3)
         case .done:
             ShieldEmblem(protection: .active, size: 84).rise(0)
-            text("You are protected", "Ruzzhound checked itself and it works. Look for the shield at the top right of your screen.").rise(1)
+            text("You are protected", "Ruzzhound checked itself and it works. It lives in the shield at the top right of your screen. Click Finish to see it.").rise(1)
             MenuBarDemo().rise(2)
             if !model.testBlockers.isEmpty {
                 note("checkmark.circle", "\(model.testBlockers.map(\.name).formatted()) may have stopped our test first. That is fine: Ruzzhound sees your other connections.").rise(2)
@@ -166,16 +213,22 @@ struct SetupGuide: View {
                 option("Tell me when an app is blocked", isOn: $notifiesBlocked)
             }
             .frame(width: 400).card().rise(3)
-            primary("Finish") {
-                Task { await Notifier.requestPermission() }
-                WindowPresenter.shared.close(.setup)
-            }
+            primary("Finish") { MenuBarItem.shared.openAfterSetup() }
             .rise(4)
+        }
+    }
+
+    private func move() {
+        isMoving = true
+        Task {
+            do { try await SelfInstaller.moveToApplications() } catch { moveProblem = error.localizedDescription }
+            isMoving = false
         }
     }
 
     private func begin() {
         hasStarted = true
+        window.begin()
         Task { await model.setProtection(true) }
     }
 
@@ -205,21 +258,6 @@ struct SetupGuide: View {
         .card()
     }
 
-    private func instructions(_ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                HStack(spacing: 10) {
-                    Text("\(index + 1)")
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                        .frame(width: 22, height: 22).background(Circle().fill(Color.brand))
-                    Text(.init(line)).font(.system(size: 14))
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .frame(width: 400, alignment: .leading)
-    }
-
     private var blockers: some View {
         HStack(spacing: 18) {
             ForEach(model.testBlockers.prefix(4)) { app in
@@ -247,19 +285,6 @@ struct SetupGuide: View {
         HStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text(message).font(.system(size: 12)).foregroundStyle(Color.inkMuted)
-        }
-    }
-
-    @ViewBuilder private var help: some View {
-        if showsHelp {
-            Text(.init(isNewSettings
-                ? "Quit System Settings and click the button again. Or go there yourself: **Apple menu > System Settings > General > Login Items & Extensions**. Scroll to the bottom and click the **\u{24D8}** next to **Network Extensions**."
-                : "Go there yourself: **Apple menu > System Settings > Privacy & Security**, then scroll almost to the bottom."))
-                .font(.system(size: 12)).foregroundStyle(Color.inkMuted).fixedSize(horizontal: false, vertical: true)
-                .transition(.opacity)
-        } else {
-            Button("I can't find it") { withAnimation(.easeOut(duration: 0.2)) { showsHelp = true } }
-                .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
         }
     }
 

@@ -2,7 +2,6 @@
 import AppKit
 import RuzzhoundCore
 import SwiftUI
-import UserNotifications
 
 /// Draws every view with made-up data into PNG files, in light and dark, without opening a window.
 @MainActor
@@ -58,15 +57,16 @@ enum DebugSnapshots {
         }
         let model = AppModel(sample: .active)
         let steps: [(String, SetupGuide.Step)] = [
-            ("1-welcome", .welcome), ("2-settings", .systemSettings), ("3-allow", .allowFilter), ("4-checking", .checking),
-            ("5-done", .done), ("failed", .failed), ("move", .move),
+            ("1-welcome", .welcome), ("4-checking", .checking), ("5-done", .done), ("failed", .failed), ("move", .move),
         ]
         for (name, step) in steps {
             try await snapshot(SetupGuide(fixedStep: step).environmentObject(model), "\(folder)/setup-\(name)")
         }
-        for (name, step) in [("settings", SetupGuide.Step.systemSettings), ("allow", .allowFilter)] {
-            try await snapshot(SetupGuide(fixedStep: step, fixedCard: true).environmentObject(model), "\(folder)/card-\(name)")
+        for (name, phase) in [("message", SetupWindow.Phase.message), ("opening", .opening), ("list", .list), ("closed", .closed)] {
+            try await snapshot(
+                SetupGuide(fixedStep: .systemSettings, fixedPhase: phase).environmentObject(model), "\(folder)/card-\(name)")
         }
+        try await snapshot(SetupGuide(fixedStep: .allowFilter).environmentObject(model), "\(folder)/card-allow")
         // Where the card goes: a 1470 x 956 laptop, with System Settings in the middle, at the left and at the right.
         let area = CGRect(x: 0, y: 0, width: 1470, height: 920)
         for x in [365.0, 20, 710] {
@@ -79,19 +79,16 @@ enum DebugSnapshots {
         try await snapshot(SetupGuide(fixedStep: .failed).environmentObject(blocked), "\(folder)/setup-blocked")
         let caught = AppModel(sample: .active, blockers: OtherFilter.running())
         try await snapshot(SetupGuide(fixedStep: .done).environmentObject(caught), "\(folder)/setup-caught")
-        // The pointer on its first target, and the second one.
-        for (moment, delay) in [("a", 1.45), ("b", 3.2)] {
-            try await snapshot(
-                SetupGuide(fixedStep: .systemSettings).environmentObject(model), "\(folder)/demo-settings-\(moment)", after: delay)
-        }
-        try await snapshot(SetupGuide(fixedStep: .allowFilter).environmentObject(model), "\(folder)/demo-allow", after: 1.45)
-        let icon = NSWorkspace.shared.icon(forFile: "/System/Applications/Maps.app")
-        if let image = Notifier.pngFile(of: icon) {
-            _ = try UNNotificationAttachment(identifier: "app", url: image)  // proves that macOS accepts the picture
-            print("Notification picture accepted")
-        }
-        try await snapshot(LogView().environmentObject(model).frame(width: 1170, height: 340), "\(folder)/log")
-        try await snapshot(SettingsView().environmentObject(model), "\(folder)/settings")
+        try await snapshot(LogView().frame(width: 1170, height: 340).environmentObject(model), "\(folder)/log")
+        let event = sampleEvents[3]
+        try await snapshot(
+            BannerView(banner: .init(
+                icon: event.appIcon, title: "Weather Bar was blocked",
+                message: "Tried to reach ads.weatherbar.example in Russia. Nothing was sent.")), "\(folder)/banner")
+        try await snapshot(
+            BannerView(banner: .init(
+                title: "Ruzzhound needs your attention", message: "The network filter is not answering.", staysOpen: true)),
+            "\(folder)/banner-warning")
     }
 
     private static func snapshot(_ view: some View, _ path: String, after delay: Double = 1.5) async throws {
