@@ -13,7 +13,7 @@ final class AppModel: ObservableObject {
     @Published var errorMessage: String?
 
     /// Where macOS is waiting for the user during setup.
-    enum SetupStage { case notStarted, systemSettings, allowFilter, checking }
+    enum SetupStage { case notStarted, preparing, systemSettings, allowFilter, checking }
     @Published private(set) var setupStage = SetupStage.notStarted
 
     /// Apps that probably stopped the self test before it reached our filter. Empty when the test passed.
@@ -130,7 +130,7 @@ final class AppModel: ObservableObject {
         }
         await perform {
             if on {
-                self.setupStage = .checking
+                self.setupStage = self.installation.isInstalled ? .checking : .preparing
                 if !self.installation.isInstalled { try await self.install() }
                 let isAllowed = try await FilterConfiguration.exists()
                 self.setupStage = isAllowed ? .checking : .allowFilter
@@ -169,7 +169,7 @@ final class AppModel: ObservableObject {
     /// A newer app brings a newer extension. macOS swaps it without asking again.
     private func updateExtensionIfNeeded() async {
         let bundled = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
-        guard installation.isInstalled, installation.version != bundled else { return }
+        guard isInApplicationsFolder, installation.isInstalled, installation.version != bundled else { return }
         startingUntil = Date() + 20
         await perform { try await self.install() }
     }

@@ -1,26 +1,19 @@
 import RuzzhoundCore
 import SwiftUI
-import UserNotifications
 
 @main
 struct RuzzhoundApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            PopoverView().environmentObject(delegate.model)
-        } label: {
-            MenuBarIcon(model: delegate.model)
-        }
-        .menuBarExtraStyle(.window)
-    }
-}
-
-private struct MenuBarIcon: View {
-    @ObservedObject var model: AppModel
-
-    var body: some View {
-        Image(systemName: model.protection.symbol).accessibilityLabel("Ruzzhound: \(model.protection.title)")
+        // The app lives in `MenuBarItem`. SwiftUI wants a scene, and this one also gives the app its usual menus.
+        Settings { EmptyView() }
+            .commands {
+                CommandGroup(replacing: .appSettings) {
+                    Button("Settings…") { WindowPresenter.shared.show(.settings, model: delegate.model) }
+                        .keyboardShortcut(",")
+                }
+            }
     }
 }
 
@@ -29,27 +22,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        MenuBarItem.shared.install(model: model)
         #if DEBUG
         if DebugCommands.runIfAsked(model: model) { return }
         #endif
-        UNUserNotificationCenter.current().delegate = self
-        AppUpdater.shared.start()
+        BannerPresenter.shared.onClick = { [model] in WindowPresenter.shared.show(.log, model: model) }
+        if model.isInApplicationsFolder { AppUpdater.shared.start() }
         Task {
             await model.start()
-            if model.needsSetup { WindowPresenter.shared.show(.setup, model: model) }
+            if model.needsSetup || !model.isInApplicationsFolder { WindowPresenter.shared.show(.setup, model: model) }
+            if model.isInApplicationsFolder, model.needsSetup { SelfInstaller.ejectDownload() }
         }
-    }
-}
-
-extension AppDelegate: UNUserNotificationCenterDelegate {
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions { [.banner, .list] }
-
-    /// A click on a notification shows what was blocked.
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async {
-        await MainActor.run { WindowPresenter.shared.show(.log, model: model) }
     }
 }
