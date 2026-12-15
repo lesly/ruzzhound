@@ -8,7 +8,8 @@ final class Notifier {
 
     private var failedChecks = 0
     private var wasActive = false
-    private var lastEventID: Int?
+    /// Blocks from before the app started are old news.
+    private var lastLook = Date()
     private var lastNotice: [String: Date] = [:]
     private static let quietTime: TimeInterval = 60 * 60
 
@@ -28,12 +29,17 @@ final class Notifier {
             failedChecks = 0
         }
 
-        let previousID = lastEventID
-        lastEventID = events.last?.id ?? lastEventID
-        // Nothing to compare with on the first look: those events are old news.
-        guard UserDefaults.standard.bool(forKey: Self.blockedKey), let previousID else { return }
-        for event in events where event.id > previousID && event.kind == .connection { announce(event) }
+        announceNew(events)
     }
+
+    func announceNew(_ events: [BlockedEvent]) {
+        let previous = lastLook
+        lastLook = max(previous, events.last?.date ?? previous)
+        guard Self.tellsAboutBlocks else { return }
+        for event in events where event.date > previous && event.kind == .connection { announce(event) }
+    }
+
+    static var tellsAboutBlocks: Bool { UserDefaults.standard.bool(forKey: blockedKey) }
 
     /// Some apps try again every minute, so each app gets at most one notification an hour.
     private func announce(_ event: BlockedEvent) {

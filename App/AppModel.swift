@@ -81,6 +81,7 @@ final class AppModel: ObservableObject {
     func viewDisappeared() { visibleViews = max(0, visibleViews - 1) }
 
     /// Every 2 seconds while a window is open, otherwise once a minute to keep the icon honest. Local calls only.
+    /// With notifications on, it also looks at the log every 10 seconds, so they do not come late.
     private func startRefreshLoop() {
         refreshLoop?.cancel()
         refreshLoop = Task { [weak self] in
@@ -88,9 +89,22 @@ final class AppModel: ObservableObject {
                 guard let self else { return }
                 await refresh()
                 let isBusy = visibleViews > 0 || protection == .starting || protection == .permissionRequired
-                try? await Task.sleep(for: .seconds(isBusy ? 2 : 60), tolerance: .seconds(isBusy ? 0.5 : 15))
+                if !isBusy, Notifier.tellsAboutBlocks {
+                    for _ in 0..<6 where !Task.isCancelled {
+                        try? await Task.sleep(for: .seconds(10), tolerance: .seconds(2))
+                        await refreshEvents()
+                    }
+                } else {
+                    try? await Task.sleep(for: .seconds(isBusy ? 2 : 60), tolerance: .seconds(isBusy ? 0.5 : 15))
+                }
             }
         }
+    }
+
+    private func refreshEvents() async {
+        guard !isUninstalling, installation.isInstalled, let latest = try? await FilterClient.events(), latest != events else { return }
+        events = latest
+        notifier.announceNew(latest)
     }
 
     func refresh() async {
