@@ -11,7 +11,7 @@ struct LogView: View {
             TableColumn("Application") { event in
                 HStack(spacing: 6) {
                     BlockedAppIcon(event: event, size: 18)
-                    Text(event.app ?? "Unknown").foregroundStyle(event.app == nil ? .secondary : .primary)
+                    Text(event.appLabel ?? "Unknown").help(event.appPath ?? "").foregroundStyle(event.app == nil ? .secondary : .primary)
                 }
             }
             TableColumn("Tried to reach") { event in

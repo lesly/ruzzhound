@@ -42,7 +42,7 @@ final class Notifier {
 
     /// Some apps try again every minute, so each app gets at most one notification an hour.
     private func announce(_ event: BlockedEvent) {
-        let app = event.app ?? "An app"
+        let app = event.appLabel ?? "An app"
         if let last = lastNotice[app], Date().timeIntervalSince(last) < Self.quietTime { return }
         lastNotice[app] = Date()
         send(
