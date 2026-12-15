@@ -41,3 +41,9 @@ if (line) {
   addEventListener("resize", request);
   light();
 }
+
+// Counts a click on Download, without waiting for the answer: the download must work when the counter does not.
+for (const link of document.querySelectorAll('a[href$=".dmg"]')) {
+  const place = link.closest(".nav") ? "top bar" : link.closest(".hero") ? "first screen" : "bottom";
+  link.addEventListener("click", () => window.umami?.track("download_started", { place }));
+}
