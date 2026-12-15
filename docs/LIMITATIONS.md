@@ -5,7 +5,7 @@ Ruzzhound lowers the chance that your Mac talks to a blocked country. It cannot 
 ## Country data
 
 - The main list says where an address is registered, not where the server stands or who owns the service. The second list, from DB-IP, estimates where an address is used. Addresses of global services such as Amazon, Google and Cloudflare are left out of it on purpose, even when DB-IP places them in Russia.
-- Blocking by site name only works when macOS knows the name. It does for apps that use Apple's networking, such as Safari and Mail. Chrome, curl and other programs with their own networking often give only the address.
+- Blocking by site name only works when macOS knows the name. It knew the name for an app with Apple's networking, for curl and for Chrome when we tested. A program that looks up names by itself, such as a browser with its own secure DNS, may give only the address.
 - A Russian service on a foreign network in another country, under a name like .com, is not blocked. A foreign service on a Russian address is.
 - The lists can contain mistakes, and they change every day.
 - **Ukraine is never a target.** Some networks in occupied Ukrainian territory are registered as Russian in the internet registries, so the source data lists them under Russia and they are blocked with it. This is how those networks are registered. Ruzzhound does not consider that territory Russian.
