@@ -39,7 +39,7 @@ enum DebugCommands {
                 print(event.date.formatted(.iso8601), event.kind.rawValue, event.app ?? "-", event.address,
                       event.country.rawValue, event.transportName, event.port.map(String.init) ?? "-", "x\(event.count)")
             }
-        case "--debug-snapshots": try DebugSnapshots.write(to: arguments.first ?? "snapshots")
+        case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
         case "--debug-erase": try await FilterClient.eraseData(); print("Data erased, extension quits")
         case "--debug-protection":
             await model.refresh()

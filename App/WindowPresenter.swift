@@ -16,7 +16,7 @@ final class WindowPresenter {
     func show(_ kind: Kind, model: AppModel) {
         if windows[kind]?.isVisible != true {
             let view: AnyView = switch kind {
-            case .setup: AnyView(SetupView())
+            case .setup: AnyView(SetupGuide())
             case .log: AnyView(LogView())
             case .settings: AnyView(SettingsView())
             }
@@ -30,6 +30,16 @@ final class WindowPresenter {
         NSApp.activate(ignoringOtherApps: true)
         windows[kind]?.makeKeyAndOrderFront(nil)
     }
+
+    /// Keeps the guide visible at the right edge, above System Settings, so both can be seen at once.
+    func moveAside(_ kind: Kind) {
+        guard let window = windows[kind], let area = window.screen?.visibleFrame else { return }
+        window.level = .floating
+        let origin = CGPoint(x: area.maxX - window.frame.width - 24, y: area.midY - window.frame.height / 2)
+        window.setFrame(CGRect(origin: origin, size: window.frame.size), display: true, animate: true)
+    }
+
+    func bringForward(_ kind: Kind) { windows[kind]?.orderFrontRegardless() }
 
     func close(_ kind: Kind) {
         windows[kind]?.close()

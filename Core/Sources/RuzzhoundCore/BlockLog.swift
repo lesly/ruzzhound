@@ -8,6 +8,8 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public var kind: Kind
     public var date: Date
     public var app: String?
+    /// Where the app is on disk, so the interface can show its icon.
+    public var appPath: String?
     public var address: String
     public var country: Country
     public var transport: UInt8
@@ -16,13 +18,15 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public var count = 1
 
     public init(
-        id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, address: String, country: Country,
+        id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, appPath: String? = nil,
+        address: String, country: Country,
         transport: UInt8, port: UInt16? = nil
     ) {
         self.id = id
         self.kind = kind
         self.date = date
         self.app = app
+        self.appPath = appPath
         self.address = address
         self.country = country
         self.transport = transport

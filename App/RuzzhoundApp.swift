@@ -1,5 +1,6 @@
 import RuzzhoundCore
 import SwiftUI
+import UserNotifications
 
 @main
 struct RuzzhoundApp: App {
@@ -31,9 +32,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         if DebugCommands.runIfAsked(model: model) { return }
         #endif
+        UNUserNotificationCenter.current().delegate = self
         Task {
             await model.start()
             if model.needsSetup { WindowPresenter.shared.show(.setup, model: model) }
         }
+    }
+}
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions { [.banner, .list] }
+
+    /// A click on a notification shows what was blocked.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async {
+        await MainActor.run { WindowPresenter.shared.show(.log, model: model) }
     }
 }

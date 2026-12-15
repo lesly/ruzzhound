@@ -92,14 +92,15 @@ struct SpringSwitchStyle: ToggleStyle {
 
 struct PillButtonStyle: ButtonStyle {
     var isPrimary = false
+    var isLarge = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .medium))
+            .font(.system(size: isLarge ? 15 : 13, weight: .medium))
             .foregroundStyle(isPrimary ? Color.inverseInk : Color.ink)
-            .padding(.horizontal, 14)
-            .frame(height: 32)
+            .padding(.horizontal, isLarge ? 24 : 14)
+            .frame(height: isLarge ? 42 : 32)
             .background(Capsule().fill(isPrimary ? Color.ink : Color.surface).shadow(color: .black.opacity(0.08), radius: 2, y: 1))
             .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: isPrimary ? 0 : 1))
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)

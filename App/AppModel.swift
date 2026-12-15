@@ -12,6 +12,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var isLaunchedAtLogin = SMAppService.mainApp.status == .enabled
     @Published var errorMessage: String?
 
+    /// Where macOS is waiting for the user during setup.
+    enum SetupStage { case notStarted, systemSettings, allowFilter, checking }
+    @Published private(set) var setupStage = SetupStage.notStarted
+
     /// What the user just asked for, shown until macOS has answered.
     @Published private var requestedProtection: Bool?
 
@@ -41,12 +45,15 @@ final class AppModel: ObservableObject {
         status = FilterStatus(
             version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: Date(), policy: Policy(),
             databaseUpdated: Date() - 3 * 3600, blockedConnectionsToday: 12, blockedPacketsToday: 3)
-        events = [("Safari", "77.88.8.8", 6, 443), ("Telegram", "5.255.255.70", 17, 443), (nil, "87.240.132.72", 1, nil)]
-            .enumerated().map { index, row in
-                BlockedEvent(
-                    id: index, kind: row.0 == nil ? .packet : .connection, app: row.0, address: row.1, country: .russia,
-                    transport: UInt8(row.2), port: row.3)
-            }
+        events = [
+            BlockedEvent(id: 1, kind: .packet, address: "87.240.132.72", country: .russia, transport: 1),
+            BlockedEvent(
+                id: 2, kind: .connection, app: "Mail", appPath: "/System/Applications/Mail.app", address: "5.255.255.70",
+                country: .russia, transport: 17, port: 443),
+            BlockedEvent(
+                id: 3, kind: .connection, app: "Maps", appPath: "/System/Applications/Maps.app", address: "77.88.8.8",
+                country: .russia, transport: 6, port: 443),
+        ]
     }
     #endif
 
@@ -108,16 +115,35 @@ final class AppModel: ObservableObject {
     // MARK: Protection
 
     func setProtection(_ on: Bool) async {
+        // A second click while macOS waits for an answer must not start a second request.
+        guard !isInstalling, setupStage != .allowFilter else { return }
         requestedProtection = on
-        defer { requestedProtection = nil }
+        defer {
+            requestedProtection = nil
+            setupStage = .notStarted
+        }
         await perform {
             if on {
+                self.setupStage = .checking
                 if !self.installation.isInstalled { try await self.install() }
-                self.startingUntil = Date() + 20
+                let isAllowed = try await FilterConfiguration.exists()
+                self.setupStage = isAllowed ? .checking : .allowFilter
                 try await FilterConfiguration.setEnabled(true)
+                self.setupStage = .checking
+                self.startingUntil = Date() + 20
+                await self.waitUntilStarted()
             } else {
                 try await FilterConfiguration.setEnabled(false)
             }
+        }
+    }
+
+    /// Gives the filter up to 15 seconds to start and pass its self test.
+    private func waitUntilStarted() async {
+        for _ in 0..<15 {
+            await refresh()
+            if protection != .starting { return }
+            try? await Task.sleep(for: .seconds(1))
         }
     }
 
@@ -128,6 +154,7 @@ final class AppModel: ObservableObject {
         try await ExtensionInstaller.install { [weak self] in
             guard let self else { return }
             installation.needsApproval = true
+            setupStage = .systemSettings
             protection = .permissionRequired
         }
         installation = try await ExtensionInstaller.state()
@@ -210,7 +237,7 @@ final class AppModel: ObservableObject {
             return "Move Ruzzhound to your Applications folder, then open it again."
         }
         if error.domain == "NEFilterErrorDomain", error.code == 5 {
-            return "macOS needs your permission to filter network traffic. Turn protection on again and choose Allow."
+            return "Your Mac did not get permission to use the filter. Click Try again, then choose Allow."
         }
         return error.localizedDescription
     }

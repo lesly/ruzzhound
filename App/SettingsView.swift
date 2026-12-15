@@ -16,11 +16,12 @@ struct SettingsView: View {
                     get: { model.isLaunchedAtLogin }, set: { on in Task { await model.setLaunchAtLogin(on) } }))
                     .toggleStyle(SpringSwitchStyle())
                 note("Protection runs after a restart even when this is off. This only controls the menu bar icon and the warnings.")
-                Toggle("Notify me about blocked connections", isOn: $notifiesBlocked)
+                Toggle("Tell me when an app is blocked", isOn: $notifiesBlocked)
                     .toggleStyle(SpringSwitchStyle())
                     .onChange(of: notifiesBlocked) { on in
                         if on { Task { await Notifier.requestPermission() } }
                     }
+                note("At most once an hour for each app.")
             }
             Section {
                 LabeledContent("Country lists") {

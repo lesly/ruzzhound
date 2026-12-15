@@ -9,7 +9,10 @@ struct LogView: View {
             TableColumn("Time") { Text($0.date, format: .dateTime.day().month().hour().minute().second()) }
                 .width(min: 120, ideal: 130)
             TableColumn("Application") { event in
-                Text(event.app ?? "Unknown").foregroundStyle(event.app == nil ? .secondary : .primary)
+                HStack(spacing: 6) {
+                    BlockedAppIcon(event: event, size: 18)
+                    Text(event.app ?? "Unknown").foregroundStyle(event.app == nil ? .secondary : .primary)
+                }
             }
             TableColumn("Destination") { Text($0.address).monospaced().textSelection(.enabled) }
                 .width(min: 120, ideal: 150)
