@@ -31,18 +31,27 @@ struct SetupGuide: View {
         .background(Color.canvas)
         .foregroundStyle(Color.ink)
         .ignoresSafeArea()
-        .onAppear { model.viewAppeared() }
+        .onAppear {
+            model.viewAppeared()
+            // Closed and opened again while macOS was still waiting for an answer.
+            if fixedStep == nil, isCardStep { follow(step, isReopened: true) }
+        }
         .onDisappear { model.viewDisappeared() }
         .onChange(of: step) { new in
             showsHelp = false
-            switch new {
-            case .systemSettings: window.guideToSwitch { openList() }
-            case .allowFilter: window.stayAside()
-            case .checking, .done:
-                window.closeSettings()
-                window.expand()
-            case .move, .welcome, .failed: window.expand()
-            }
+            follow(new)
+        }
+    }
+
+    /// Puts the window where the step needs it.
+    private func follow(_ step: Step, isReopened: Bool = false) {
+        switch step {
+        case .systemSettings: window.guideToSwitch(isReopened: isReopened) { openList() }
+        case .allowFilter: window.stayAside()
+        case .checking, .done:
+            window.closeSettings()
+            window.expand()
+        case .move, .welcome, .failed: window.expand()
         }
     }
 
@@ -298,7 +307,7 @@ struct SetupGuide: View {
     }
 
     /// Opens the exact list, not only System Settings.
-    private var settingsURL: URL {
+    var settingsURL: URL {
         URL(string: isNewSettings
             ? "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.system_extension.network_extension.extension-point"
             : "x-apple.systempreferences:com.apple.preference.security?Security")!

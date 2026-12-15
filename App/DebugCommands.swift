@@ -84,6 +84,12 @@ enum DebugCommands {
             SetupWindow.shared.begin()
             model.pretend(.systemSettings)
             try await report("switch", 25)
+            SetupWindow.shared.openSettings(SetupGuide().settingsURL)
+            try await report("list again", 3)
+            WindowPresenter.shared.close(.setup)
+            try await Task.sleep(for: .seconds(1))
+            WindowPresenter.shared.show(.setup, model: model)
+            try await report("reopened", 8)
             if let file = arguments.first { try screenshot(to: file) }
             model.pretend(.allowFilter)
             try await report("allow", 2)
