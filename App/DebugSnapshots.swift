@@ -90,7 +90,7 @@ enum DebugSnapshots {
             _ = try UNNotificationAttachment(identifier: "app", url: image)  // proves that macOS accepts the picture
             print("Notification picture accepted")
         }
-        try await snapshot(LogView().environmentObject(model).frame(width: 1120, height: 290), "\(folder)/log")
+        try await snapshot(LogView().environmentObject(model).frame(width: 1170, height: 340), "\(folder)/log")
         try await snapshot(SettingsView().environmentObject(model), "\(folder)/settings")
     }
 

@@ -21,10 +21,10 @@ struct LogView: View {
             TableColumn("Country") { Text($0.country.name) }.width(min: 70, ideal: 90)
             TableColumn("Kind") { Text($0.purpose) }.width(min: 110, ideal: 130)
             TableColumn("What happened") { event in
-                Text(event.outcome + (event.count > 1 ? " (\(event.count) tries)" : ""))
+                Text(event.outcome + (event.count > 1 ? " (\(event.count) \(event.kind == .connection ? "tries" : "packets"))" : ""))
                     .foregroundStyle(event.carriedData == true ? Color.bad : Color.ink)
             }
-            .width(min: 130, ideal: 190)
+            .width(min: 130, ideal: 235)
             TableColumn("Protocol") { event in
                 Text(event.transportName + (event.port.map { " \($0)" } ?? "")).monospacedDigit()
             }
@@ -43,7 +43,7 @@ struct LogView: View {
             Text("Kept on this Mac only, for 7 days and up to 1,000 rows. Ruzzhound judges by address and size, and never reads the content.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(8).background(.bar)
         }
-        .frame(minWidth: 1060, minHeight: 320)
+        .frame(minWidth: 1100, minHeight: 320)
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
     }
