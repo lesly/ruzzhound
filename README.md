@@ -28,7 +28,7 @@ Ruzzhound knows which country an IP address is registered in. It does not know w
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts one server: `www.ipdeny.com`, once a day, to download the country lists. That server sees your IP address, as any website does. Ruzzhound never reads the content of your traffic.
+No account, no analytics, no tracking. Ruzzhound contacts two servers, each once a day: `www.ipdeny.com` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. Ruzzhound never reads the content of your traffic.
 
 ## Install
 

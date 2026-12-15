@@ -28,8 +28,8 @@ Debug builds accept test commands, for example `Ruzzhound.app/Contents/MacOS/Ruz
 ## Release
 
 1. Run `scripts/release-setup.sh` once. It creates a signing keychain for Ruzzhound.
-2. On developer.apple.com create two **Developer ID** profiles, for the app and for the filter, with the Network Extensions capability. Save them in `signing/` (see the top of `scripts/release.sh`).
+2. On developer.apple.com create two **Developer ID** profiles, for the app and for the filter, with the Network Extensions capability. Save them in `signing/` (see the top of `scripts/build-release.sh`).
 3. Run `scripts/refresh-lists.sh` and commit.
-4. Run `scripts/release.sh 1.0.0`. It tests, builds, signs, notarizes and writes `Ruzzhound.dmg` with its checksum.
+4. Run `scripts/build-release.sh 1.0.0`. It tests, builds, signs, notarizes and writes `Ruzzhound.dmg` with its checksum.
 
 Signatures and timestamps differ between two builds of the same commit. The code and the lists do not depend on anything outside the repository.

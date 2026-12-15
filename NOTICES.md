@@ -2,7 +2,7 @@
 
 ## Code
 
-Ruzzhound uses only Apple's system frameworks.
+Ruzzhound uses Apple's system frameworks and [Sparkle](https://sparkle-project.org) 2.10.0 for app updates. Sparkle is under the MIT License, copyright Andy Matuschak and the Sparkle contributors. Its full license, which also lists the code it includes, is in the [Sparkle repository](https://github.com/sparkle-project/Sparkle/blob/2.10.0/LICENSE).
 
 The switch, status mark, number, entrance and button motion in `App/Design.swift` and `App/ShieldEmblem.swift` are SwiftUI ports of free components from [UI Stacks](https://uistacks.dev) (Switch, Status icon, Rolling number, Timeline and Empty state), copyright Meya Lab Studio, under the MIT License. The text of that license is the same as in [LICENSE](LICENSE), with their copyright line. No UI Stacks Pro item is used.
 

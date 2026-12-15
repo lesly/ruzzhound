@@ -38,4 +38,4 @@ else
   read -r "apple_id?   Apple ID email: "
   xcrun notarytool store-credentials ruzzhound-notary --apple-id "$apple_id" --team-id $team --keychain "$keychain"
 fi
-echo "Done. Next: scripts/release.sh <version>"
+echo "Done. Next: scripts/build-release.sh <version>"
