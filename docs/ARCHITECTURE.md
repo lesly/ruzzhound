@@ -49,6 +49,14 @@ When the address is not in a list, the connection filter looks at the name the a
 
 The user can let a site or an address through from the log. That choice is stored with the countries, in the root-owned folder, and goes for every app. A name includes the names under it. The connection filter checks it first and passes the address on to the packet filter. "Block again" stops new connections at once. It also cuts open ones when the address is in a list. When only the name was the reason, a connection that is already open can finish, because other sites may share its address. "Block again" on a name also removes the site above it, if that is what let it through.
 
+## Reporting an app
+
+"Report" in the log sends one small message, after the user has seen it: the app's name, identifier, developer and team, and the country. `AppReport.swift` has no field for anything else. The app reads those facts from the reported app's signature, so a renamed app cannot pass for another one. Browsers and mail apps cannot be reported, because they open what the user picks.
+
+`server/reports.py` receives it and adds one to a total for the month. It writes no log and no IP address. Its limits and the empty read side are in the file itself. The network filter has no part in this: it never sends anything.
+
+How a report becomes an entry on the website: [APP-LIST.md](APP-LIST.md).
+
 ## When does it say "Protection active"?
 
 Only when all of this is true:
