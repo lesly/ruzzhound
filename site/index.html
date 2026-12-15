@@ -66,12 +66,22 @@
       <article>
         <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM80,84A12,12,0,1,1,68,72,12,12,0,0,1,80,84Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,120,84Z"/></svg>
         <h3>You know which app tried</h3>
-        <p>Every blocked app shows up with its icon, the site it wanted and the time. You decide if it stays on your Mac.</p>
+        <p>Every blocked app shows up with its icon, the site it wanted and the time. You also see if it was already sending something.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></svg>
+        <h3>The dog barks when you want it to</h3>
+        <p>Turn on notifications and you hear about a blocked app within seconds. Each app gets at most one an hour, so it never becomes noise.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></svg>
+        <h3>Find the app in one click</h3>
+        <p>Click a blocked app in the log and Finder shows you where it is. Keep it or delete it, that is up to you.</p>
       </article>
       <article>
         <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>
         <h3>Set it up once, then forget it</h3>
-        <p>Protection keeps running when you close the app. The country lists update themselves every day, without you doing anything.</p>
+        <p>Protection keeps running when you close the app. The country lists update themselves every day. Ruzzhound also looks for new versions and asks before it installs one.</p>
       </article>
       <article>
         <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>
@@ -96,7 +106,7 @@
     <ol class="steps">
       <li><img class="shot" src="assets/step1.png" width="520" height="600" loading="lazy" alt="First screen of the guide: Meet Ruzzhound"><h3>Open Ruzzhound</h3><p>Double click it. It moves itself into Applications, then you click one button.</p></li>
       <li><img class="shot" src="assets/step2.png" width="520" height="600" loading="lazy" alt="Second screen: a small guide shows which switch to turn on in System Settings"><h3>Follow the pointer</h3><p>A small guide stays next to System Settings and shows which switch to turn on.</p></li>
-      <li><img class="shot" src="assets/step3.png" width="520" height="600" loading="lazy" alt="Last screen: You are protected"><h3>You are protected</h3><p>Ruzzhound checks itself first. It only says so when it works.</p></li>
+      <li><img class="shot" src="assets/step3.png" width="520" height="600" loading="lazy" alt="Last screen: You are protected"><h3>You are protected</h3><p>Ruzzhound tests itself first. Then it closes System Settings and opens its menu, so you see where it lives.</p></li>
     </ol>
   </section>
 
@@ -117,6 +127,7 @@
       <details><summary>Is it really free?</summary><p>Yes. There is no paid version, no ads and no account. The code is open under the MIT License.</p></details>
       <details><summary>Will it break my internet?</summary><p>No. Only connections to the countries you select are stopped. If a site or app you need stops working, you can pause Ruzzhound with one switch.</p></details>
       <details><summary>Can Ruzzhound see my passwords or messages?</summary><p>No. It reads the address on the envelope and never opens the letter. Everything it records stays on your Mac for 7 days.</p></details>
+      <details><summary>An app was blocked. What should I do?</summary><p>Nothing, if you like the app and it still works. Most connections are stopped before they open, so nothing is sent. The log tells you if an app was cut off while sending. If you do not trust the app, click it in the log. Finder shows you where it is, and you can delete it.</p></details>
       <details><summary>Which countries does it block?</summary><p>Russia and Belarus are on from the start. You can add Iran and North Korea, and you can turn each one on or off. Ukraine is never blocked.</p></details>
       <details><summary>Why does my Mac ask for permission?</summary><p>An app that filters connections needs your approval from macOS. Apple asks twice, and that is a good thing. Nobody can install this kind of app without you.</p></details>
       <details><summary>Does it work with my VPN or ad blocker?</summary><p>It was tested next to Tailscale and AdGuard. Other VPNs have not been tested yet. If yours causes trouble, please tell us on GitHub.</p></details>
