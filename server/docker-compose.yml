@@ -1,0 +1,23 @@
+# The receiver of app reports. No port is published: only the Cloudflare tunnel on the same network reaches it.
+name: ruzzhound
+services:
+  reports:
+    build: .
+    image: ruzzhound-reports
+    container_name: ruzzhound-reports
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["reports:/data"]
+    tmpfs: ["/tmp:size=4m"]
+    mem_limit: 64m
+    pids_limit: 64
+    logging: { options: { max-size: 1m, max-file: "2" } }
+    networks: [tunnel]
+volumes:
+  reports:
+networks:
+  tunnel:
+    name: sites_default
+    external: true

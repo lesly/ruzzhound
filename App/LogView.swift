@@ -3,6 +3,7 @@ import SwiftUI
 
 struct LogView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var reporting: BlockedEvent?
 
     var body: some View {
         Table(Array(model.events.reversed())) {
@@ -23,7 +24,19 @@ struct LogView: View {
                     .foregroundStyle(event.carriedData == true ? Color.bad : Color.ink)
             }
             .width(min: 130, ideal: 245)
-            TableColumn("") { event in UnblockButton(event: event) }.width(86)
+            TableColumn("") { event in
+                HStack(spacing: 14) {
+                    UnblockButton(event: event)
+                    if AppReporter.wasReported(event) {
+                        Text("Reported").font(.system(size: 12)).foregroundStyle(Color.inkMuted)
+                    } else if AppReporter.canReport(event) {
+                        Button("Report") { reporting = event }
+                            .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
+                            .help("Tell us that this app tries to reach \(event.country.name)")
+                    }
+                }
+            }
+            .width(150)
         }
         .overlay {
             if model.events.isEmpty {
@@ -35,10 +48,11 @@ struct LogView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Text("Click an app to find it in Finder. Unblock a site if you need it. Kept on this Mac only, for 7 days and up to 1,000 rows. Ruzzhound judges by address and size, and never reads the content.")
+            Text("Click an app to find it in Finder. Unblock a site if you need it. This log stays on your Mac, for 7 days and up to 1,000 rows. Ruzzhound judges by address, name and size, and never reads the content.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(8).background(.bar)
         }
-        .frame(minWidth: 1190, minHeight: 320)
+        .frame(minWidth: 1250, minHeight: 320)
+        .sheet(item: $reporting) { event in ReportView(event: event) }
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
     }

@@ -57,7 +57,7 @@
   <section class="reveal">
     <h2>You never see these connections</h2>
     <p class="lead">Apps load ads, count visits and fetch updates from servers they never mention. Some of those servers are in Russia. Your Mac will not tell you. Ruzzhound does.</p>
-    <img class="shot wide" src="assets/log.png" width="1190" height="340" loading="lazy" alt="The connection log: a list of blocked apps with the site they tried to reach, the country, and whether anything was sent">
+    <img class="shot wide" src="assets/log.png" width="1250" height="340" loading="lazy" alt="The connection log: a list of blocked apps with the site they tried to reach, the country, and whether anything was sent">
   </section>
 
   <section class="reveal">
@@ -137,8 +137,9 @@
     <div class="faq">
       <details><summary>Is it really free?</summary><p>Yes. There is no paid version, no ads and no account. The code is open under the MIT License.</p></details>
       <details><summary>Will it break my internet?</summary><p>No. Only connections to the countries you select are stopped. If a site you need is blocked, click Unblock next to it in the log. You can also pause Ruzzhound with one switch.</p></details>
-      <details><summary>Can Ruzzhound see my passwords or messages?</summary><p>No. It reads the address on the envelope and never opens the letter. Everything it records stays on your Mac for 7 days.</p></details>
+      <details><summary>Can Ruzzhound see my passwords or messages?</summary><p>No. It reads the address on the envelope and never opens the letter. Its log stays on your Mac, for 7 days. If you choose to report an app, you see what is sent first: the name and identifier of that app, its developer with the team number, and the country.</p></details>
       <details><summary>An app was blocked. What should I do?</summary><p>Nothing, if you like the app and it still works. Most connections are stopped before they open, so nothing is sent. The log tells you if an app was cut off while sending. If you do not trust the app, click it in the log. Finder shows you where it is, and you can delete it.</p></details>
+      <details><summary>Can I warn others about an app?</summary><p>Yes. Click Report next to the app in the log. You see what is sent before you send it, and nothing is ever sent by itself. We check the app, and then it can get a place on <a class="text-link" href="apps.html">the app list</a>.</p></details>
       <details><summary>Which countries does it block?</summary><p>Russia and Belarus are on from the start. You can add Iran and North Korea, and you can turn each one on or off. Ukraine is never blocked.</p></details>
       <details><summary>Why does my Mac ask for permission?</summary><p>An app that filters connections needs your approval from macOS. Apple asks twice, and that is a good thing. Nobody can install this kind of app without you.</p></details>
       <details><summary>Does it work with my VPN or ad blocker?</summary><p>It was tested next to Tailscale and AdGuard. Other VPNs have not been tested yet. If yours causes trouble, please tell us on GitHub.</p></details>
@@ -160,6 +161,7 @@
 <footer>
   <p>Made by Lesly Garreau. Country lists powered by the <a href="https://www.ipdeny.com">IPDENY.COM IP database</a>. <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
   <nav aria-label="Footer">
+    <a href="apps.html">App list</a>
     <a href="privacy.html">Privacy</a>
     <a href="https://github.com/lesly/ruzzhound/blob/main/LICENSE">License</a>
     <a href="https://github.com/lesly/ruzzhound/security">Security</a>
