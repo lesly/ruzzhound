@@ -16,17 +16,14 @@ struct LogView: View {
                 Text(event.destination).textSelection(.enabled).help(event.address)
             }
             .width(min: 130, ideal: 170)
-            TableColumn("Country") { Text($0.country.name) }.width(min: 70, ideal: 90)
-            TableColumn("Kind") { Text($0.purpose) }.width(min: 110, ideal: 130)
+            TableColumn("Country") { Text($0.countryLabel) }.width(min: 80, ideal: 110)
+            TableColumn("Kind") { event in Text(event.purpose).help(event.protocolLabel) }.width(min: 110, ideal: 130)
             TableColumn("What happened") { event in
                 Text(event.outcome + (event.count > 1 ? " (\(event.count) \(event.kind == .connection ? "tries" : "packets"))" : ""))
                     .foregroundStyle(event.carriedData == true ? Color.bad : Color.ink)
             }
             .width(min: 130, ideal: 245)
-            TableColumn("Protocol") { event in
-                Text(event.protocolLabel).monospacedDigit()
-            }
-            .width(70)
+            TableColumn("") { event in UnblockButton(event: event) }.width(86)
         }
         .overlay {
             if model.events.isEmpty {
@@ -38,12 +35,27 @@ struct LogView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Text("Click an app to find it in Finder. Kept on this Mac only, for 7 days and up to 1,000 rows. Ruzzhound judges by address and size, and never reads the content.")
+            Text("Click an app to find it in Finder. Unblock a site if you need it. Kept on this Mac only, for 7 days and up to 1,000 rows. Ruzzhound judges by address and size, and never reads the content.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(8).background(.bar)
         }
-        .frame(minWidth: 1170, minHeight: 320)
+        .frame(minWidth: 1190, minHeight: 320)
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
+    }
+}
+
+/// The way back when a list is wrong, or when someone needs the site anyway.
+private struct UnblockButton: View {
+    @EnvironmentObject private var model: AppModel
+    let event: BlockedEvent
+
+    var body: some View {
+        let isUnblocked = model.isUnblocked(event)
+        Button(isUnblocked ? "Block again" : "Unblock") {
+            Task { await model.setUnblocked(event.destination, !isUnblocked) }
+        }
+        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(isUnblocked ? Color.bad : Color.brand)
+        .help(isUnblocked ? "Block \(event.destination) again" : "Let every app connect to \(event.destination)")
     }
 }
 

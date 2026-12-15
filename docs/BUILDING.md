@@ -34,6 +34,6 @@ Only the maintainer can do this, because it needs the project's signing identity
 3. Install that DMG and try it.
 4. Push the commit, then run `scripts/build-release.sh <version> --publish`.
 
-The script's first lines list the keychain, key and profiles it expects. `scripts/release-setup.sh` creates a keychain for a new maintainer. If you fork Ruzzhound, also change the update address and key in `Config/App-Info.plist`.
+The script's first lines list the keychain, key and profiles it expects. `scripts/release-setup.sh` creates a keychain for a new maintainer. If you fork Ruzzhound, also change `extraURL` in `DatabaseUpdater.swift`, and the update address and key in `Config/App-Info.plist`.
 
 Signatures and timestamps differ between two builds of the same commit. The code and the lists do not depend on anything outside the repository, except Sparkle 2.10.0, which is pinned in `project.yml`.

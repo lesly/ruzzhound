@@ -16,6 +16,8 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public var country: Country
     public var transport: UInt8
     public var port: UInt16?
+    /// Blocked because of the site name, while the address is not in a list.
+    public var isByName: Bool?
     /// For packets: at least one of them carried content. Missing in logs from older versions.
     public var carriedData: Bool?
     /// Identical blocks within a minute share one row.
@@ -24,7 +26,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public init(
         id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, appPath: String? = nil,
         host: String? = nil, address: String, country: Country,
-        transport: UInt8, port: UInt16? = nil, carriedData: Bool? = nil
+        transport: UInt8, port: UInt16? = nil, isByName: Bool? = nil, carriedData: Bool? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -36,6 +38,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         self.country = country
         self.transport = transport
         self.port = port == 0 ? nil : port  // macOS reports 0 for protocols without ports, such as ping
+        self.isByName = isByName
         self.carriedData = carriedData
     }
 
@@ -81,6 +84,8 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         }
     }
 
+    public var countryLabel: String { isByName == true ? "\(country.name), by name" : country.name }
+
     /// What became of it, in plain words.
     public var outcome: String {
         switch (kind, carriedData) {
@@ -91,7 +96,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     }
 
     fileprivate func isRepeat(of other: BlockedEvent) -> Bool {
-        kind == other.kind && app == other.app && address == other.address && transport == other.transport
+        kind == other.kind && app == other.app && host == other.host && address == other.address && transport == other.transport
             && port == other.port && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
     }
 }

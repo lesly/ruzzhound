@@ -6,7 +6,7 @@ The app was called GeoBlock when these tests were run. The filter code is the sa
 
 ## Unit tests
 
-Run on 2026-12-15: **36 of 36 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
+Run on 2026-12-15: **46 of 46 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
 
 ## Build
 
@@ -32,6 +32,11 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | Pause and resume | Passed |
 | Country list update from IPdeny | Passed |
 | App upgrade replaces the running filter | Passed, protection active again |
+| App update from the website (Check now) | Passed from build 109 to 110: app and filter replaced, protection active |
+| Automatic app update | Not run: it needs a newer public version |
+| Second list (1.0.2) | Passed: 6 of 6 addresses that only this list has were stopped. 159 everyday sites, Ukrainian ones included, are on no list |
+| Blocking by site name (1.0.2) | Passed with kaspersky.com and presstv.ir, whose servers are on no list, from an app with Apple's networking, curl and Chrome. .ru, .su and .by names only in unit tests: the DNS server of this Mac does not resolve them |
+| Unblock and Block again (1.0.2) | Passed for a site blocked by name and for one blocked by address. An open connection to an unblocked site survives a change of another setting, and is cut by Block again when its address is in a list |
 | Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |
 | After reboot | Not run |
 | After sleep and wake | Not run |

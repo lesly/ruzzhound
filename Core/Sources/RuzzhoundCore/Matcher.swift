@@ -2,9 +2,14 @@
 public final class Matcher: Sendable {
     private let countries: [(country: Country, ranges: CountryDatabase.Ranges)]
 
-    public init(database: CountryDatabase, enabled: Set<Country>) {
+    /// `extra` adds to the main list. It never takes anything away from it.
+    public init(database: CountryDatabase, extra: CountryDatabase? = nil, enabled: Set<Country>) {
         countries = Country.allCases.compactMap { country in
-            guard enabled.contains(country), let ranges = database.ranges[country] else { return nil }
+            guard enabled.contains(country), var ranges = database.ranges[country] else { return nil }
+            if let more = extra?.ranges[country] {
+                ranges.v4 = CIDRTable(ranges.v4.blocks + more.v4.blocks)
+                ranges.v6 = CIDRTable(ranges.v6.blocks + more.v6.blocks)
+            }
             return (country, ranges)
         }
     }

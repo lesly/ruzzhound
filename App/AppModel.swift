@@ -39,15 +39,19 @@ final class AppModel: ObservableObject {
     init() {}
 
     #if DEBUG
-    /// Made-up data for DebugSnapshots. Never refreshes.
+    /// Made-up data for DebugSnapshots. Never refreshes, and never reaches the real filter.
+    private var isSample = false
+
     init(sample protection: Protection, blockers: [OtherFilter] = []) {
+        isSample = true
         isUninstalling = true
         testBlockers = blockers
         self.protection = protection
         isEnabled = protection != .paused
         installation.isInstalled = protection != .permissionRequired
         status = FilterStatus(
-            version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: Date(), policy: Policy(),
+            version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: Date(),
+            policy: Policy(unblocked: ["updates.example.ru"]),
             databaseUpdated: Date() - 3 * 3600, blockedConnectionsToday: 12, blockedPacketsToday: 3)
         events = DebugSnapshots.sampleEvents
     }
@@ -189,8 +193,18 @@ final class AppModel: ObservableObject {
     }
 
     func setCountry(_ country: Country, blocked: Bool) async {
-        var policy = status?.policy ?? Policy()
-        if blocked { policy.countries.insert(country) } else { policy.countries.remove(country) }
+        await change { if blocked { $0.countries.insert(country) } else { $0.countries.remove(country) } }
+    }
+
+    func setSiteNames(_ on: Bool) async { await change { $0.usesSiteNames = on } }
+
+    func isUnblocked(_ event: BlockedEvent) -> Bool { status?.policy.isUnblocked(event.destination) == true }
+    func setUnblocked(_ destination: String, _ on: Bool) async { await change { $0.setUnblocked(destination, on) } }
+
+    private func change(_ edit: (inout Policy) -> Void) async {
+        // Without an answer from the filter the current choice is unknown, and a guess would overwrite it.
+        guard var policy = status?.policy else { return }
+        edit(&policy)
         // The switch moves at once. The refresh in perform() puts the real value back if the change failed.
         status?.policy = policy
         await perform { try await FilterClient.set(policy) }
@@ -245,6 +259,9 @@ final class AppModel: ObservableObject {
     }
 
     private func perform(_ action: @escaping () async throws -> Void) async {
+        #if DEBUG
+        if isSample { return }
+        #endif
         errorMessage = nil
         do { try await action() } catch { errorMessage = describe(error) }
         await refresh()

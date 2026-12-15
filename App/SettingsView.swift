@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage(Notifier.blockedKey) private var notifiesBlocked = false
+    @ObservedObject private var updater = AppUpdater.shared
     @State private var isConfirmingUninstall = false
     @State private var isConfirmingClear = false
 
@@ -31,17 +32,35 @@ struct SettingsView: View {
                 if let error = model.status?.updateError {
                     note("The last update failed: \(error). The previous lists are still in use.")
                 }
+                Toggle("Also block by site name", isOn: Binding(
+                    get: { (model.status?.policy ?? Policy()).usesSiteNames }, set: { on in Task { await model.setSiteNames(on) } }))
+                    .toggleStyle(SpringSwitchStyle()).disabled(model.needsSetup)
+                note("Blocks names such as .ru, .by, .ir and .kp, and services such as yandex.net, even when their server is in another country. Follows the countries you selected.")
                 LabeledContent("Connection history") {
                     Button("Clear") { isConfirmingClear = true }.disabled(model.needsSetup)
+                }
+            }
+            if let unblocked = model.status?.policy.unblocked, !unblocked.isEmpty {
+                Section("Unblocked by you") {
+                    ForEach(unblocked.sorted(), id: \.self) { destination in
+                        LabeledContent(destination) {
+                            Button("Block again") { Task { await model.setUnblocked(destination, false) } }
+                        }
+                    }
                 }
             }
             Section("About") {
                 LabeledContent("Version", value: version)
                 LabeledContent("App updates") { Button("Check now") { AppUpdater.shared.checkNow() } }
-                note("Ruzzhound looks for a new version once a day and asks before installing it.")
-                note("Ruzzhound blocks known IP ranges of the countries you select. A service from one of those countries that is hosted elsewhere, and traffic inside some VPNs and proxies, can still get through.")
+                Toggle("Install app updates automatically", isOn: $updater.installsByItself)
+                    .toggleStyle(SpringSwitchStyle())
+                note(updater.installsByItself
+                    ? "Ruzzhound looks for a new version once a day and installs it when none of its windows is open."
+                    : "Ruzzhound looks for a new version once a day and asks before installing it.")
+                note("Ruzzhound blocks the addresses and site names it knows for the countries you select. Some services hosted elsewhere, and traffic inside some VPNs and proxies, can still get through.")
                 Link("Powered by IPDENY.COM IP database", destination: URL(string: "https://www.ipdeny.com")!)
                     .font(.caption)
+                Link("IP Geolocation by DB-IP", destination: URL(string: "https://db-ip.com")!).font(.caption)
             }
             Section {
                 Button("Uninstall Ruzzhound", role: .destructive) { isConfirmingUninstall = true }
@@ -49,7 +68,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 600)
+        .frame(width: 440, height: 660)
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
         .alert("Clear the connection history?", isPresented: $isConfirmingClear) {

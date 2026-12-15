@@ -1,6 +1,7 @@
 import Foundation
 
-/// Downloads a full set of country lists from IPdeny. Any failure throws and leaves the current database in use.
+/// Downloads a full set of country lists from IPdeny, and the second list from Ruzzhound's own website. Any failure
+/// throws and leaves the list in use that was there.
 public struct DatabaseUpdater: Sendable {
     public struct Failure: Error, CustomStringConvertible {
         public let description: String
@@ -25,6 +26,24 @@ public struct DatabaseUpdater: Sendable {
         let code = country.rawValue.lowercased()
         let folder = ipv6 ? "ipv6/ipaddresses/aggregated" : "ipblocks/data/aggregated"
         return URL(string: "https://www.ipdeny.com/\(folder)/\(code)-aggregated.zone")!
+    }
+
+    /// Made from DB-IP Lite every week by scripts/make-extra-lists.py.
+    public static let extraURL = URL(string: "https://lesly.github.io/ruzzhound/lists/db-ip.txt")!
+
+    public func updateExtra(from current: CountryDatabase?) async throws -> CountryDatabase {
+        guard let text = try await fetch(Self.extraURL) else { throw Failure("the list was not found") }
+        do {
+            let new = try CountryDatabase(serialized: text, mayLackCountries: true)
+            // Only Russia is large enough there for this check to mean something.
+            if let old = current?.ranges[.russia], let russia = new.ranges[.russia] {
+                try ZoneFile.checkShrink(from: old.v4, to: russia.v4)
+                try ZoneFile.checkShrink(from: old.v6, to: russia.v6)
+            }
+            return new
+        } catch {
+            throw Failure(String(describing: error))
+        }
     }
 
     public func update(from current: CountryDatabase?, now: Date = Date()) async throws -> CountryDatabase {
