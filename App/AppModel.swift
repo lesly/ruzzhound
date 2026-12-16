@@ -59,6 +59,9 @@ final class AppModel: ObservableObject {
     #endif
 
     #if DEBUG
+    /// For DebugCommands: new blocks while the log is open.
+    func pretend(_ events: [BlockedEvent]) { self.events = events }
+
     /// For DebugCommands: shows a setup step without touching the filter.
     func pretend(_ stage: SetupStage) {
         isUninstalling = true
