@@ -23,10 +23,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MenuBarItem.shared.install(model: model)
+        // A warning is about the protection, so it opens the menu with the switch. The others are about one app.
+        BannerPresenter.shared.onClick = { [model] banner in
+            if banner.staysOpen { MenuBarItem.shared.open() } else { WindowPresenter.shared.show(.log, model: model) }
+        }
         #if DEBUG
         if DebugCommands.runIfAsked(model: model) { return }
         #endif
-        BannerPresenter.shared.onClick = { [model] in WindowPresenter.shared.show(.log, model: model) }
         if model.isInApplicationsFolder { AppUpdater.shared.start() }
         Task {
             await model.start()

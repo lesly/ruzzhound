@@ -18,7 +18,7 @@ final class BannerPresenter {
     static let size = CGSize(width: 344, height: 84)
 
     /// Set at launch. Runs when a banner is clicked.
-    var onClick: () -> Void = {}
+    var onClick: (Banner) -> Void = { _ in }
 
     private var waiting: [Banner] = []
     private var panel: NSPanel?
@@ -45,7 +45,7 @@ final class BannerPresenter {
             },
             onClick: { [weak self] in
                 self?.dismiss()
-                self?.onClick()
+                self?.onClick(banner)
             },
             onClose: { [weak self] in self?.dismiss() })
         let host = NSHostingView(rootView: view)
@@ -151,5 +151,7 @@ struct BannerView: View {
         .padding(16)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, onClick)
+        .accessibilityAction(named: "Close", onClose)
     }
 }

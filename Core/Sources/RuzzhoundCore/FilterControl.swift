@@ -6,9 +6,10 @@ import Foundation
     /// Replies with nil on success, or with the reason it failed.
     func setPolicy(_ policy: Data, reply: @escaping (String?) -> Void)
     func updateDatabase(reply: @escaping (String?) -> Void)
+    /// Only the rows that the caller's account may see. The same goes for clearing.
     func log(reply: @escaping (Data) -> Void)
     func clearLog(reply: @escaping () -> Void)
-    /// Deletes everything the extension stored. Called just before uninstalling.
+    /// Deletes everything the extension stored, just before uninstalling. If that fails, `setPolicy` puts it all back.
     func eraseData(reply: @escaping () -> Void)
 }
 
