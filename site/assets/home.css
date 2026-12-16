@@ -18,7 +18,6 @@
 .hero .small-print { margin-top: 12px; color: #2b3350; }
 .stage { position: relative; z-index: 3; width: min(1136px, 100%); height: 560px; margin: 32px auto 0; }
 .screen { position: absolute; left: 50%; top: 0; width: 344px; padding: 12px; background: linear-gradient(#f4f6ff, #cfd8fb); border-radius: 32px; box-shadow: 0 32px 64px rgb(47 62 130 / 0.32), inset 0 1px 0 #fff; transform: translateX(-50%); }
-.screen img { width: 320px; border-radius: 20px; }
 .dog { position: absolute; left: 0; top: 44px; z-index: 3; width: 432px; }
 .dog::before { content: ""; position: absolute; right: calc(100% - 2px); top: 82.7%; width: 100vw; height: 5.1%; background: linear-gradient(#047dcd, #02a8e1 25%, #0ddef3 38%, #9dfcfe 50%, #8afcfc 62%, #09c1ec 75%, #0470b0); }
 .dog img { position: relative; filter: drop-shadow(0 24px 24px rgb(47 62 130 / 0.24)); }
@@ -59,8 +58,7 @@
 .calls b { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; }
 .calls li:nth-child(3) b { background: #c2501c; }
 .calls i { padding: 4px 8px; font-size: 12px; line-height: 16px; font-style: normal; color: #fff; background: #cf2a2d; border-radius: 8px; }
-.log { grid-column: 1 / 3; padding: 12px; background: linear-gradient(#f4f6ff, #cfd8fb); border-radius: 28px; box-shadow: 0 32px 64px rgb(47 50 110 / 0.28); }
-.log img { width: 100%; border-radius: 16px; }
+.log { grid-column: 1 / 3; min-width: 0; overflow-x: auto; padding: 12px; background: linear-gradient(#f4f6ff, #cfd8fb); border-radius: 28px; box-shadow: 0 32px 64px rgb(47 50 110 / 0.28); }
 
 /* 3. Meadow */
 .meadow { z-index: 1; padding: 64px 0 28vw !important; background: linear-gradient(90deg, #a3b536, #679128 50%, #4a7f29); }
@@ -166,8 +164,8 @@
   .calls li:nth-child(1) { transform: rotate(-3deg); }
   .calls li:nth-child(2) { transform: translateX(24px) rotate(2deg); }
   .calls li:nth-child(3) { transform: translateX(4px) rotate(-1deg); }
-  .log { grid-column: 1; overflow-x: auto; }
-  .log img { width: 880px; max-width: none; }
+  .log { grid-column: 1; }
+
   .meadow { padding: 48px 0 400px !important; }
   .meadow .plate { object-position: 82% 100%; }
   .world .grid, .under .grid { grid-template-columns: minmax(0, 1fr); width: auto; }
