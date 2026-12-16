@@ -11,7 +11,11 @@ final class FilterEngine: @unchecked Sendable {
         var database: CountryDatabase?
         /// The second list. Protection works without it.
         var extra: CountryDatabase?
+        /// Sites whose ending does not give away the country. Protection works without them too.
+        var sites: SiteNames?
         var policy = Policy()
+        /// Who made the apps that connected lately, by path. Reading a signature for every connection would be slow.
+        var appKeys: [String: (key: String, date: Date)] = [:]
         var matcher: Matcher?
         /// Addresses of unblocked sites. The packet filter sees no names, so the connection filter tells it.
         var passes: [IPAddress: String] = [:]
@@ -40,20 +44,27 @@ final class FilterEngine: @unchecked Sendable {
     private let folder = Identity.dataFolder
     private var databaseFile: URL { folder.appendingPathComponent("lists.db") }
     private var extraFile: URL { folder.appendingPathComponent("db-ip.db") }
+    private var sitesFile: URL { folder.appendingPathComponent("sites.txt") }
     private var policyFile: URL { folder.appendingPathComponent("policy.json") }
     private var logFile: URL { folder.appendingPathComponent("log.json") }
 
     private init() {
         prepareFolder()
 
-        let database = Self.newest(saved: { try CountryDatabase(contentsOf: self.databaseFile) }, builtIn: BuiltInLists.load)
+        let database = Self.newest(
+            \.updated, saved: { try CountryDatabase(contentsOf: self.databaseFile) }, builtIn: BuiltInLists.load)
         let extra = Self.newest(
-            saved: { try CountryDatabase(contentsOf: self.extraFile, mayLackCountries: true) }, builtIn: BuiltInLists.loadExtra)
+            \.updated, saved: { try CountryDatabase(contentsOf: self.extraFile, mayLackCountries: true) },
+            builtIn: BuiltInLists.loadExtra)
+        let sites = Self.newest(
+            \.updated, saved: { try SiteNames(text: String(contentsOf: self.sitesFile, encoding: .utf8)) },
+            builtIn: BuiltInLists.loadSites)
         let policy = (try? Policy(contentsOf: policyFile)) ?? Policy()
         let log = (try? JSONDecoder().decode(BlockLog.self, from: Data(contentsOf: logFile))) ?? BlockLog()
         state.withLock {
             $0.database = database
             $0.extra = extra
+            $0.sites = sites
             $0.policy = policy
             $0.log = log
             $0.logNeedsSaving = $0.log.trim()
@@ -74,10 +85,10 @@ final class FilterEngine: @unchecked Sendable {
     }
 
     /// The saved lists, or the built-in ones when nothing valid is saved or the app shipped newer ones.
-    private static func newest(
-        saved load: () throws -> CountryDatabase, builtIn loadBuiltIn: () throws -> CountryDatabase
-    ) -> CountryDatabase? {
-        var saved: CountryDatabase?
+    private static func newest<List>(
+        _ updated: KeyPath<List, Date>, saved load: () throws -> List, builtIn loadBuiltIn: () throws -> List
+    ) -> List? {
+        var saved: List?
         do {
             saved = try load()
         } catch CocoaError.fileReadNoSuchFile {
@@ -87,7 +98,7 @@ final class FilterEngine: @unchecked Sendable {
         }
         do {
             let builtIn = try loadBuiltIn()
-            return saved.map { $0.updated >= builtIn.updated ? $0 : builtIn } ?? builtIn
+            return saved.map { $0[keyPath: updated] >= builtIn[keyPath: updated] ? $0 : builtIn } ?? builtIn
         } catch {
             logger.fault("Built-in lists refused: \(String(describing: error), privacy: .public)")
             return saved
@@ -104,9 +115,9 @@ final class FilterEngine: @unchecked Sendable {
 
     /// For a connection. `isByName` says that the address alone would have been fine.
     func country(of address: IPAddress?, site: String?) -> (country: Country, isByName: Bool)? {
-        let (matcher, policy) = state.withLock { ($0.matcher, $0.policy) }
+        let (matcher, policy, sites) = state.withLock { ($0.matcher, $0.policy, $0.sites) }
         let byAddress = address.flatMap { matcher?.country(of: $0) }
-        guard let country = byAddress ?? site.flatMap(policy.country(ofSite:)) else { return nil }
+        guard let country = byAddress ?? site.flatMap({ policy.country(ofSite: $0, in: sites) }) else { return nil }
         if let site, policy.isUnblocked(site) {
             if let address {
                 state.withLock {
@@ -118,6 +129,25 @@ final class FilterEngine: @unchecked Sendable {
         }
         if let address, policy.isUnblocked(address.description) { return nil }
         return (country, byAddress == nil)
+    }
+
+    var usesSiteNames: Bool { state.withLock { $0.policy.usesSiteNames && !$0.policy.countries.isEmpty } }
+    var hasBlockedApps: Bool { state.withLock { !$0.policy.blockedApps.isEmpty } }
+
+    /// Looks the app's signature up again after ten minutes, in case another app took its place.
+    func isBlocked(appAt path: String) -> Bool {
+        let known = state.withLock { $0.appKeys[path] }
+        let key: String
+        if let known, abs(known.date.timeIntervalSinceNow) < 600 {
+            key = known.key
+        } else {
+            key = BlockedApp.key(forPath: path)
+            state.withLock {
+                if $0.appKeys.count >= 1000 { $0.appKeys.removeAll() }
+                $0.appKeys[path] = (key, Date())
+            }
+        }
+        return state.withLock { $0.policy.blocks(appWithKey: key) }
     }
 
     func record(_ event: BlockedEvent) {
@@ -196,43 +226,50 @@ final class FilterEngine: @unchecked Sendable {
         prepareFolder()
         try? lists.database?.write(to: databaseFile)
         try? lists.extra?.write(to: extraFile)
+        // The site names come back with the next update. Until then the ones in memory stay in use.
         saveLog()
     }
 
-    private func save(_ database: CountryDatabase, to file: URL) throws {
-        try queue.sync { if !state.withLock({ $0.isErased }) { try database.write(to: file) } }
+    private func save(_ write: () throws -> Void) throws {
+        try queue.sync { if !state.withLock({ $0.isErased }) { try write() } }
     }
 
     // MARK: Updates and saving
 
     /// Returns nil on success or the reason it failed. The current lists stay in use until the new ones are saved.
     func updateDatabase(onlyExtra: Bool = false) async -> String? {
-        let start = state.withLock { state -> (allowed: Bool, database: CountryDatabase?, extra: CountryDatabase?) in
-            if state.isUpdating { return (false, nil, nil) }
+        let start = state.withLock { state -> State? in
+            if state.isUpdating { return nil }
             state.isUpdating = true
             state.lastUpdateAttempt = Date()
-            return (true, state.database, state.extra)
+            return state
         }
-        guard start.allowed else { return "An update is already running." }
+        guard let start else { return "An update is already running." }
 
-        // One source can fail without holding back the other.
+        // One source can fail without holding back the others.
         let mainProblem = onlyExtra ? nil : await attempt("IPdeny") {
-            let new = try await DatabaseUpdater().update(from: start.database)
-            try self.save(new, to: self.databaseFile)
-            self.state.withLock { $0.database = new }
+            let new = try await DatabaseUpdater().update(from: start.database, needed: start.policy.countries)
+            try self.save { try new.database.write(to: self.databaseFile) }
+            self.state.withLock { $0.database = new.database }
+            if let problem = new.problem { throw DatabaseUpdater.Failure(problem) }
         }
         let extraProblem = await attempt("DB-IP") {
             let new = try await DatabaseUpdater().updateExtra(from: start.extra)
-            try self.save(new, to: self.extraFile)
+            try self.save { try new.write(to: self.extraFile) }
             self.state.withLock { $0.extra = new }
         }
-        let problems = [mainProblem, extraProblem].compactMap { $0 }
+        let sitesProblem = await attempt("Site names") {
+            let new = try await DatabaseUpdater().updateSites(from: start.sites)
+            try self.save { try Data(new.text.utf8).write(to: self.sitesFile, options: .atomic) }
+            self.state.withLock { $0.sites = new.names }
+        }
+        let problems = [mainProblem, extraProblem, sitesProblem].compactMap { $0 }
         let reason = problems.isEmpty ? nil : problems.joined(separator: ", ")
         state.withLock {
             $0.rebuildMatcher()
             $0.isUpdating = false
             $0.updateError = reason
-            $0.extraFailed = extraProblem != nil
+            $0.extraFailed = extraProblem != nil || sitesProblem != nil
         }
         return reason
     }

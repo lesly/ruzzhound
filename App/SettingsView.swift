@@ -30,14 +30,24 @@ struct SettingsView: View {
                     }
                 }
                 if let error = model.status?.updateError {
-                    note("The last update failed: \(error). The previous lists are still in use.")
+                    note("Not everything was updated: \(error). What is missing stays as it was.")
                 }
                 Toggle("Also block by site name", isOn: Binding(
                     get: { (model.status?.policy ?? Policy()).usesSiteNames }, set: { on in Task { await model.setSiteNames(on) } }))
                     .toggleStyle(SpringSwitchStyle()).disabled(model.needsSetup)
-                note("Blocks names such as .ru, .by, .ir and .kp, and services such as yandex.net, even when their server is in another country. Follows the countries you selected.")
+                note("Blocks names such as .ru, .by, .ir and .kp, and services such as yandex.net, even when their server is in another country. When macOS does not know the name, Ruzzhound reads it at the start of the connection. It never reads what an app sends.")
                 LabeledContent("Connection history") {
                     Button("Clear") { isConfirmingClear = true }.disabled(model.needsSetup)
+                }
+                LabeledContent("Russian code in your apps") {
+                    Button("Check my Mac") { WindowPresenter.shared.show(.check, model: model) }
+                }
+            }
+            if let apps = model.status?.policy.blockedApps, !apps.isEmpty {
+                Section("Apps blocked by you") {
+                    ForEach(apps.sorted { $0.name < $1.name }, id: \.key) { app in
+                        LabeledContent(app.name) { Button("Allow app") { Task { await model.setBlocked(app, false) } } }
+                    }
                 }
             }
             if let unblocked = model.status?.policy.unblocked, !unblocked.isEmpty {

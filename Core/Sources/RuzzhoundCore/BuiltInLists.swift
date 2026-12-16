@@ -25,6 +25,13 @@ public enum BuiltInLists {
         return try CountryDatabase(contentsOf: url, mayLackCountries: true)
     }
 
+    public static func loadSites() throws -> SiteNames {
+        guard let url = Bundle.module.url(forResource: "sites", withExtension: "txt", subdirectory: "Lists") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        return try SiteNames(text: String(contentsOf: url, encoding: .utf8))
+    }
+
     private static func text(_ country: Country, _ family: Int) throws -> String? {
         guard let url = Bundle.module.url(
             forResource: "\(country.rawValue.lowercased())-\(family)", withExtension: "zone", subdirectory: "Lists")

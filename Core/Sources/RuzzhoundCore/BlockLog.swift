@@ -10,10 +10,11 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public var app: String?
     /// Where the app is on disk, so the interface can show its icon.
     public var appPath: String?
-    /// The site name, when macOS knows it.
+    /// The site name, when macOS knows it or the app gives it at the start of the connection.
     public var host: String?
     public var address: String
-    public var country: Country
+    /// Missing when the user blocked the app itself, wherever it connects to.
+    public var country: Country?
     public var transport: UInt8
     public var port: UInt16?
     /// Blocked because of the site name, while the address is not in a list.
@@ -27,7 +28,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
 
     public init(
         id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, appPath: String? = nil,
-        host: String? = nil, address: String, country: Country,
+        host: String? = nil, address: String, country: Country?,
         transport: UInt8, port: UInt16? = nil, isByName: Bool? = nil, carriedData: Bool? = nil,
         user: UInt32? = nil
     ) {
@@ -91,7 +92,10 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         }
     }
 
-    public var countryLabel: String { isByName == true ? "\(country.name), by name" : country.name }
+    public var countryLabel: String {
+        guard let country else { return "Any, app blocked" }
+        return isByName == true ? "\(country.name), by name" : country.name
+    }
 
     /// What became of it, in plain words.
     public var outcome: String {
@@ -104,7 +108,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
 
     fileprivate func isRepeat(of other: BlockedEvent) -> Bool {
         kind == other.kind && app == other.app && host == other.host && address == other.address && transport == other.transport
-            && port == other.port && user == other.user && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
+            && country == other.country && port == other.port && user == other.user && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
     }
 }
 

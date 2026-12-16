@@ -5,12 +5,21 @@ Ruzzhound lowers the chance that your Mac talks to a blocked country. It cannot 
 ## Country data
 
 - The main list says where an address is registered, not where the server stands or who owns the service. The second list, from DB-IP, estimates where an address is used. Addresses of global services such as Amazon, Google and Cloudflare are left out of it on purpose, even when DB-IP places them in Russia.
-- Blocking by site name only works when macOS knows the name. It knew the name for an app with Apple's networking, for curl and for Chrome when we tested. A program that looks up names by itself, such as a browser with its own secure DNS, may give only the address.
-- A Russian service on a foreign network in another country, under a name like .com, is not blocked. A foreign service on a Russian address is.
+- Blocking by site name needs the name. When macOS does not know it, Ruzzhound reads it at the start of a web connection. It cannot when the app hides it (Encrypted Client Hello), or when the connection is not a web connection on one of the usual ports.
+- When the name is read that way, the server sees that a connection was opened. It gets nothing from the app.
+- A browser can use one open connection for several sites of the same company. Ruzzhound sees the name of the first one.
+- A Russian service on a foreign network, under a name that is not on the list of sites, is not blocked. A foreign service on a Russian address is.
+- The list of sites comes from public data. Companies whose ties to Russia are disputed are not on it.
+- A Russian company can also receive data through someone else, such as Google or Amazon. No list can show that. If you do not trust an app, block the app.
 - The lists can contain mistakes, and they change every day.
 - **Ukraine is never a target.** Some networks in occupied Ukrainian territory are registered as Russian in the internet registries, so the source data lists them under Russia and they are blocked with it. This is how those networks are registered. Ruzzhound does not consider that territory Russian.
 - North Korea has very few addresses: one registered IPv4 range, plus a few ranges in the second list.
 - When you block a site by name while it is being used, a connection that is already open can finish.
+
+## Apps
+
+- **Blocking an app** stops its new connections. One that is already open can finish, so quit the app and open it again. An app can still hand something to another app, such as a link to your browser.
+- **Check my Mac** knows five Russian trackers and a few Russian makers. It looks in the Applications folders only. "Nothing found" does not prove that an app has no ties to Russia.
 
 ## Traffic
 
@@ -29,4 +38,4 @@ Use **Uninstall Ruzzhound** in Settings. If you drag the app to the Trash instea
 
 ## Several people on one Mac
 
-The countries, the unblocked sites and today's numbers are the same for every account on the Mac. The log shows each person what their own apps tried, plus what macOS itself tried and packets without a known app.
+The countries, the unblocked sites, the blocked apps and today's numbers are the same for every account on the Mac. The log shows each person what their own apps tried, plus what macOS itself tried and packets without a known app.

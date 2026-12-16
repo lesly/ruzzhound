@@ -67,9 +67,14 @@ enum DebugCommands {
         case "--debug-log":
             for event in try await FilterClient.events() {
                 print(event.date.formatted(.iso8601), event.kind.rawValue, event.app ?? "-", event.destination, event.address,
-                      event.country.rawValue, event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
+                      event.country?.rawValue ?? "app", event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
             }
         case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
+        case "--debug-check":
+            let start = Date()
+            let result = await MacCheck.run { _ in }
+            for finding in result.findings { print(finding.name, finding.reasons) }
+            print("\(result.checked) apps, certificates: \(result.certificates), \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
         case "--debug-erase": try await FilterClient.clearLog(); try await FilterClient.eraseData(); print("Data erased")
         case "--debug-guide":
             // Plays the guide next to the real System Settings, without touching the filter, and prints what happens.

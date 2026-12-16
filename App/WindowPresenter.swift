@@ -1,13 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// Opens the three small windows. A menu bar app has no main window that SwiftUI could manage.
+/// Opens the four small windows. A menu bar app has no main window that SwiftUI could manage.
 @MainActor
 final class WindowPresenter {
     enum Kind: String {
         case setup = "Set up Ruzzhound"
         case log = "Connection log"
         case settings = "Ruzzhound Settings"
+        case check = "Check my Mac"
     }
 
     static let shared = WindowPresenter()
@@ -19,6 +20,7 @@ final class WindowPresenter {
             case .setup: AnyView(SetupGuide())
             case .log: AnyView(LogView())
             case .settings: AnyView(SettingsView())
+            case .check: AnyView(MacCheckView())
             }
             let host = NSHostingController(rootView: view.environmentObject(model))
             // The guide changes size by itself. The others take the size of their content.

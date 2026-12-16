@@ -17,7 +17,7 @@ struct ReportView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stage == .sent ? "Thank you" : "Report \(event.app ?? "this app")?").font(.system(size: 16, weight: .semibold))
                         .accessibilityAddTraits(.isHeader)
-                    Text(stage == .sent ? "Your report was counted." : "Help others find out which apps try to reach \(event.country.name).")
+                    Text(stage == .sent ? "Your report was counted." : "Help others find out which apps try to reach \(event.country?.name ?? "a blocked country").")
                         .font(.system(size: 12)).foregroundStyle(Color.inkMuted)
                 }
             }

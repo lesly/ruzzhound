@@ -15,12 +15,12 @@ enum AppReporter {
 
     /// Only for events where the connection filter saw a real app, not a command line tool.
     static func canReport(_ event: BlockedEvent) -> Bool {
-        event.kind == .connection && event.appPath?.hasSuffix(".app") == true && event.appFile != nil
+        event.kind == .connection && event.country != nil && event.appPath?.hasSuffix(".app") == true && event.appFile != nil
     }
 
     /// Reads who made the app from its signature, so a renamed app cannot pass for another one.
     static func report(for event: BlockedEvent) async throws -> AppReport {
-        guard let file = event.appFile else { throw NotPossible("This app is no longer on your Mac.") }
+        guard let file = event.appFile, let country = event.country else { throw NotPossible("This app is no longer on your Mac.") }
         // These open what the user picks, so a block says nothing about the app.
         for link in ["https://example.com", "mailto:someone@example.com"] {
             let openers = NSWorkspace.shared.urlsForApplications(toOpen: URL(string: link)!)
@@ -28,7 +28,6 @@ enum AppReporter {
                 throw NotPossible("This app opens the sites and messages that you choose. A report would say nothing about the app itself.")
             }
         }
-        let country = event.country
         return try await Task.detached { try signedReport(of: file, country: country) }.value
     }
 

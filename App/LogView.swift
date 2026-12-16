@@ -5,6 +5,7 @@ struct LogView: View {
     @EnvironmentObject private var model: AppModel
     @State private var reporting: BlockedEvent?
     @State private var unblocking: BlockedEvent?
+    @State private var blocking: BlockedEvent?
 
     var body: some View {
         Table(Array(model.events.reversed())) {
@@ -24,20 +25,23 @@ struct LogView: View {
                 Text(event.outcome + (event.count > 1 ? " (\(event.count) \(event.kind == .connection ? "tries" : "packets"))" : ""))
                     .foregroundStyle(event.carriedData == true ? Color.badText : Color.ink)
             }
-            .width(min: 130, ideal: 245)
+            .width(min: 130, ideal: 235)
             TableColumn("") { event in
-                HStack(spacing: 14) {
-                    UnblockButton(model: model, event: event) { unblocking = event }
-                    if AppReporter.wasReported(event) {
-                        Text("Reported").font(.system(size: 12)).foregroundStyle(Color.inkMuted)
-                    } else if AppReporter.canReport(event) {
-                        Button("Report") { reporting = event }
-                            .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.link)
-                            .help("Tell us that this app tries to reach \(event.country.name)")
+                HStack(spacing: 11) {
+                    if let country = event.country {
+                        UnblockButton(model: model, event: event) { unblocking = event }
+                        if AppReporter.wasReported(event) {
+                            Text("Reported").font(.system(size: 12)).foregroundStyle(Color.inkMuted)
+                        } else if AppReporter.canReport(event) {
+                            Button("Report") { reporting = event }
+                                .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.link)
+                                .help("Tell us that this app tries to reach \(country.name)")
+                        }
                     }
+                    BlockAppButton(model: model, event: event) { blocking = event }
                 }
             }
-            .width(150)
+            .width(220)
         }
         .overlay {
             if model.events.isEmpty {
@@ -49,7 +53,7 @@ struct LogView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Text("Click an app to find it in Finder. Unblock a site if you need it. This log stays on your Mac, for 7 days and up to 1,000 rows. Ruzzhound judges by address, name and size, and never reads the content.")
+            Text("Click an app to find it in Finder. Unblock a site if you need it. This log stays on your Mac, for 7 days and up to 1,000 rows. Ruzzhound judges by address, site name and size, and never reads what an app sends.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(8).background(.bar)
         }
         .frame(minWidth: 1250, minHeight: 320)
@@ -63,8 +67,34 @@ struct LogView: View {
         } message: { event in
             Text("Every app on this Mac can then connect to \(event.host == nil ? "this address" : "this site and to all names that end in .\(event.destination)"). You can block it again here or in Settings.")
         }
+        .alert(
+            "Block \(blocking?.app ?? "this app")?",
+            isPresented: Binding(get: { blocking != nil }, set: { if !$0 { blocking = nil } }), presenting: blocking
+        ) { event in
+            Button("Block app") { Task { if let path = event.appPath { await model.setBlocked(appAt: path, true) } } }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text(AppModel.blockAppNote) }
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
+    }
+}
+
+/// Stops an app as a whole, also where it talks to servers outside the blocked countries.
+private struct BlockAppButton: View {
+    /// Handed over by the log, for the reason that UnblockButton gives.
+    @ObservedObject var model: AppModel
+    let event: BlockedEvent
+    let block: () -> Void
+
+    var body: some View {
+        if let path = event.appPath, model.canBlock(event) {
+            let isBlocked = model.isBlocked(appAt: path)
+            Button(isBlocked ? "Allow app" : "Block app") {
+                if isBlocked { Task { await model.setBlocked(appAt: path, false) } } else { block() }
+            }
+            .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(isBlocked ? Color.link : Color.badText)
+            .help(isBlocked ? "Let \(event.app ?? "this app") connect again" : "Stop every connection of \(event.app ?? "this app")")
+        }
     }
 }
 

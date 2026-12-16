@@ -87,6 +87,16 @@ enum DebugSnapshots {
         try await snapshot(ReportView(event: sampleEvents[3], stage: .sent), "\(folder)/report-sent")
         try await snapshot(SettingsView().environmentObject(model), "\(folder)/settings")
         try await snapshot(LogView().frame(width: 1250, height: 340).environmentObject(model), "\(folder)/log")
+        let findings = [
+            MacCheck.Finding(file: URL(fileURLWithPath: sampleEvents[3].appPath ?? ""), reasons: ["Contains AppMetrica, statistics by Yandex"]),
+            MacCheck.Finding(file: URL(fileURLWithPath: sampleEvents[0].appPath ?? ""), reasons: ["Made by Example Ltd", "Contains Yandex Ads"]),
+        ]
+        for (name, stage) in [
+            ("ready", MacCheckView.Stage.ready), ("clean", .done(.init(checked: 92))),
+            ("found", .done(.init(findings: findings, certificates: ["Russian Trusted Root CA"], checked: 92))),
+        ] {
+            try await snapshot(MacCheckView(stage: stage).environmentObject(model), "\(folder)/check-\(name)")
+        }
         let event = sampleEvents[3]
         try await snapshot(
             BannerView(banner: .init(
