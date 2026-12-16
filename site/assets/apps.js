@@ -55,11 +55,9 @@ more.addEventListener("click", () => {
   rows.filter((row) => !row.element.hidden)[next]?.element.querySelector("summary").focus({ preventScroll: true });
 });
 
-// A short list needs no tools, and a very short one can show everything.
+// A short list needs no tools. Every app starts closed.
 if (rows.length > 8) {
   tools.hidden = false;
   count.hidden = false;
   show();
-} else if (rows.length < 4) {
-  for (const row of rows) row.element.querySelector("details").open = true;
 }
