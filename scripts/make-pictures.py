@@ -61,16 +61,6 @@ def website(folder):
     icon.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.webp", quality=90, method=6)  # on the pages
     icon.crop((80, 80, 944, 960)).resize((64, 64), Image.LANCZOS).save(ASSETS / "favicon.png", optimize=True)
 
-    social = Image.new("RGB", (1200, 630), PAGE)
-    dog = icon.resize((300, 300), Image.LANCZOS)
-    social.paste(dog, (64, 60), dog)
-    draw = ImageDraw.Draw(social)
-    draw.text((88, 372), "Stop your Mac from\ntalking to Russia", font=font(64, "Semibold"), fill=INK, spacing=6)
-    draw.text((90, 548), "Ruzzhound. Free and open source.", font=font(28, "Regular"), fill=MUTED)
-    menu = screen("popover-active-light", 390)
-    paste_with_shadow(social, menu, (740, (social.height - menu.height) // 2), 24, 16, 28, 0.18)
-    social.save(ASSETS / "social.png", optimize=True)
-
 
 def installer():
     def background(scale, path):
