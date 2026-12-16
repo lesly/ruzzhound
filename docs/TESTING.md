@@ -6,7 +6,7 @@ The app was called GeoBlock when these tests were run. The filter code is the sa
 
 ## Unit tests
 
-Run on 2026-12-15: **49 of 49 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
+Run on 2026-12-16: **53 of 53 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
 
 ## Build
 
@@ -39,6 +39,12 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | Unblock and Block again (1.0.2) | Passed for a site blocked by name and for one blocked by address. An open connection to an unblocked site survives a change of another setting, and is cut by Block again when its address is in a list |
 | Reporting an app (1.0.3) | Passed from a debug build to the real receiver: two reports arrived as one total, with no address or time stored. The window in the released app was not clicked through yet |
 | What can be reported (1.0.3) | Passed with 10 installed apps: Safari, Dia, Calculator and Xcode were refused, Mac App Store and Developer ID apps were read correctly |
+| 1.0.4 over 1.0.3 | Passed, 2026-12-16, build 145: filter replaced within 4 seconds, protection active, choices and history kept, `scripts/probe.sh` blocked everything in Russia and Belarus and reached the rest |
+| Clicking a warning opens the menu (1.0.4) | Passed in a debug build with a simulated click |
+| Log for each account (1.0.4) | Own rows still show. Not run with a second account on the same Mac |
+| Uninstall cancelled at the password question (1.0.4) | Not run |
+| Warning when the filter is already broken at login (1.0.4) | Not run |
+| Setup with old lists (1.0.4) | Not run |
 | Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |
 | After reboot | Not run |
 | After sleep and wake | Not run |
