@@ -7,6 +7,8 @@ import SystemExtensions
 enum ExtensionInstaller {
     struct State: Equatable {
         var isInstalled = false
+        /// Also true when the user switched the extension off in System Settings.
+        var isPresent = false
         var needsApproval = false
         var version: String?
     }
@@ -16,7 +18,7 @@ enum ExtensionInstaller {
         let current = found.filter { !$0.isUninstalling }
         let enabled = current.first { $0.isEnabled }
         return State(
-            isInstalled: enabled != nil, needsApproval: enabled == nil && current.contains { $0.isAwaitingUserApproval },
+            isInstalled: enabled != nil, isPresent: !current.isEmpty, needsApproval: enabled == nil && current.contains { $0.isAwaitingUserApproval },
             version: enabled?.bundleVersion)
     }
 
@@ -28,6 +30,12 @@ enum ExtensionInstaller {
 
     static func uninstall() async throws {
         _ = try await run(.deactivationRequest(forExtensionWithIdentifier: Identity.filterID, queue: .main))
+    }
+
+    /// The user said no to the password question.
+    static func isCancellation(_ error: Error) -> Bool {
+        let code = (error as? OSSystemExtensionError)?.code
+        return code == .requestCanceled || code == .authorizationRequired
     }
 
     struct NeedsRestart: LocalizedError {

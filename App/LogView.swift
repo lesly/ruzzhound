@@ -66,7 +66,7 @@ private struct UnblockButton: View {
     var body: some View {
         let isUnblocked = model.isUnblocked(event)
         Button(isUnblocked ? "Block again" : "Unblock") {
-            Task { await model.setUnblocked(event.destination, !isUnblocked) }
+            Task { await model.setUnblocked(event, !isUnblocked) }
         }
         .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(isUnblocked ? Color.bad : Color.brand)
         .help(isUnblocked ? "Block \(event.destination) again" : "Let every app connect to \(event.destination)")

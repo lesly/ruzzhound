@@ -39,11 +39,12 @@ final class FilterDataProvider: NEFilterDataProvider {
             return .allow()
         }
 
-        let app = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(blockedApp)
+        let token = (flow.sourceProcessAuditToken ?? flow.sourceAppAuditToken).flatMap(auditToken)
+        let app = token.flatMap(blockedApp)
         FilterEngine.shared.record(BlockedEvent(
             kind: .connection, app: app?.name, appPath: app?.path, host: name, address: endpoint.hostname,
             country: found.country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol), port: UInt16(endpoint.port),
-            isByName: found.isByName))
+            isByName: found.isByName, user: token.map(audit_token_to_euid)))
         return .drop()
     }
 }
@@ -54,10 +55,14 @@ private func siteName(of flow: NEFilterSocketFlow, _ endpoint: NWHostEndpoint) -
         .map { String($0.prefix(253)) }
 }
 
+private func auditToken(_ data: Data) -> audit_token_t? {
+    guard data.count == MemoryLayout<audit_token_t>.size else { return nil }
+    return data.withUnsafeBytes { $0.loadUnaligned(as: audit_token_t.self) }
+}
+
 /// Safari.app for a process inside it (helpers included), or the executable itself for command line tools.
-private func blockedApp(auditToken: Data) -> (name: String, path: String)? {
-    guard auditToken.count == MemoryLayout<audit_token_t>.size else { return nil }
-    var token = auditToken.withUnsafeBytes { $0.loadUnaligned(as: audit_token_t.self) }
+private func blockedApp(_ token: audit_token_t) -> (name: String, path: String)? {
+    var token = token
     var path = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
     guard proc_pidpath_audittoken(&token, &path, UInt32(path.count)) > 0 else { return nil }
     let parts = String(cString: path).split(separator: "/")
