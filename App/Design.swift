@@ -18,6 +18,10 @@ extension Color {
     static let warn = dynamic(0xC27803, 0xE0A020)
     static let bad = dynamic(0xE5484D, 0xF06464)
 
+    /// Blue and red for text, which needs more contrast than shapes do: at least 4.5 to 1 on every background here.
+    static let link = dynamic(0x1A5FDB, 0x7AABFF)
+    static let badText = dynamic(0xC22F35, 0xFF8080)
+
     private static func dynamic(_ light: Int, _ dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light

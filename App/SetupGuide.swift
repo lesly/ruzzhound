@@ -116,7 +116,7 @@ struct SetupGuide: View {
                         : "Or go there yourself: **Privacy & Security**, almost at the bottom.")
                 } else {
                     Button("I can't find it") { withAnimation(.easeOut(duration: 0.2)) { showsHelp = true } }
-                        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
+                        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.link)
                 }
             }
         }
@@ -177,7 +177,7 @@ struct SetupGuide: View {
             }
         case .welcome:
             icon.rise(0)
-            text("Meet Ruzzhound", "Your guard dog for the internet. When an app on this Mac tries to connect to Russia, Ruzzhound stops it.").rise(1)
+            text("Meet Ruzzhound", "Your guard dog for the internet. When an app on this Mac tries to connect to Russia or Belarus, Ruzzhound stops it. You can change the countries at any time.").rise(1)
             note("clock", "Setup takes about a minute. Your Mac will ask for your permission twice. We show you exactly where to click.").rise(2)
             Group {
                 if model.setupStage == .preparing {
@@ -207,7 +207,7 @@ struct SetupGuide: View {
             VStack(spacing: 12) {
                 primary("Try again") { begin() }
                 Button("Finish later") { WindowPresenter.shared.close(.setup) }
-                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.brand)
+                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.link)
             }
             .rise(3)
         case .done:

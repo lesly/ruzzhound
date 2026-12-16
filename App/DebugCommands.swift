@@ -113,6 +113,21 @@ enum DebugCommands {
             try await Task.sleep(for: .seconds(2))
             if let file = arguments.first { try screenshot(to: file) }
             try await Task.sleep(for: .seconds(7))
+        case "--debug-warning":
+            // Shows a warning, clicks it as a person would, then checks that the menu opened.
+            BannerPresenter.shared.show(.init(title: "Ruzzhound needs your attention", message: "This is only a test.", staysOpen: true))
+            try await Task.sleep(for: .seconds(1))
+            guard let panel = NSApp.windows.first(where: { $0.isVisible && $0.level == .statusBar && $0 is NSPanel }) else { print("no banner"); return }
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                if let event = NSEvent.mouseEvent(
+                    with: type, location: CGPoint(x: 220, y: 58), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                    NSApp.postEvent(event, atStart: false)
+                }
+                try await Task.sleep(for: .milliseconds(80))
+            }
+            try await Task.sleep(for: .seconds(2))
+            print("menu open:", NSApp.windows.contains { $0.isVisible && $0.className.contains("Popover") }, "banner gone:", !panel.isVisible)
         case "--debug-click":
             // Clicks the first app in the log, as a person would, then checks that a first block is announced.
             let sample = AppModel(sample: .active)
