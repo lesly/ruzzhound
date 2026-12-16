@@ -48,7 +48,8 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | Setup with old lists (1.0.4) | Not run |
 | Reading the site name at the start of a connection, TCP and QUIC (1.1) | Not run on a real connection, only in unit tests |
 | Blocking an app and allowing it again (1.1) | Not run |
-| New connection log (1.1) | Passed 3 of 3 rounds of `--debug-live-log` in a debug build: more than 400 rows, scrolled, closed and opened again while rows came in. Tabs, search and buttons not clicked yet | | Check my Mac (1.1) | Passed in a debug build: 94 apps in 81 seconds, nothing found, no false alarm. Not run on a Mac that has such an app |
+| New connection log (1.1) | Passed 3 of 3 rounds of `--debug-live-log` in a debug build: more than 400 rows, scrolled, closed and opened again while rows came in. Tabs, search and buttons not clicked yet |
+| Check my Mac (1.1) | Passed in a debug build: 94 apps in 81 seconds, nothing found, no false alarm. Not run on a Mac that has such an app |
 | Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |
 | After reboot | Not run |
 | After sleep and wake | Not run |
