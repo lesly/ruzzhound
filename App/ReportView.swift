@@ -46,7 +46,7 @@ struct ReportView: View {
             details(report)
         case .failed(let reason, let report):
             if let report { details(report) }
-            Text(reason).font(.system(size: 12)).foregroundStyle(report == nil ? Color.ink : Color.bad)
+            Text(reason).font(.system(size: 12)).foregroundStyle(report == nil ? Color.ink : Color.badText)
                 .fixedSize(horizontal: false, vertical: true)
         case .sent:
             text("We check an app ourselves before we name it on the website.")

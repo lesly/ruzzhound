@@ -11,7 +11,7 @@ struct PopoverView: View {
             protection
             if let message = model.errorMessage {
                 Text(message)
-                    .font(.system(size: 12)).foregroundStyle(Color.bad)
+                    .font(.system(size: 12)).foregroundStyle(Color.badText)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
@@ -137,7 +137,7 @@ struct PopoverView: View {
                 Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(Color.inkMuted)
             }
             .padding(.horizontal, 12)
-            .frame(height: 52)
+            .frame(height: model.events.isEmpty ? 52 : 68)
             .clipped()
             .card()
             .contentShape(Rectangle())
@@ -183,7 +183,9 @@ private struct LatestEvent: View {
             BlockedAppIcon(event: event, size: 30, showsBadge: true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(event.app ?? "Packet") to \(event.country.name)").font(.system(size: 12, weight: .medium)).lineLimit(1)
-                Text("\(event.destination) · \(event.outcome)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted).lineLimit(1)
+                Text(event.destination).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted)
+                    .lineLimit(1).truncationMode(.middle)
+                Text(event.outcome).font(.system(size: 11)).foregroundStyle(Color.inkMuted).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(event.date, format: .dateTime.hour().minute()).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted)
