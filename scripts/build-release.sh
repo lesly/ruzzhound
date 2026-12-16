@@ -78,9 +78,13 @@ xcodebuild -project Ruzzhound.xcodeproj -scheme Ruzzhound -configuration Release
   MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build \
   > "$out/build.log" 2>&1 || fail "the build failed, see $out/build.log"
 ditto .build/dd-release/Build/Products/Release/Ruzzhound.app "$app"
+# The app has no text notes of its own. Any that lie in a source folder on the build Mac stay out.
+find "$app" -name '*.md' -delete
 filter="$app/Contents/Library/SystemExtensions/com.leslygarreau.ruzzhound.filter.systemextension"
 # An unsigned build leaves the team out of the service name that the app uses to reach the filter.
 /usr/libexec/PlistBuddy -c "Set :NetworkExtension:NEMachServiceName $team.com.leslygarreau.ruzzhound.filter" "$filter/Contents/Info.plist"
+# Names of functions that only a debugger uses. They are more than half of the program.
+strip -x "$app/Contents/MacOS/Ruzzhound" "$filter/Contents/MacOS/com.leslygarreau.ruzzhound.filter"
 
 # 2. Sign from the inside out.
 sign() { codesign --force --sign $identity --keychain "$keychain" --options runtime --timestamp "$@" 2>> "$out/sign.log"; }

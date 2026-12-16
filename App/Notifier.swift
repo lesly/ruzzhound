@@ -42,12 +42,14 @@ final class Notifier {
     static var tellsAboutBlocks: Bool { UserDefaults.standard.bool(forKey: blockedKey) }
 
     /// Some apps try again every minute, so each app gets at most one notification an hour.
+    /// None for an app that the user blocked: that is no news.
     private func announce(_ event: BlockedEvent) {
+        guard let country = event.country else { return }
         let app = event.appLabel ?? "An app"
         if let last = lastNotice[app], Date().timeIntervalSince(last) < Self.quietTime { return }
         lastNotice[app] = Date()
         // Blocked by name, the server itself can be anywhere.
-        let place = event.isByName == true ? ", a site from \(event.country.name)" : " in \(event.country.name)"
+        let place = event.isByName == true ? ", a site from \(country.name)" : " in \(country.name)"
         BannerPresenter.shared.show(.init(
             icon: event.appIcon, title: "\(app) was blocked",
             message: "Tried to reach \(event.destination)\(place). \(event.outcome)."))

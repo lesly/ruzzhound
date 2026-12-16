@@ -118,21 +118,45 @@ import Testing
 
     @Test func buildsNewDatabase() async throws {
         let now = Date(timeIntervalSince1970: 2_000_000_000)
-        let new = try await updater { _, _, text in text }.update(from: current, now: now)
-        #expect(new.updated == now)
-        #expect(new.ranges == current.ranges)
+        let new = try await updater { _, _, text in text }.update(from: current, needed: Set(Country.allCases), now: now)
+        #expect(new.database.updated == now)
+        #expect(new.database.ranges == current.ranges)
+        #expect(new.problem == nil)
     }
 
-    @Test func anyBadDownloadFailsTheWholeUpdate() async {
-        let cases: [@Sendable (Country, Bool, String?) throws -> String?] = [
-            { country, ipv6, text in country == .iran && ipv6 ? nil : text },                     // missing
-            { country, ipv6, text in country == .belarus && !ipv6 ? "" : text },                  // empty
-            { country, ipv6, text in country == .russia && !ipv6 ? "<html>error</html>" : text }, // not a list
-            { country, ipv6, text in country == .russia && !ipv6 ? "5.8.0.0/22" : text },         // lost most ranges
-            { country, _, text in if country == .northKorea { throw URLError(.networkConnectionLost) }; return text },
+    /// A country with a bad download keeps its old list, and the others still get their new one.
+    @Test func aBadDownloadOnlyHoldsBackItsCountry() async throws {
+        let cases: [(Country, @Sendable (Bool, String?) throws -> String?)] = [
+            (.iran, { ipv6, text in ipv6 ? nil : text }),                     // missing
+            (.belarus, { ipv6, text in ipv6 ? text : "" }),                   // empty
+            (.russia, { ipv6, text in ipv6 ? text : "<html>error</html>" }),  // not a list
+            (.russia, { ipv6, text in ipv6 ? text : "5.8.0.0/22" }),          // lost most ranges
+            (.northKorea, { _, _ in throw URLError(.networkConnectionLost) }), (.russia, { _, _ in throw URLError(.timedOut) }),
         ]
-        for change in cases {
-            await #expect(throws: (any Error).self) { try await updater(change).update(from: current) }
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        // A range that only the new lists have.
+        let added: [Country: String] = [.russia: "5.5.5.0/24", .belarus: "5.5.6.0/24", .iran: "5.5.7.0/24", .northKorea: "5.5.8.0/24"]
+        for (broken, change) in cases {
+            let updater = updater { country, ipv6, text in
+                if country == broken { return try change(ipv6, text) }
+                return ipv6 ? text : text! + "\n" + added[country]!
+            }
+            let new = try await updater.update(from: current, needed: [broken], now: now)
+            #expect(new.database.ranges[broken] == current.ranges[broken])
+            #expect(new.problem?.hasPrefix(broken.name) == true)
+            #expect(new.database.updated == current.updated, "the warning about old lists must still come")
+            for country in Country.allCases where country != broken {
+                #expect(new.database.ranges[country]!.v4.contains(IPv4(added[country]!.replacingOccurrences(of: "0/24", with: "1"))!))
+            }
+            let others = Set(Country.allCases).subtracting([broken])
+            #expect(try await updater.update(from: current, needed: others, now: now).database.updated == now)
+        }
+        // Without an old list to keep, every country has to arrive.
+        await #expect(throws: DatabaseUpdater.Failure.self) {
+            try await updater { country, _, text in country == .iran ? nil : text }.update(from: nil, needed: [.russia])
+        }
+        await #expect(throws: DatabaseUpdater.Failure.self) {
+            try await updater { _, _, _ in throw URLError(.notConnectedToInternet) }.update(from: current, needed: [.russia])
         }
     }
 

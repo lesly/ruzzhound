@@ -98,6 +98,14 @@ public enum IPAddress: Hashable, Sendable, CustomStringConvertible {
 
     init(_ v6: IPv6) { self = v6.embeddedIPv4.map(IPAddress.v4) ?? .v6(v6) }
 
+    /// This Mac itself.
+    public var isLoopback: Bool {
+        switch self {
+        case .v4(let address): address.value >> 24 == 127
+        case .v6(let address): address.high == 0 && address.low == 1
+        }
+    }
+
     public var description: String {
         switch self {
         case .v4(let address): address.description

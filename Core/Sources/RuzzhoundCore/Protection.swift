@@ -27,7 +27,9 @@ public enum Protection: Equatable, Sendable {
         } else if let reason = Self.filterProblem(status, now) {
             self = isStarting ? .starting : .problem(reason)
         } else if status!.policy.countries.isEmpty {
-            self = .problem("No country is selected, so nothing is blocked.")
+            self = .problem(status!.policy.blockedApps.isEmpty
+                ? "No country is selected, so nothing is blocked."
+                : "No country is selected. Only the apps that you blocked are stopped.")
         } else if let updated = status!.databaseUpdated {
             self = now.timeIntervalSince(updated) > Self.staleAfter
                 ? .problem(Self.oldLists) : .active

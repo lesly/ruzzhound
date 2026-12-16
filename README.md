@@ -30,10 +30,12 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Watches every app on your Mac, background tools included.
 - Covers IPv4 and IPv6, TCP and UDP (so also HTTP/3), and ping.
 - Cuts connections that were already open when you turn it on.
-- Recognizes a country in four ways: where an address is registered, where it is used, who runs its network, and the name of the site (such as `.ru`). The last one can be turned off.
-- Updates its country lists once a day. If an update fails, the last good lists stay in use.
+- Recognizes a country in four ways: where an address is registered, where it is used, who runs its network, and the name of the site (such as `.ru`, or one of more than 500 sites of Russian companies). The last one can be turned off.
+- Updates its lists once a day. If an update fails, the last good lists stay in use.
 - Can install new versions of itself, if you turn that on.
-- Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data and never reads the content.
+- Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data.
+- Can block an app as a whole, whatever country it connects to.
+- Can check your installed apps for Russian makers and Russian tracking code, on your Mac only.
 - Can notify you when an app is blocked, at most once an hour for each app.
 - Keeps a log of what it blocked, on your Mac only, for 7 days. Click an app there to find it in Finder, or unblock a site you need.
 - Lets you report a blocked app, if you want to. You see what is sent first, and nothing is ever sent by itself. Apps that we could confirm go on the [app list](https://lesly.github.io/ruzzhound/apps.html).
@@ -43,11 +45,11 @@ Ukraine is never blocked.
 
 ## What it cannot do
 
-Ruzzhound cannot know every Russian service. One that runs on a foreign network, under a name like `.com`, is not blocked, and traffic that goes through a remote proxy can get past it. The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Ruzzhound cannot know every Russian service. One that runs on a foreign network, under a name that is not on the list, is not blocked, and traffic that goes through a remote proxy can get past it. The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound never reads the content of your traffic.
+No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it.
 
 ## Install
 
@@ -68,4 +70,4 @@ See [docs/BUILDING.md](docs/BUILDING.md). How it works inside: [docs/ARCHITECTUR
 
 ## License
 
-The code is under the [MIT License](LICENSE). The country lists come from IPdeny and DB-IP and have their own terms: see [NOTICES.md](NOTICES.md). Powered by IPDENY.COM IP database. [IP Geolocation by DB-IP](https://db-ip.com).
+The code is under the [MIT License](LICENSE). The lists come from IPdeny, DB-IP and v2fly and have their own terms: see [NOTICES.md](NOTICES.md). Powered by IPDENY.COM IP database. [IP Geolocation by DB-IP](https://db-ip.com).

@@ -14,6 +14,7 @@ for code in ru by ir kp; do
 done
 curl -fsS -o "$fresh/Copyrights.txt" https://www.ipdeny.com/ipblocks/data/aggregated/Copyrights.txt
 scripts/make-extra-lists.py "$fresh/db-ip.txt"
+scripts/make-sites.py "$fresh/sites.txt" $lists/sites.txt
 cp "$fresh"/* $lists/
 sed -i '' -E "s|timeIntervalSince1970: [0-9_]+\).*|timeIntervalSince1970: $(date +%s))  // $(date +%F)|" \
   Core/Sources/RuzzhoundCore/BuiltInLists.swift

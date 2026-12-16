@@ -2,9 +2,9 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, release-notes/**, scripts/make-changelog.py, .github/workflows/pages.yml]
+    paths: [site/**, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
   schedule:
-    - cron: "17 5 * * 1"  # the second address list, every Monday
+    - cron: "17 5 * * 1"  # the second address list and the site names, every Monday
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,12 @@ jobs:
       - run: |
           python3 scripts/make-extra-lists.py site/lists/db-ip.txt ||
             curl -fsS -o site/lists/db-ip.txt https://lesly.github.io/ruzzhound/lists/db-ip.txt
+      # The same for the site names. The first time none is online yet, and then the list in the app is used.
+      - run: |
+          curl -fsS -o "$RUNNER_TEMP/sites.txt" https://lesly.github.io/ruzzhound/lists/sites.txt ||
+            cp Core/Sources/RuzzhoundCore/Resources/Lists/sites.txt "$RUNNER_TEMP/sites.txt"
+          python3 scripts/make-sites.py site/lists/sites.txt "$RUNNER_TEMP/sites.txt" ||
+            cp "$RUNNER_TEMP/sites.txt" site/lists/sites.txt
       # The versions on the changelog: only published ones. scripts/build-release.sh starts this run again after publishing.
       - env:
           GH_TOKEN: ${{ github.token }}

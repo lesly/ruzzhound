@@ -6,6 +6,8 @@ Ruzzhound uses Apple's system frameworks and [Sparkle](https://sparkle-project.o
 
 The switch, status mark, number, entrance and button motion in `App/Design.swift` and `App/ShieldEmblem.swift` are SwiftUI ports of free components from [UI Stacks](https://uistacks.dev) (Switch, Status icon, Rolling number, Timeline and Empty state), copyright Meya Lab Studio, under the MIT License. The text of that license is the same as in [LICENSE](LICENSE), with their copyright line. No UI Stacks Pro item is used.
 
+The photo of Lesly Garreau and the icons of OctoCode, Penflow and Thoughtloft in `App/Assets.xcassets` are not under the MIT License. They belong to Lesly Garreau.
+
 ## Country lists
 
 The IP lists come from [IPdeny](https://www.ipdeny.com), copyright IPDeny.com project. IPdeny allows redistribution of its zone files when its copyright file stays with them. That file is kept unchanged in `Core/Sources/RuzzhoundCore/Resources/Lists/Copyrights.txt` and ships inside the app. Checked on 2026-12-15.
@@ -13,3 +15,7 @@ The IP lists come from [IPdeny](https://www.ipdeny.com), copyright IPDeny.com pr
 IPdeny builds its lists from the databases of the regional internet registries (RIPE, ARIN, APNIC, LACNIC, AFRINIC). Their terms are in the same file. The data may not be used for spam or advertising.
 
 The second list, `db-ip.txt`, is made from the free [DB-IP Lite](https://db-ip.com/db/lite.php) country and network databases, under the [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/). [IP Geolocation by DB-IP](https://db-ip.com). Ruzzhound changes the data: it keeps four countries and leaves out everything Ukrainian, networks without a known owner, global services and very small blocks. `scripts/make-extra-lists.py` does this every week. The result is under the same license. Checked on 2026-12-15.
+
+## Site names
+
+`sites.txt` is made from [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community), Copyright (c) 2018-2019 V2Ray, under the MIT License. The text of that license is the same as in [LICENSE](LICENSE), with their copyright line. Ruzzhound takes the lists of some companies, leaves names out and adds a few: see `scripts/make-sites.py`. Checked on 2026-12-16.

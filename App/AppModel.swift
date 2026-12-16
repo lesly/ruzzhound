@@ -52,7 +52,8 @@ final class AppModel: ObservableObject {
         installation.isInstalled = protection != .permissionRequired
         status = FilterStatus(
             version: "1", connectionFilterRunning: true, packetFilterRunning: true, selfTestPassed: Date(),
-            policy: Policy(unblocked: ["updates.example.ru"]),
+            policy: Policy(
+                unblocked: ["updates.example.ru"], blockedApps: [BlockedApp(key: "ABCDE12345 com.example.box", name: "Wallpaper Box")]),
             databaseUpdated: Date() - 3 * 3600, blockedConnectionsToday: 12, blockedPacketsToday: 3)
         events = DebugSnapshots.sampleEvents
     }
@@ -225,6 +226,38 @@ final class AppModel: ObservableObject {
     func isUnblocked(_ event: BlockedEvent) -> Bool { status?.policy.isUnblocked(event) == true }
     func setUnblocked(_ event: BlockedEvent, _ on: Bool) async { await change { $0.setUnblocked(event, on) } }
     func setUnblocked(_ destination: String, _ on: Bool) async { await change { $0.setUnblocked(destination, on) } }
+
+    // MARK: Blocked apps
+
+    static let blockAppNote = "It cannot connect to anything outside your Mac then, whatever the country. Quit the app and open it again, because a connection that is already open can finish. You can allow it again here or in Settings."
+
+    /// Who made an app, by path. The log asks for every row it draws.
+    private var knownApps: [String: BlockedApp?] = [:]
+
+    /// Nil for parts of macOS and for Ruzzhound, which cannot be blocked.
+    private func blockableApp(at path: String) -> BlockedApp? {
+        if let known = knownApps[path] { return known }
+        let app = BlockedApp(path: path)
+        knownApps[path] = .some(app)
+        return app
+    }
+
+    func canBlock(_ event: BlockedEvent) -> Bool {
+        guard event.kind == .connection, let path = event.appPath, event.appFile != nil else { return false }
+        return blockableApp(at: path) != nil
+    }
+
+    func isBlocked(appAt path: String) -> Bool {
+        guard let policy = status?.policy, !policy.blockedApps.isEmpty, let app = blockableApp(at: path) else { return false }
+        return policy.blocks(appWithKey: app.key)
+    }
+
+    func setBlocked(appAt path: String, _ on: Bool) async {
+        guard let app = blockableApp(at: path) else { return }
+        await setBlocked(app, on)
+    }
+
+    func setBlocked(_ app: BlockedApp, _ on: Bool) async { await change { $0.setBlocked(app, on) } }
 
     private func change(_ edit: (inout Policy) -> Void) async {
         // Without an answer from the filter the current choice is unknown, and a guess would overwrite it.

@@ -6,7 +6,7 @@ The app was called GeoBlock when these tests were run. The filter code is the sa
 
 ## Unit tests
 
-Run on 2026-12-16: **53 of 53 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), the log limits and the protection state.
+Run on 2026-12-16: **67 of 67 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), reading site names (including the example packets of RFC 9001 and RFC 9369, and 15,000 damaged ones), blocked apps, the log limits and the protection state.
 
 ## Build
 
@@ -14,7 +14,7 @@ Run on 2026-12-16: **53 of 53 passed** (`cd Core && swift test`). They cover IPv
 |---|---|
 | Network filter capability granted by Apple (development) | Passed, 2026-12-15 |
 | Universal build (Apple Silicon and Intel) | Passed, 2026-12-15 |
-| App size under 15 MB | Passed: 8.3 MB |
+| App size under 15 MB | Passed: about 11 MB in 1.1.0. 1.0.5 was 14.4 MB |
 | Developer ID signing and notarization | Passed, 2026-12-15: accepted by Apple and by Gatekeeper |
 
 ## On a real Mac
@@ -46,6 +46,12 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | Uninstall cancelled at the password question (1.0.4) | Not run |
 | Warning when the filter is already broken at login (1.0.4) | Not run |
 | Setup with old lists (1.0.4) | Not run |
+| Reading the site name at the start of a connection, TCP and QUIC (1.1) | Passed, 2026-12-16, build 161. Connected by address, so macOS had no name: the same Kaspersky server gave no answer under its own name and answered under a neutral one, with TLS and without encryption. 1.0.5 let both through. With QUIC two listed names got no answer from 1.1.1.1 and two neutral names did. Encrypted Client Hello was not tested |
+| Chrome (1.1) | Passed: kaspersky.com, kaspersky.co.uk, yandex.com.tr and rt.com blocked, Wikipedia, ukr.net and a QUIC test site opened. Not proven that secure DNS was in use |
+| 1.1.0 over 1.0.5 | Passed, build 161: filter replaced within 4 seconds, protection active, choices kept, `scripts/probe.sh` as before. 24 to 52 MB a second in three 50 MB downloads |
+| Blocking an app and allowing it again (1.1) | Passed with a test browser: no site opened, a page on the Mac itself did, another app was not affected, and it worked again after Allow. Calculator and Ruzzhound itself were refused. Done with a test command, not with the button |
+| New connection log (1.1) | Passed 3 of 3 rounds of `--debug-live-log` in a debug build: more than 400 rows, scrolled, closed and opened again while rows came in. Tabs, search and buttons not clicked yet |
+| Check my Mac (1.1) | Passed in a debug build: 94 apps in 81 seconds, nothing found, no false alarm. Not run on a Mac that has such an app |
 | Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |
 | After reboot | Not run |
 | After sleep and wake | Not run |

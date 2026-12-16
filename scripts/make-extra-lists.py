@@ -33,6 +33,12 @@ GLOBAL = re.compile(
     r"|datacamp|deutsche telekom|digitalocean|edgio|edgecast|facebook|fastly|github|google|huawei|level 3|limelight|linode"
     r"|meta platforms|microsoft|netflix|ntt|oracle|orange|ovh|tata comm|telia|tencent|twitter|valve|verizon|vodafone"
     r"|zenlayer|zscaler", re.I)
+# Networks of Russian companies that are registered in another country, so the registries do not show it. The owner has to
+# match too: network numbers change hands, and then the rule must stop by itself.
+ABROAD = {
+    "41983": ("RU", "kaspersky"), "200107": ("RU", "kaspersky"),  # registered in Switzerland
+    "216071": ("RU", "servers tech fzco"),  # VDSina, a host from Moscow: registered in Dubai, named VDSINA in the registry
+}
 # Never in a list. The same as in Core/Sources/RuzzhoundCore/ZoneFile.swift, which refuses a file that has one of them.
 PROTECTED = {
     4: "0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.0.0.0/24 192.0.2.0/24 "
@@ -135,6 +141,9 @@ def main(output):
     found = {country: {4: [], 6: []} for country in COUNTRIES}
     for start, end, asn, owner in db_ip("asn"):
         country = networks.get(int(asn))
+        home, name = ABROAD.get(asn, (None, ""))
+        if home and name in owner.lower():
+            country = home
         if country != "UA" and not GLOBAL.search(owner):
             allowed[family(start)].append([number(start), number(end)])
             if country:

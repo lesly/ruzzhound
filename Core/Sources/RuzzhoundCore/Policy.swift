@@ -7,19 +7,35 @@ public struct Policy: Codable, Equatable, Sendable {
     public var usesSiteNames: Bool
     /// Sites and addresses that the user lets through for every app, whatever the lists say.
     public private(set) var unblocked: Set<String>
+    /// Apps that may not connect to anything outside this Mac, whatever the country.
+    public private(set) var blockedApps: Set<BlockedApp>
 
-    public init(countries: Set<Country> = Country.enabledByDefault, usesSiteNames: Bool = true, unblocked: Set<String> = []) {
+    public init(
+        countries: Set<Country> = Country.enabledByDefault, usesSiteNames: Bool = true, unblocked: Set<String> = [],
+        blockedApps: Set<BlockedApp> = []
+    ) {
         self.countries = countries
         self.usesSiteNames = usesSiteNames
         self.unblocked = Set(unblocked.map(Self.key))
+        self.blockedApps = blockedApps
     }
 
-    /// Choices saved by 1.0.1 and older have only the countries.
+    /// Choices saved by 1.0.1 and older have only the countries, and those before 1.1 have no apps.
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         countries = try values.decode(Set<Country>.self, forKey: .countries)
         usesSiteNames = try values.decodeIfPresent(Bool.self, forKey: .usesSiteNames) ?? true
         unblocked = try values.decodeIfPresent(Set<String>.self, forKey: .unblocked) ?? []
+        blockedApps = try values.decodeIfPresent(Set<BlockedApp>.self, forKey: .blockedApps) ?? []
+    }
+
+    // MARK: Blocked apps
+
+    public func blocks(appWithKey key: String) -> Bool { blockedApps.contains { $0.key == key } }
+
+    public mutating func setBlocked(_ app: BlockedApp, _ isBlocked: Bool) {
+        blockedApps = blockedApps.filter { $0.key != app.key }
+        if isBlocked { blockedApps.insert(app) }
     }
 
     // MARK: Unblocked sites
@@ -40,6 +56,9 @@ public struct Policy: Codable, Equatable, Sendable {
         !unblocked.isEmpty && !unblocked.isDisjoint(with: Self.spellings(destination))
     }
 
+    /// The entry that lets this destination through, as the user saved it.
+    public func unblockedEntry(for destination: String) -> String? { Self.spellings(destination).first(where: unblocked.contains) }
+
     /// For a row in the log: its site or its address can be what lets it through.
     public func isUnblocked(_ event: BlockedEvent) -> Bool { isUnblocked(event.destination) || isUnblocked(event.address) }
 
@@ -58,8 +77,8 @@ public struct Policy: Codable, Equatable, Sendable {
     }
 
     /// The country of a site name, if the user blocks it.
-    public func country(ofSite name: String) -> Country? {
-        guard usesSiteNames, let country = SiteNames.country(of: name), countries.contains(country) else { return nil }
+    public func country(ofSite name: String, in names: SiteNames?) -> Country? {
+        guard usesSiteNames, let country = names?.country(of: name), countries.contains(country) else { return nil }
         return country
     }
 

@@ -85,8 +85,18 @@ enum DebugSnapshots {
             app: "Weather Bar", bundle: "com.example.weatherbar", developer: "Example Ltd", team: "ABCDE12345", country: .russia)!
         try await snapshot(ReportView(event: sampleEvents[3], stage: .ready(sample)), "\(folder)/report")
         try await snapshot(ReportView(event: sampleEvents[3], stage: .sent), "\(folder)/report-sent")
-        try await snapshot(SettingsView().environmentObject(model), "\(folder)/settings")
-        try await snapshot(LogView().frame(width: 1250, height: 340).environmentObject(model), "\(folder)/log")
+        for tab in SettingsView.Tab.allCases { try await snapshot(SettingsView(tab: tab).environmentObject(model), "\(folder)/settings-\(tab.rawValue.lowercased())") }
+        try await logWindow(model, "\(folder)/log", height: 420)
+        let findings = [
+            MacCheck.Finding(file: URL(fileURLWithPath: sampleEvents[3].appPath ?? ""), reasons: ["Contains AppMetrica, statistics by Yandex"]),
+            MacCheck.Finding(file: URL(fileURLWithPath: sampleEvents[0].appPath ?? ""), reasons: ["Made by Example Ltd", "Contains Yandex Ads"]),
+        ]
+        for (name, stage) in [
+            ("ready", MacCheckView.Stage.ready), ("clean", .done(.init(checked: 92))),
+            ("found", .done(.init(findings: findings, certificates: ["Russian Trusted Root CA"], checked: 92))),
+        ] {
+            try await snapshot(MacCheckView(stage: stage).environmentObject(model), "\(folder)/check-\(name)")
+        }
         let event = sampleEvents[3]
         try await snapshot(
             BannerView(banner: .init(
@@ -96,6 +106,36 @@ enum DebugSnapshots {
             BannerView(banner: .init(
                 title: "Ruzzhound needs your attention", message: "The network filter is not answering.", staysOpen: true)),
             "\(folder)/banner-warning")
+    }
+
+    /// Looks like the window someone is using, and stays off the screen, away from the pointer.
+    private final class PictureWindow: NSWindow {
+        override var isKeyWindow: Bool { true }
+        override var isMainWindow: Bool { true }
+        override func constrainFrameRect(_ frame: NSRect, to screen: NSScreen?) -> NSRect { frame }
+    }
+
+    /// The log with its title bar, because the tabs and the search field are up there.
+    private static func logWindow(_ model: AppModel, _ path: String, height: CGFloat) async throws {
+        for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            let toolbar = LogToolbar()
+            let host = NSHostingController(rootView: LogView(filter: toolbar.filter).environmentObject(model))
+            host.sizingOptions = []
+            let window = PictureWindow(contentViewController: host)
+            window.title = WindowPresenter.Kind.log.rawValue
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+            window.appearance = NSAppearance(named: appearance)
+            toolbar.attach(to: window)
+            window.setContentSize(CGSize(width: 1250, height: height))
+            window.setFrameOrigin(CGPoint(x: -10_000, y: -10_000))
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .seconds(1.5))
+            if let frame = window.contentView?.superview, let image = frame.bitmapImageRepForCachingDisplay(in: frame.bounds) {
+                frame.cacheDisplay(in: frame.bounds, to: image)
+                try image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(path)-\(suffix).png"))
+            }
+            window.close()
+        }
     }
 
     private static func snapshot(_ view: some View, _ path: String, after delay: Double = 1.5) async throws {

@@ -22,6 +22,14 @@ extension Color {
     static let link = dynamic(0x1A5FDB, 0x7AABFF)
     static let badText = dynamic(0xC22F35, 0xFF8080)
 
+    /// Settings and the log: the page, the quieter parts beside it, and what is selected or points somewhere.
+    static let page = dynamic(0xFFFFFF, 0x232323)
+    static let side = dynamic(0xF5F6F8, 0x1F1F1F)
+    static let hover = dynamic(0xF0F5FF, 0x2C3340)
+    static let selected = dynamic(0xE0E9FA, 0x293F65)
+    static let selectedInk = dynamic(0x184CAA, 0xC0D8FF)
+    static let dangerFill = dynamic(0xFFF1F1, 0x3D2A2C)
+
     private static func dynamic(_ light: Int, _ dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
@@ -109,6 +117,31 @@ struct PillButtonStyle: ButtonStyle {
             .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: isPrimary ? 0 : 1))
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(Motion.snappy, value: configuration.isPressed)
+    }
+}
+
+/// For rows in Settings and in the log.
+struct SmallButtonStyle: ButtonStyle {
+    /// The main action of a row.
+    var isTinted = false
+    var ink = Color.ink
+    var isDanger = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let isPlain = !isTinted && !isDanger
+        configuration.label
+            .font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize()
+            .foregroundStyle(isDanger ? Color.badText : isTinted ? Color.selectedInk : ink)
+            .padding(.horizontal, 12).frame(height: 27)
+            .background(shape.fill(isDanger ? Color.dangerFill : isTinted ? Color.selected : Color.surface))
+            .overlay(shape.strokeBorder(Color.track.opacity(isPlain ? 0.7 : 0), lineWidth: 1))
+            .contentShape(shape)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(!isEnabled ? 0.5 : configuration.isPressed ? 0.85 : 1)
             .animation(Motion.snappy, value: configuration.isPressed)
     }
 }

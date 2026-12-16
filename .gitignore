@@ -8,7 +8,6 @@ signing/
 *.p12
 *.provisionprofile
 
-
 # Private working notes, not part of the public project
 /second-brain/
 /BRIEF.md

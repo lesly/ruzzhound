@@ -35,9 +35,9 @@ enum DebugCommands {
         if let file { try screenshot(to: file + "-menu.png") }
     }
 
-    private static func firstTable(in view: NSView?) -> NSTableView? {
+    private static func firstScrollView(in view: NSView?) -> NSScrollView? {
         guard let view else { return nil }
-        return view as? NSTableView ?? view.subviews.lazy.compactMap { firstTable(in: $0) }.first
+        return view as? NSScrollView ?? view.subviews.lazy.compactMap { firstScrollView(in: $0) }.first
     }
 
     private static func screenshot(to file: String) throws {
@@ -67,9 +67,14 @@ enum DebugCommands {
         case "--debug-log":
             for event in try await FilterClient.events() {
                 print(event.date.formatted(.iso8601), event.kind.rawValue, event.app ?? "-", event.destination, event.address,
-                      event.country.rawValue, event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
+                      event.country?.rawValue ?? "app", event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
             }
         case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
+        case "--debug-check":
+            let start = Date()
+            let result = await MacCheck.run { _ in }
+            for finding in result.findings { print(finding.name, finding.reasons) }
+            print("\(result.checked) apps, certificates: \(result.certificates), \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
         case "--debug-erase": try await FilterClient.clearLog(); try await FilterClient.eraseData(); print("Data erased")
         case "--debug-guide":
             // Plays the guide next to the real System Settings, without touching the filter, and prints what happens.
@@ -146,13 +151,14 @@ enum DebugCommands {
                 WindowPresenter.shared.show(.log, model: sample)
                 try await Task.sleep(for: .seconds(1))
                 let window = NSApp.windows.first { $0.isVisible && $0.title == WindowPresenter.Kind.log.rawValue }
-                guard let table = firstTable(in: window?.contentView) else { print("no table"); return }
+                guard let list = firstScrollView(in: window?.contentView) else { print("no list"); return }
                 for step in 1...12 {
                     add(1)
-                    table.scrollRowToVisible(step % 3 == 0 ? 0 : step * 30)
+                    list.contentView.scroll(to: CGPoint(x: 0, y: step % 3 == 0 ? 0 : step * 1_400))
+                    list.reflectScrolledClipView(list.contentView)
                     try await Task.sleep(for: .milliseconds(150))
                 }
-                print("round \(round): open ok, rows in the table:", table.numberOfRows)
+                print("round \(round): open ok, height of the rows:", Int(list.documentView?.frame.height ?? 0))
                 // Closed with its button, as a person does, so the presenter still holds the window.
                 window?.performClose(nil)
                 for _ in 1...6 {
@@ -167,10 +173,11 @@ enum DebugCommands {
             WindowPresenter.shared.show(.log, model: sample)
             try await Task.sleep(for: .seconds(2))
             guard let window = NSApp.windows.first(where: { $0.title == WindowPresenter.Kind.log.rawValue }),
-                  let table = firstTable(in: window.contentView) else { print("no table"); return }
-            print("log window", window.frame, "screen", window.screen?.visibleFrame ?? .zero, "table", table.frame.width, "of", table.enclosingScrollView?.contentSize.width ?? 0)
-            let cell = table.convert(table.frameOfCell(atColumn: 1, row: 0), to: nil)
-            let point = CGPoint(x: cell.minX + 50, y: cell.midY)
+                  let list = firstScrollView(in: window.contentView) else { print("no list"); return }
+            print("log window", window.frame, "screen", window.screen?.visibleFrame ?? .zero, "list", list.frame)
+            // The app in the first row.
+            let area = list.convert(list.bounds, to: nil)
+            let point = CGPoint(x: area.minX + 210, y: area.maxY - 23)
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 if let event = NSEvent.mouseEvent(
                     with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
@@ -200,6 +207,14 @@ enum DebugCommands {
             for site in arguments { policy.setUnblocked(site, command == "--debug-unblock") }
             try await FilterClient.set(policy)
             print("Unblocked:", policy.unblocked.sorted())
+        case "--debug-block-app", "--debug-allow-app":
+            var policy = try await FilterClient.status().policy
+            for path in arguments {
+                guard let app = BlockedApp(path: path) else { print(path, "cannot be blocked"); continue }
+                policy.setBlocked(app, command == "--debug-block-app")
+            }
+            try await FilterClient.set(policy)
+            print("Blocked apps:", policy.blockedApps.map { "\($0.name) (\($0.key))" }.sorted())
         case "--debug-protection":
             await model.refresh()
             print(model.protection)

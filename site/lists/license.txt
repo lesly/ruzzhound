@@ -2,3 +2,7 @@ db-ip.txt is made from DB-IP Lite by DB-IP (https://db-ip.com), licensed under t
 International License (https://creativecommons.org/licenses/by/4.0/). It was changed: it keeps four countries and leaves
 out everything Ukrainian, networks without a known owner, global services and very small blocks.
 How it is made: https://github.com/lesly/ruzzhound/blob/main/scripts/make-extra-lists.py
+
+sites.txt is made from v2fly/domain-list-community (https://github.com/v2fly/domain-list-community), Copyright (c)
+2018-2019 V2Ray, under the MIT License: https://github.com/v2fly/domain-list-community/blob/master/LICENSE
+How it is made: https://github.com/lesly/ruzzhound/blob/main/scripts/make-sites.py
