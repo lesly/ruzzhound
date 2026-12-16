@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/pages.yml]
+    paths: [site/**, release-notes/**, scripts/make-changelog.py, .github/workflows/pages.yml]
   schedule:
     - cron: "17 5 * * 1"  # the second address list, every Monday
   workflow_dispatch:
@@ -21,6 +21,12 @@ jobs:
       - run: |
           python3 scripts/make-extra-lists.py site/lists/db-ip.txt ||
             curl -fsS -o site/lists/db-ip.txt https://lesly.github.io/ruzzhound/lists/db-ip.txt
+      # The versions on the changelog: only published ones. scripts/build-release.sh starts this run again after publishing.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --exclude-drafts --exclude-pre-releases --json tagName,publishedAt > "$RUNNER_TEMP/releases.json"
+          python3 scripts/make-changelog.py "$RUNNER_TEMP/releases.json"
       # Browsers keep styles and pictures for a while. A new address for each version stops an old style sheet from
       # being used with a new page.
       - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png|webp))#\1?v=${GITHUB_SHA::8}#g" site/*.html
