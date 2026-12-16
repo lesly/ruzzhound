@@ -56,6 +56,9 @@ public struct Policy: Codable, Equatable, Sendable {
         !unblocked.isEmpty && !unblocked.isDisjoint(with: Self.spellings(destination))
     }
 
+    /// The entry that lets this destination through, as the user saved it.
+    public func unblockedEntry(for destination: String) -> String? { Self.spellings(destination).first(where: unblocked.contains) }
+
     /// For a row in the log: its site or its address can be what lets it through.
     public func isUnblocked(_ event: BlockedEvent) -> Bool { isUnblocked(event.destination) || isUnblocked(event.address) }
 

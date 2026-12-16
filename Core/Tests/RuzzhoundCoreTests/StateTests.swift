@@ -182,7 +182,7 @@ import Testing
         let policy = Policy(unblocked: ["Example.RU."])
         for name in ["example.ru", "EXAMPLE.ru.", "api.example.ru", "a.b.example.ru"] { #expect(policy.isUnblocked(name), "\(name)") }
         for name in ["ru", "other.ru", "notexample.ru", "example.ru.com", "77.88.8.8"] { #expect(!policy.isUnblocked(name), "\(name)") }
-        #expect(!Policy(unblocked: ["api.example.ru"]).isUnblocked("example.ru"))
+        #expect(!Policy(unblocked: ["api.example.ru"]).isUnblocked("example.ru")); #expect(Policy(unblocked: ["example.ru"]).unblockedEntry(for: "private.api.example.ru") == "example.ru")
     }
 
     @Test func blocksAgainFromBelow() {

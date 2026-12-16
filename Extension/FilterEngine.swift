@@ -118,11 +118,12 @@ final class FilterEngine: @unchecked Sendable {
         let (matcher, policy, sites) = state.withLock { ($0.matcher, $0.policy, $0.sites) }
         let byAddress = address.flatMap { matcher?.country(of: $0) }
         guard let country = byAddress ?? site.flatMap({ policy.country(ofSite: $0, in: sites) }) else { return nil }
-        if let site, policy.isUnblocked(site) {
+        if let site, let entry = policy.unblockedEntry(for: site) {
             if let address {
                 state.withLock {
                     if $0.passes.count >= 1000 { $0.passes.removeAll() }
-                    $0.passes[address] = site
+                    // The user's own entry, not the name that was visited: that one is forgotten here.
+                    $0.passes[address] = entry
                 }
             }
             return nil

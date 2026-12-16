@@ -80,7 +80,11 @@ struct LogView: View {
         return model.events.reversed().filter { event in
             switch filter.tab {
             case .all: break
-            case .blocked: if event.country != nil, model.isUnblocked(event) { return false }
+            case .blocked:
+                // Without a country the app itself was blocked, so it counts if it still is.
+                let isLetThrough = event.country == nil
+                    ? event.appPath.map { !model.isBlocked(appAt: $0) } ?? false : model.isUnblocked(event)
+                if isLetThrough { return false }
             case .reported:
                 guard let path = event.appPath else { return false }
                 let known = isReported[path] ?? AppReporter.wasReported(event)
@@ -97,15 +101,18 @@ struct LogView: View {
     private var summary: some View {
         let today = model.events.filter { Calendar.current.isDateInToday($0.date) }
         let apps = Set(today.compactMap(\.app)).count
-        let cut = today.filter { $0.carriedData == true }.count
+        let cut = today.filter { $0.kind == .packet }
+        let sending = cut.filter { $0.carriedData == true }.count
         return HStack(spacing: 10) {
             chip("shield", "\((model.status?.blockedConnectionsToday ?? 0).formatted()) blocked today")
             chip("square.on.square", apps == 1 ? "1 app" : "\(apps) apps")
-            // Ruzzhound does not count bytes. It only knows if a connection was sending when it was cut off.
-            if cut == 0 {
+            // Ruzzhound does not count bytes. A connection that was cut off was open before, and may have sent something then.
+            if cut.isEmpty {
                 chip("arrow.up.arrow.down", "No data was sent")
             } else {
-                chip("arrow.up.arrow.down", "\(cut) cut off while sending", color: .badText)
+                chip(
+                    "arrow.up.arrow.down", sending > 0 ? "\(sending) cut off while sending" : "\(cut.count) cut off",
+                    color: sending > 0 ? .badText : nil)
                     .help("These connections were already open, so they may have sent something before.")
             }
         }

@@ -48,8 +48,12 @@ final class FilterDataProvider: NEFilterDataProvider {
     ) -> NEFilterDataVerdict {
         guard let flow = flow as? NEFilterSocketFlow, let endpoint = flow.remoteEndpoint as? NWHostEndpoint else { return .allow() }
         if isBlocked(flow, endpoint, name: nil) { return .drop() }
-        guard engine.usesSiteNames, mayGiveName(flow, endpoint) else { return .allow() }
-        let start = starts.withLock { $0.add(readBytes, at: offset, of: flow.identifier) }
+        guard engine.usesSiteNames, mayGiveName(flow, endpoint),
+              let start = starts.withLock({ $0.add(readBytes, at: offset, of: flow.identifier) })
+        else {
+            starts.withLock { $0.forget(flow.identifier) }
+            return .allow()
+        }
         let reading = flow.socketProtocol == IPPROTO_UDP ? ServerName.inDatagrams(start) : ServerName.inStream(start)
         if reading == .incomplete, start.count < ServerName.maxBytes {
             return NEFilterDataVerdict(passBytes: 0, peekBytes: start.count + Self.firstLook)

@@ -51,10 +51,10 @@ import Testing
             for cut in stride(from: 1, to: whole.count, by: 7) {
                 var starts = ConnectionStarts()
                 let id = UUID()
-                let first = read(starts.add(whole.prefix(cut), at: 0, of: id))
+                let first = read(starts.add(whole.prefix(cut), at: 0, of: id)!)
                 // Only the new bytes, or everything again from the start: both lead to the name.
-                #expect(read(starts.add(whole.dropFirst(cut), at: cut, of: id)) == read(whole), "\(cut)")
-                #expect(read(starts.add(whole, at: 0, of: id)) == read(whole))
+                #expect(read(starts.add(whole.dropFirst(cut), at: cut, of: id)!) == read(whole), "\(cut)")
+                #expect(read(starts.add(whole, at: 0, of: id)!) == read(whole))
                 #expect(first == .incomplete || first == read(whole), "\(cut)")
                 starts.forget(id)
                 #expect(starts.count == 0)
@@ -65,7 +65,7 @@ import Testing
         for id in ids { _ = starts.add(Data([1]), at: 0, of: id) }
         #expect(starts.count == 2)
         #expect(starts.add(Data([2]), at: 1, of: ids[2]) == Data([1, 2]))
-        #expect(starts.add(Data([9]), at: 7, of: ids[2]) == Data([1, 2]), "a gap")
+        #expect(starts.add(Data([9]), at: 7, of: ids[2]) == nil, "a gap")
     }
 
     @Test func readsTheNameInAWebRequest() {

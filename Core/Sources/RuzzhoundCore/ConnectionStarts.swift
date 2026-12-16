@@ -11,12 +11,13 @@ public struct ConnectionStarts: Sendable {
 
     public var count: Int { starts.count }
 
-    /// Everything known of the connection so far, with the new piece in its place.
-    public mutating func add(_ piece: Data, at offset: Int, of id: UUID) -> Data {
+    /// Everything known of the connection so far, with the new piece in its place. Nil when what came before is gone:
+    /// asking for more would not bring it back, and the connection would wait forever.
+    public mutating func add(_ piece: Data, at offset: Int, of id: UUID) -> Data? {
         let index = starts.firstIndex { $0.id == id }
         let known = index.map { starts[$0].data } ?? Data()
-        // Pieces can repeat what came before. One that leaves a gap cannot be used.
-        guard offset >= 0, offset <= known.count else { return known }
+        // Pieces can repeat what came before.
+        guard offset >= 0, offset <= known.count else { return nil }
         let end = offset + piece.count
         let data = Data((known.prefix(offset) + piece + (end < known.count ? known.dropFirst(end) : Data())).prefix(ServerName.maxBytes))
         if let index {
