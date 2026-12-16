@@ -43,8 +43,9 @@ public struct PacketHeader: Equatable, Sendable {
         // Only the first fragment carries ports.
         let isFirstFragment = (UInt16(packet[6]) << 8 | UInt16(packet[7])) & 0x1fff == 0
         port = isFirstFragment ? packet.port(of: transport, at: headerLength) : nil
-        carriesData = packet.hasContent(
-            of: transport, at: headerLength, end: Int(UInt16(packet[2]) << 8 | UInt16(packet[3])))
+        let end = Int(UInt16(packet[2]) << 8 | UInt16(packet[3]))
+        // A later fragment has no TCP or UDP header: everything after its IP header is content, and stays unread.
+        carriesData = isFirstFragment ? packet.hasContent(of: transport, at: headerLength, end: end) : end > headerLength
     }
 
     private init?(ipv6 packet: UnsafeRawBufferPointer) {

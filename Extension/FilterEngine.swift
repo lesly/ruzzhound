@@ -17,6 +17,8 @@ final class FilterEngine: @unchecked Sendable {
         var passes: [IPAddress: String] = [:]
         var log = BlockLog()
         var logNeedsSaving = false
+        /// Uninstalling: nothing may be written to disk any more.
+        var isErased = false
         var connectionFilterRunning = false
         var packetFilterRunning = false
         var selfTestPassed: Date?
@@ -42,14 +44,7 @@ final class FilterEngine: @unchecked Sendable {
     private var logFile: URL { folder.appendingPathComponent("log.json") }
 
     private init() {
-        // Root owns the folder and only root can read it: the log says which addresses apps tried to reach.
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try FileManager.default.setAttributes(
-                [.ownerAccountID: 0, .groupOwnerAccountID: 0, .posixPermissions: 0o700], ofItemAtPath: folder.path)
-        } catch {
-            Self.logger.error("Cannot prepare the data folder: \(error, privacy: .public)")
-        }
+        prepareFolder()
 
         let database = Self.newest(saved: { try CountryDatabase(contentsOf: self.databaseFile) }, builtIn: BuiltInLists.load)
         let extra = Self.newest(
@@ -61,10 +56,21 @@ final class FilterEngine: @unchecked Sendable {
             $0.extra = extra
             $0.policy = policy
             $0.log = log
-            $0.log.trim()
+            $0.logNeedsSaving = $0.log.trim()
             $0.rebuildMatcher()
         }
         startHousekeeping()
+    }
+
+    /// Root owns the folder and only root can read it: the log says which addresses apps tried to reach.
+    private func prepareFolder() {
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try FileManager.default.setAttributes(
+                [.ownerAccountID: 0, .groupOwnerAccountID: 0, .posixPermissions: 0o700], ofItemAtPath: folder.path)
+        } catch {
+            Self.logger.error("Cannot prepare the data folder: \(error, privacy: .public)")
+        }
     }
 
     /// The saved lists, or the built-in ones when nothing valid is saved or the app shipped newer ones.
@@ -150,9 +156,10 @@ final class FilterEngine: @unchecked Sendable {
         }
     }
 
-    var events: [BlockedEvent] { state.withLock { $0.log.events } }
+    func events(for account: UInt32) -> [BlockedEvent] { state.withLock { $0.log.events(for: account) } }
 
     func set(_ policy: Policy) throws {
+        queue.sync { restoreIfErased() }
         try policy.write(to: policyFile)
         state.withLock {
             $0.policy = policy
@@ -161,20 +168,39 @@ final class FilterEngine: @unchecked Sendable {
         }
     }
 
-    func clearLog() {
+    func clearLog(for account: UInt32) {
         state.withLock {
-            $0.log.clear()
+            $0.log.clear(for: account)
             $0.logNeedsSaving = true
         }
         queue.sync { saveLog() }
     }
 
-    /// Deletes the folder, then quits: a fresh start is the only clean state after this.
-    func eraseDataAndQuit() {
-        queue.async { [folder] in
+    /// Deletes the folder and writes nothing more. The memory goes when macOS removes the extension. If the user cancels
+    /// that, the next change of the policy puts everything back.
+    func eraseData() {
+        queue.sync {
+            state.withLock { $0.isErased = true }
             try? FileManager.default.removeItem(at: folder)
-            exit(0)
         }
+    }
+
+    private func restoreIfErased() {
+        let lists = state.withLock { state -> (database: CountryDatabase?, extra: CountryDatabase?)? in
+            guard state.isErased else { return nil }
+            state.isErased = false
+            state.logNeedsSaving = true
+            return (state.database, state.extra)
+        }
+        guard let lists else { return }
+        prepareFolder()
+        try? lists.database?.write(to: databaseFile)
+        try? lists.extra?.write(to: extraFile)
+        saveLog()
+    }
+
+    private func save(_ database: CountryDatabase, to file: URL) throws {
+        try queue.sync { if !state.withLock({ $0.isErased }) { try database.write(to: file) } }
     }
 
     // MARK: Updates and saving
@@ -192,12 +218,12 @@ final class FilterEngine: @unchecked Sendable {
         // One source can fail without holding back the other.
         let mainProblem = onlyExtra ? nil : await attempt("IPdeny") {
             let new = try await DatabaseUpdater().update(from: start.database)
-            try new.write(to: self.databaseFile)
+            try self.save(new, to: self.databaseFile)
             self.state.withLock { $0.database = new }
         }
         let extraProblem = await attempt("DB-IP") {
             let new = try await DatabaseUpdater().updateExtra(from: start.extra)
-            try new.write(to: self.extraFile)
+            try self.save(new, to: self.extraFile)
             self.state.withLock { $0.extra = new }
         }
         let problems = [mainProblem, extraProblem].compactMap { $0 }
@@ -247,15 +273,17 @@ final class FilterEngine: @unchecked Sendable {
 
     private func saveLog() {
         let log = state.withLock { state -> BlockLog? in
-            guard state.logNeedsSaving else { return nil }
+            // Old rows also go when nothing new is blocked.
+            let removedOldRows = state.log.trim()
+            guard state.logNeedsSaving || removedOldRows, !state.isErased else { return nil }
             state.logNeedsSaving = false
-            state.log.trim()
             return state.log
         }
         guard let log else { return }
         do {
             try JSONEncoder().encode(log).write(to: logFile, options: .atomic)
         } catch {
+            state.withLock { $0.logNeedsSaving = true }
             Self.logger.error("Log not saved: \(error, privacy: .public)")
         }
     }

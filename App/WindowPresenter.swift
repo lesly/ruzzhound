@@ -38,6 +38,8 @@ final class WindowPresenter {
         windows[kind]?.makeKeyAndOrderFront(nil)
     }
 
+    func isOpen(_ kind: Kind) -> Bool { windows[kind]?.isVisible == true }
+
     func close(_ kind: Kind) {
         windows[kind]?.close()
         windows[kind] = nil

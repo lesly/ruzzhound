@@ -58,7 +58,9 @@ enum DebugCommands {
         case "--debug-pause": try await FilterConfiguration.setEnabled(false); print("Filter paused")
         case "--debug-countries":
             let codes = arguments.first?.split(separator: ",").compactMap { Country(rawValue: String($0)) } ?? []
-            try await FilterClient.set(Policy(countries: Set(codes)))
+            var policy = try await FilterClient.status().policy
+            policy.countries = Set(codes)
+            try await FilterClient.set(policy)
             print("Blocking: \(codes.map(\.rawValue))")
         case "--debug-update": try await FilterClient.updateDatabase(); print("Lists updated")
         case "--debug-clear": try await FilterClient.clearLog(); print("Log cleared")
@@ -68,7 +70,7 @@ enum DebugCommands {
                       event.country.rawValue, event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
             }
         case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
-        case "--debug-erase": try await FilterClient.eraseData(); print("Data erased, extension quits")
+        case "--debug-erase": try await FilterClient.clearLog(); try await FilterClient.eraseData(); print("Data erased")
         case "--debug-guide":
             // Plays the guide next to the real System Settings, without touching the filter, and prints what happens.
             let start = Date()

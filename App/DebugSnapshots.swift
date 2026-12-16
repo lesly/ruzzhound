@@ -77,6 +77,8 @@ enum DebugSnapshots {
         print("Other filters running:", OtherFilter.running().map(\.name))
         let blocked = AppModel(sample: .problem("The network filter does not see any connections."), blockers: OtherFilter.running())
         try await snapshot(SetupGuide(fixedStep: .failed).environmentObject(blocked), "\(folder)/setup-blocked")
+        let old = AppModel(sample: .problem(Protection.oldLists))
+        try await snapshot(SetupGuide(fixedStep: .failed).environmentObject(old), "\(folder)/setup-old-lists")
         let caught = AppModel(sample: .active, blockers: OtherFilter.running())
         try await snapshot(SetupGuide(fixedStep: .done).environmentObject(caught), "\(folder)/setup-caught")
         let sample = AppReport(

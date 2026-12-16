@@ -20,13 +20,16 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     public var isByName: Bool?
     /// For packets: at least one of them carried content. Missing in logs from older versions.
     public var carriedData: Bool?
+    /// The account on this Mac that the app ran in. Missing for packets, and in logs from 1.0.3 and older.
+    public var user: UInt32?
     /// Identical blocks within a minute share one row.
     public var count = 1
 
     public init(
         id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, appPath: String? = nil,
         host: String? = nil, address: String, country: Country,
-        transport: UInt8, port: UInt16? = nil, isByName: Bool? = nil, carriedData: Bool? = nil
+        transport: UInt8, port: UInt16? = nil, isByName: Bool? = nil, carriedData: Bool? = nil,
+        user: UInt32? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -40,7 +43,11 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         self.port = port == 0 ? nil : port  // macOS reports 0 for protocols without ports, such as ping
         self.isByName = isByName
         self.carriedData = carriedData
+        self.user = user
     }
+
+    /// People see what their own apps did, plus macOS itself (accounts below 500) and packets, which have no known app.
+    func isVisible(to account: UInt32) -> Bool { user.map { $0 < 500 || $0 == account } ?? true }
 
     public var transportName: String {
         switch transport {
@@ -97,7 +104,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
 
     fileprivate func isRepeat(of other: BlockedEvent) -> Bool {
         kind == other.kind && app == other.app && host == other.host && address == other.address && transport == other.transport
-            && port == other.port && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
+            && port == other.port && user == other.user && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
     }
 }
 
@@ -144,14 +151,21 @@ public struct BlockLog: Codable, Equatable, Sendable {
         day == Self.dayName(now, calendar) ? (connections, packets) : (0, 0)
     }
 
-    public mutating func trim(now: Date = Date()) {
+    /// Returns true if it removed anything.
+    @discardableResult
+    public mutating func trim(now: Date = Date()) -> Bool {
+        let before = events.count
         events.removeAll { now.timeIntervalSince($0.date) > Self.maxAge }
         if events.count > Self.maxEvents { events.removeFirst(events.count - Self.maxEvents) }
+        return events.count != before
     }
 
-    /// Forgets every row and today's totals. IDs keep growing so the interface never confuses old and new rows.
-    public mutating func clear() {
-        events = []
+    public func events(for account: UInt32) -> [BlockedEvent] { events.filter { $0.isVisible(to: account) } }
+
+    /// Forgets every row this account can see, and today's totals. IDs keep growing so the interface never confuses old
+    /// and new rows.
+    public mutating func clear(for account: UInt32) {
+        events.removeAll { $0.isVisible(to: account) }
         connections = 0
         packets = 0
     }

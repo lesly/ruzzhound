@@ -45,6 +45,15 @@ import Testing
         #expect(parse(macs + [8, 0] + packet)?.port == nil)
     }
 
+    @Test func neverReadsContentOfLaterFragments() {
+        let start = tcp4 + [UInt8](repeating: 0, count: 8)
+        for content in [UInt8(0), 0x50, 0xf0] {
+            var packet = start + [content] + [UInt8](repeating: 0, count: 7)
+            packet[7] = 8
+            #expect(parse(macs + [8, 0] + packet)?.carriesData == true, "\(content)")
+        }
+    }
+
     @Test func survivesTruncatedFrames() {
         let frame = macs + [8, 0] + tcp4
         for size in 0..<34 { #expect(parse(Array(frame.prefix(size))) == nil, "\(size)") }
@@ -128,8 +137,29 @@ import Testing
         #expect(log.events.last?.address == "77.88.4.175")
         log.record(event(after: BlockLog.maxAge + 1))
         #expect(log.events.count == 1)
-        log.clear()
+        log.clear(for: 501)
         #expect(log.events.isEmpty && log.today(now: start + BlockLog.maxAge + 1) == (0, 0))
+    }
+
+    @Test func forgetsOldRowsWithoutNewOnes() {
+        var log = BlockLog()
+        log.record(event())
+        let keeps = log.trim(now: start + BlockLog.maxAge)
+        let removes = log.trim(now: start + BlockLog.maxAge + 1)
+        #expect(!keeps && removes && log.events.isEmpty)
+    }
+
+    @Test func keepsAccountsApart() {
+        var log = BlockLog()
+        for user in [501, 502, 0, nil] as [UInt32?] {
+            var row = event(kind: user == nil ? .packet : .connection)
+            row.user = user
+            log.record(row)
+        }
+        #expect(log.events.count == 4)
+        #expect(log.events(for: 501).map(\.user) == [501, 0, nil])
+        log.clear(for: 501)
+        #expect(log.events.map(\.user) == [502])
     }
 }
 
@@ -170,6 +200,17 @@ import Testing
         #expect(log.events.map(\.host) == ["a.example.ru", "b.example.ru"] && log.events[0].count == 2)
     }
 
+    @Test func blocksARowAgainByNameAndAddress() {
+        let row = BlockedEvent(kind: .connection, host: "a.example.ru", address: "77.88.8.8", country: .russia, transport: 6)
+        var policy = Policy(unblocked: ["77.88.8.8"])
+        #expect(policy.isUnblocked(row))
+        policy.setUnblocked(row, true)
+        policy.setUnblocked(row, false)
+        #expect(policy.unblocked.isEmpty && !policy.isUnblocked(row))
+        policy.setUnblocked(row, true)
+        #expect(policy.unblocked == ["a.example.ru"])
+    }
+
     @Test func worksForAddresses() {
         var policy = Policy()
         policy.setUnblocked("77.88.8.8", true)
@@ -198,12 +239,14 @@ import Testing
         #expect(state({ $0 = nil }, starting: true) == .starting)
         #expect(isProblem(state({ $0 = nil })))
         #expect(isProblem(state({ $0?.connectionFilterRunning = false })))
+        #expect(isProblem(state({ $0?.packetFilterRunning = false })))
+        #expect(state({ $0?.packetFilterRunning = false }, starting: true) == .starting)
         #expect(isProblem(state({ $0?.selfTestPassed = nil })))
         #expect(isProblem(state({ $0?.selfTestPassed = now - 16 * 60 })))
         #expect(isProblem(state({ $0?.selfTestPassed = nil; $0?.connectionSeen = now - 16 * 60 })))
         #expect(state({ $0?.selfTestPassed = nil; $0?.connectionSeen = now - 5 }) == .active)
         #expect(isProblem(state({ $0?.policy.countries = [] })))
         #expect(isProblem(state({ $0?.databaseUpdated = nil })))
-        #expect(isProblem(state({ $0?.databaseUpdated = now - 15 * 86_400 })))
+        #expect(state({ $0?.databaseUpdated = now - 15 * 86_400 }) == .problem(Protection.oldLists))
     }
 }

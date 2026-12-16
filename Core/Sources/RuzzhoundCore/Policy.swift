@@ -40,6 +40,15 @@ public struct Policy: Codable, Equatable, Sendable {
         !unblocked.isEmpty && !unblocked.isDisjoint(with: Self.spellings(destination))
     }
 
+    /// For a row in the log: its site or its address can be what lets it through.
+    public func isUnblocked(_ event: BlockedEvent) -> Bool { isUnblocked(event.destination) || isUnblocked(event.address) }
+
+    /// Blocking a row again removes both, or the address would still let its site through.
+    public mutating func setUnblocked(_ event: BlockedEvent, _ isUnblocked: Bool) {
+        setUnblocked(event.destination, isUnblocked)
+        if !isUnblocked { setUnblocked(event.address, false) }
+    }
+
     /// The entries that let this destination through: itself, and for a name every site above it.
     private static func spellings(_ destination: String) -> [String] {
         let key = key(destination)

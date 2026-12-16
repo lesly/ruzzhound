@@ -7,7 +7,7 @@ final class Notifier {
     static let blockedKey = "notifyBlockedConnections"
 
     private var failedChecks = 0
-    private var wasActive = false
+    private var hasWarned = false
     /// Blocks from before the app started are old news.
     private var lastLook = Date()
     private var lastNotice: [String: Date] = [:]
@@ -15,17 +15,17 @@ final class Notifier {
 
     func update(protection: Protection, events: [BlockedEvent]) {
         switch protection {
-        case .active:
+        case .active, .paused:
             failedChecks = 0
-            wasActive = true
+            hasWarned = false
         case .problem(let reason):
             failedChecks += 1
-            // Two checks in a row, so a restart of the filter does not raise a false alarm.
-            if wasActive, failedChecks == 2 {
-                wasActive = false
+            // Two checks in a row, so a restart of the filter does not raise a false alarm. The setup guide says it itself.
+            if !hasWarned, failedChecks >= 2, !WindowPresenter.shared.isOpen(.setup) {
+                hasWarned = true
                 BannerPresenter.shared.show(.init(title: "Ruzzhound needs your attention", message: reason, staysOpen: true))
             }
-        case .paused, .permissionRequired, .starting:
+        case .permissionRequired, .starting:
             failedChecks = 0
         }
 
