@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the pictures of the website and the background of the installer window. Needs Pillow and macOS.
+"""Makes the pictures of the README and the website, and the background of the installer window. Needs Pillow and macOS.
 
     Ruzzhound --debug-snapshots <folder>              (a debug build draws every screen with invented apps)
     scripts/make-pictures.py website <folder>         into site/assets/

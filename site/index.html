@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/cards.css">
+<link rel="stylesheet" href="assets/windows.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ruzzhound: stop your Mac from talking to Russia">
 <meta property="og:description" content="A free guard dog for your Mac. It blocks connections to Russia and shows you which app tried.">
@@ -76,7 +77,21 @@
     <img class="bank" src="assets/world-cloud-bank.webp" width="2000" height="833" alt="">
     <div class="stage">
       <div class="dog"><img src="assets/world-dog-bite.webp" width="900" height="900" alt="The Ruzzhound dog, a small terrier in a harness with a Ukrainian flag, bites through a glowing cable"></div>
-      <div class="screen"><img src="assets/popover.png" width="320" height="464" alt="The Ruzzhound menu: protection is active, Russia and Belarus are blocked, 12 connections blocked today"></div>
+      <div class="screen">
+        <!-- A copy of the app's menu in HTML, see assets/windows.css -->
+        <div class="app app-menu" role="img" aria-label="The Ruzzhound menu: protection is active, Russia and Belarus are blocked, 12 connections blocked today">
+          <div class="top"><img src="assets/icon.webp" alt="" width="26" height="26"><strong>Ruzzhound</strong><svg viewBox="0 0 16 16"><path d="M5.500 3.500h9M5.500 8h9M5.500 12.500h9M1.500 3.500h.01M1.500 8h.01M1.500 12.500h.01"/></svg><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.200"/><circle cx="8" cy="8" r="5.200"/><path d="M8 1v1.500M8 13.500V15M1 8h1.500M13.500 8H15M3 3l1.100 1.100M11.900 11.900 13 13M13 3l-1.100 1.100M4.100 11.900 3 13"/></svg><svg viewBox="0 0 16 16"><path d="M8 1.500v6M4.500 3.500a6 6 0 1 0 7 0"/></svg></div>
+          <div class="card state"><svg viewBox="0 0 48 48"><path d="M24 3 43 10v13c0 11-8 18-19 23C13 41 5 34 5 23V10Z" fill="#3fa564" stroke="none"/><path d="m15 24 6 6 12-13" stroke="#fff" stroke-width="4"/></svg><p><strong>Protection active</strong>Selected countries are&nbsp;blocked.</p><span class="toggle"></span></div>
+          <ul class="card">
+            <li class="on"><b>RU</b><span>Russia</span><i class="toggle"></i></li>
+            <li class="on"><b>BY</b><span>Belarus</span><i class="toggle"></i></li>
+            <li><b>IR</b><span>Iran</span><i class="toggle"></i></li>
+            <li><b>KP</b><span>North Korea</span><i class="toggle"></i></li>
+          </ul>
+          <div class="facts"><p class="card"><strong>12</strong>Blocked today</p><p class="card"><strong>3 hr ago</strong>Lists updated</p></div>
+          <div class="card latest"><b class="mark p">P</b><p><strong>Photo Filters to Russia</strong>stats.photofilters.example<br>Nothing was sent</p><span>12:50</span><svg viewBox="0 0 6 10"><path d="m1 1 4 4-4 4"/></svg></div>
+        </div>
+      </div>
       <div class="tiles" aria-hidden="true">
         <span class="tile a"><b>W</b>Weather Bar</span>
         <span class="tile b"><b>P</b>Photo Filters</span>
@@ -103,7 +118,23 @@
         <li><b>P</b>stats.photofilters.example<i>RU</i></li>
         <li><b>F</b>update.freepdf.example<i>BY</i></li>
       </ul>
-      <div class="log reveal"><img src="assets/log.png" width="1250" height="472" loading="lazy" alt="The connection log: a list of blocked apps with the site they tried to reach, the country, and whether anything was sent"></div>
+      <div class="log reveal">
+        <!-- A copy of the app's connection log in HTML, see assets/windows.css -->
+        <div class="app app-log" role="img" aria-label="The connection log: a list of blocked apps with the site they tried to reach, the country, and whether anything was sent">
+          <svg class="shapes"><symbol id="shield" viewBox="0 0 16 18"><path d="M8 1.500 14 4v4.500c0 3.700-2.500 6.200-6 8-3.500-1.800-6-4.300-6-8V4Z"/></symbol></svg>
+          <div class="title-bar"><strong>Connection Log</strong><div class="tabs"><span>All</span><span class="on">Blocked</span><span>Reported</span></div><div class="search"><svg viewBox="0 0 16 16"><circle cx="6.500" cy="6.500" r="5"/><path d="m10.500 10.500 4 4"/></svg>Search connections</div></div>
+          <div class="chips"><span><svg><use href="#shield"/></svg>12 blocked today</span><span><svg viewBox="0 0 16 16"><rect x="1.500" y="1.500" width="9" height="9" rx="2"/><path d="M5.500 14.500h7a2 2 0 0 0 2-2v-7"/></svg>4 apps</span><span class="cut"><svg viewBox="0 0 16 16"><path d="M5 14V2M2 5l3-3 3 3M11 2v12M8 11l3 3 3-3"/></svg>1 cut off while sending</span></div>
+          <ul>
+            <li class="head"><span>Time</span><span>App</span><span>Destination</span><span>Country</span><span>Type</span><span>Status</span><span>Actions</span></li>
+            <li><span>16 Dec at 12:50:40</span><span class="who"><b class="mark p">P</b>Photo Filters</span><span>stats.photofilters.example</span><span class="place"><i class="flag"></i>Russia</span><span>Web, encrypted</span><span class="what"><svg><use href="#shield"/></svg><span><b>Blocked 2 times</b><small>No data was sent</small></span></span><span class="do"><i>Unblock</i><i>Report</i><i class="dots"></i></span></li>
+            <li><span>16 Dec at 12:11:40</span><span class="who"><b class="mark">W</b>Weather Bar</span><span>ads.weatherbar.example</span><span class="place"><i class="flag"></i>Russia</span><span>Web, not encrypted</span><span class="what"><svg><use href="#shield"/></svg><span><b>Blocked 14 times</b><small>No data was sent</small></span></span><span class="do"><i>Unblock</i><i>Report</i><i class="dots"></i></span></li>
+            <li><span>16 Dec at 11:17:40</span><span class="who"><b class="mark unknown">!</b>Unknown</span><span>203.0.113.9</span><span class="place"><i class="flag"></i>Russia</span><span>Web, encrypted</span><span class="what"><svg><use href="#shield"/></svg><span><b>Cut off</b><small class="cut">While sending, 6 packets</small></span></span><span class="do"><i>Unblock</i></span></li>
+            <li><span>16 Dec at 10:46:40</span><span class="who"><b class="mark f">F</b>Free PDF Tool</span><span>update.freepdf.example</span><span class="place"><i class="flag by"></i>Belarus</span><span>Web, encrypted</span><span class="what"><svg><use href="#shield"/></svg><span><b>Blocked</b><small>No data was sent</small></span></span><span class="do"><i>Unblock</i><i>Report</i><i class="dots"></i></span></li>
+            <li><span>16 Dec at 09:18:40</span><span class="who"><b class="mark t">W</b>Wallpaper Box</span><span>img.wallpaperbox.example</span><span class="place"><i class="flag"></i>Russia</span><span>Web, encrypted</span><span class="what"><svg><use href="#shield"/></svg><span><b>Blocked 3 times</b><small>No data was sent</small></span></span><span class="do"><i>Unblock</i><i>Report</i><i class="dots"></i></span></li>
+          </ul>
+          <p class="hint"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.500"/><path d="M8 7.500v3.500M8 5h.01"/></svg>This log stays on your Mac for 7 days and up to 1,000 rows. Ruzzhound judges by address, site name and size, and keeps nothing of what an app sends.</p>
+        </div>
+      </div>
     </div>
   </section>
 

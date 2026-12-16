@@ -1,0 +1,73 @@
+/* The windows of the app on the home page, as HTML. Sizes and colors follow App/PopoverView.swift, App/LogView.swift and
+   App/Design.swift: when those change, change this file and the texts in index.html. The apps in them are made up. */
+.app { font: 13px/16px -apple-system, system-ui, sans-serif; text-align: left; color: #18181b; background: #f7f7f8; user-select: none; }
+.app b, .app strong { font-weight: 600; }
+.app ul { margin: 0; padding: 0; list-style: none; }
+.app svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.app .mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; font-size: 13px; line-height: 1; color: #fff; background: #0a84ff; border-radius: 6px; }
+.app .mark.p { background: #bf3fd6; }
+.app .mark.f { background: #f08c2e; }
+.app .mark.t { background: #4dbccb; }
+.app .mark.unknown { color: #e5484d; background: #fbe3e4; border-radius: 50%; }
+
+/* The menu, 320 points wide */
+.app-menu { display: grid; gap: 10px; width: 320px; padding: 12px; border-radius: 20px; }
+.app-menu .top { display: flex; align-items: center; gap: 8px; height: 28px; font-size: 14px; }
+.app-menu .top strong { flex: 1; }
+.app-menu .top svg { width: 16px; height: 16px; margin: 0 6px; color: #535358; stroke-width: 1.6; }
+.app-menu .card { background: #fff; border: 1px solid #e7e7ea; border-radius: 14px; box-shadow: 0 1.5px 3px rgb(0 0 0 / 0.05); }
+.app-menu .state { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px; font-size: 12px; color: #535358; background: #edf6f1; }
+.app-menu .state svg { width: 48px; height: 48px; filter: drop-shadow(0 2px 5px rgb(18 161 80 / 0.35)); }
+.app-menu .state p { flex: 1; }
+.app-menu .state strong { display: block; margin-bottom: 2px; font-size: 15px; line-height: 19px; color: #18181b; }
+.app-menu .toggle { position: relative; flex: none; width: 32px; height: 18px; background: #d4d4d8; border-radius: 9px; }
+.app-menu .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; box-shadow: 0 1px 1.5px rgb(0 0 0 / 0.18); }
+.app-menu .on .toggle { background: #1e6af1; }
+.app-menu .on .toggle::after { left: 16px; }
+.app-menu .state .toggle { width: 46px; height: 26px; background: #12a150; border-radius: 13px; }
+.app-menu .state .toggle::after { left: 22px; width: 22px; height: 22px; }
+.app-menu li { position: relative; display: flex; align-items: center; gap: 10px; height: 39px; padding: 0 12px; }
+.app-menu li + li::before { content: ""; position: absolute; left: 54px; right: 0; top: 0; height: 1px; background: #e7e7ea; }
+.app-menu li span { flex: 1; }
+.app-menu li b { display: grid; place-items: center; width: 30px; height: 20px; font: 600 11px/1 ui-monospace, Menlo, monospace; color: #535358; background: #f0f0f2; border-radius: 10px; }
+.app-menu li.on b { color: #fff; background: #1e6af1; }
+.app-menu .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.app-menu .facts p { padding: 12px; font-size: 12px; color: #535358; }
+.app-menu .facts strong { display: block; margin-bottom: 2px; font-size: 20px; line-height: 24px; font-weight: 500; color: #18181b; }
+.app-menu .latest { display: flex; align-items: center; gap: 10px; height: 68px; padding: 0 12px; font-size: 11px; line-height: 15px; color: #535358; }
+.app-menu .latest p { flex: 1; }
+.app-menu .latest strong { display: block; font-size: 12px; font-weight: 500; color: #18181b; }
+.app-menu .latest .mark { position: relative; width: 28px; height: 28px; font-size: 15px; }
+.app-menu .latest .mark::after { content: ""; position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; background: linear-gradient(#fff, #fff) center / 6px 2px no-repeat #e5484d; border: 1.5px solid #fff; border-radius: 50%; }
+.app-menu .latest svg { width: 6px; height: 10px; stroke-width: 1.8; }
+
+/* The connection log */ .app-log .shapes { position: absolute; width: 0; height: 0; }
+.app-log { min-width: 1040px; overflow: hidden; border-radius: 16px; }
+.app-log .title-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 52px; padding: 0 12px 0 18px; background: #fff; border-bottom: 1px solid #e7e7ea; }
+.app-log .title-bar strong { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.app-log .title-bar strong::before { content: ""; width: 52px; height: 12px; margin-right: 12px; background: radial-gradient(circle at 6px 6px, #ff6059 5.5px, transparent 6px), radial-gradient(circle at 26px 6px, #ffbd2e 5.5px, transparent 6px), radial-gradient(circle at 46px 6px, #28c840 5.5px, transparent 6px); }
+.app-log .tabs { display: flex; gap: 2px; padding: 3px; background: #ebebed; border-radius: 10px; }
+.app-log .tabs span { width: 84px; padding: 4px 0; text-align: center; font-weight: 500; border-radius: 7px; }
+.app-log .tabs .on { color: #fff; background: #1e6af1; }
+.app-log .search { display: flex; align-items: center; gap: 8px; justify-self: end; width: 240px; height: 32px; padding: 0 12px; color: #535358; background: #fafafa; border: 1px solid #dcdce0; border-radius: 16px; }
+.app-log .search svg { width: 14px; height: 14px; stroke-width: 1.8; }
+.app-log .chips { display: flex; gap: 10px; padding: 14px 18px; }
+.app-log .chips span { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; font-weight: 600; background: #fff; border: 1px solid #e7e7ea; border-radius: 16px; }
+.app-log .chips svg { width: 15px; height: 15px; color: #1a5fdb; stroke-width: 1.6; }
+.app-log .chips .cut, .app-log .chips .cut svg, .app-log small.cut { color: #c22f35; }
+.app-log ul { margin: 0 18px; overflow: hidden; background: #fff; border: 1px solid #e7e7ea; border-radius: 10px; }
+.app-log li { display: grid; grid-template-columns: 13.5fr 14fr 18fr 9.5fr 14fr 17.5fr 17.5fr; align-items: center; height: 46px; padding: 0 14px; white-space: nowrap; }
+.app-log li:nth-child(odd):not(.head) { background: #f5f6f8; }
+.app-log li > * { min-width: 0; }
+.app-log .head { height: 36px; font-size: 12px; font-weight: 500; color: #535358; background: #f5f6f8; border-bottom: 1px solid #e7e7ea; }
+.app-log .who, .app-log .place, .app-log .what, .app-log .do { display: flex; align-items: center; gap: 8px; }
+.app-log .who { font-weight: 500; }
+.app-log .what svg { width: 16px; height: 18px; color: #e5484d; stroke-width: 1.6; }
+.app-log small { display: block; font-size: 11px; line-height: 14px; color: #535358; }
+.app-log .flag { width: 19px; height: 13px; background: linear-gradient(#fff 33%, #1c57a7 33% 67%, #d52b1e 67%); border: 1px solid rgb(0 0 0 / 0.1); border-radius: 2px; }
+.app-log .flag.by { background: linear-gradient(#c8313e 67%, #4aa657 67%); }
+.app-log .do i { padding: 5px 10px; font-size: 12px; font-style: normal; font-weight: 600; color: #184caa; background: #e0e9fa; border: 1px solid transparent; border-radius: 8px; }
+.app-log .do i + i { background: #fff; border-color: #dcdce0; }
+.app-log .do .dots { width: 17px; height: 4px; padding: 0; background: radial-gradient(circle, #18181b 1.4px, transparent 1.9px) 0 0 / 5.66px 4px; border: 0; border-radius: 0; }
+.app-log .hint { display: flex; align-items: center; gap: 8px; padding: 12px 18px 14px; font-size: 12px; color: #535358; }
+.app-log .hint svg { width: 14px; height: 14px; stroke-width: 1.4; }
