@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- The picture that shows when someone shares the website: site/assets/social.jpg, 1200 by 630.
+     To make it again: serve the main folder (python3 -m http.server 8000), open /design/social.html in a window of 1200 by 630,
+     take a screenshot and save it as a JPG of less than 300 KB. Its words are also in the alt texts of the pages. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Share picture</title>
+<link rel="stylesheet" href="../site/assets/style.css">
+<style>
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #151822; background: linear-gradient(#8fb6fb, #bcd5ff 60%, #d5e2ff); }
+  body > * { position: absolute; }
+  .bank { left: -60px; bottom: -300px; width: 1320px; max-width: none; }
+  .perch { left: 560px; top: 494px; width: 800px; max-width: none; }
+  .perch.two { left: 590px; top: 520px; width: 720px; transform: scaleX(-1); }
+  .far { right: 470px; top: 28px; width: 190px; }
+  .dog { left: 614px; top: 20px; width: 580px; filter: drop-shadow(0 24px 28px rgb(47 62 130 / 0.3)); }
+  .dog img { transform: scaleX(-1); }
+  .dog::after { content: ""; position: absolute; left: calc(100% - 2px); top: 82.7%; width: 40px; height: 5.1%; background: linear-gradient(#047dcd, #02a8e1 25%, #0ddef3 38%, #9dfcfe 50%, #8afcfc 62%, #09c1ec 75%, #0470b0); }
+  .brand { left: 64px; top: 56px; gap: 16px; font-size: 40px; }
+  h1 { left: 64px; top: 156px; max-width: none; font-size: 88px; line-height: 92px; }
+  p { left: 64px; top: 468px; padding: 14px 28px; font-size: 30px; line-height: 36px; font-weight: 700; color: #fff; background: #151822; border-radius: 99px; }
+</style>
+<body>
+  <img class="far" src="../site/assets/world-cloud-2.webp" alt="">
+  <img class="bank" src="../site/assets/world-cloud-bank.webp" alt="">
+  <img class="perch" src="../site/assets/world-cloud-1.webp" alt="">
+  <img class="perch two" src="../site/assets/world-cloud-1.webp" alt="">
+  <div class="dog"><img src="../site/assets/world-dog-bite.webp" alt=""></div>
+  <div class="brand"><img src="../site/assets/icon.webp" width="64" height="64" alt="">Ruzzhound</div>
+  <h1>Stop your Mac<br>from talking<br>to Russia</h1>
+  <p>Free and open source</p>
+</body>
+</html>
