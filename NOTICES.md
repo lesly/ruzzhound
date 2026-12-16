@@ -6,6 +6,8 @@ Ruzzhound uses Apple's system frameworks and [Sparkle](https://sparkle-project.o
 
 The switch, status mark, number, entrance and button motion in `App/Design.swift` and `App/ShieldEmblem.swift` are SwiftUI ports of free components from [UI Stacks](https://uistacks.dev) (Switch, Status icon, Rolling number, Timeline and Empty state), copyright Meya Lab Studio, under the MIT License. The text of that license is the same as in [LICENSE](LICENSE), with their copyright line. No UI Stacks Pro item is used.
 
+The photo of Lesly Garreau and the icons of OctoCode, Penflow and Thoughtloft in `App/Assets.xcassets` are not under the MIT License. They belong to Lesly Garreau.
+
 ## Country lists
 
 The IP lists come from [IPdeny](https://www.ipdeny.com), copyright IPDeny.com project. IPdeny allows redistribution of its zone files when its copyright file stays with them. That file is kept unchanged in `Core/Sources/RuzzhoundCore/Resources/Lists/Copyrights.txt` and ships inside the app. Checked on 2026-12-15.

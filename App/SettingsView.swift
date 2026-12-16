@@ -191,8 +191,7 @@ struct SettingsView: View {
         }
         SettingsGroup("Creator") {
             HStack(spacing: 10) {
-                Text("LG").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.selectedInk)
-                    .frame(width: 32, height: 32).background(Circle().fill(Color.selected)).accessibilityHidden(true)
+                Image("Creator").resizable().frame(width: 36, height: 36).clipShape(Circle()).accessibilityHidden(true)
                 titles("Lesly Garreau", "Independent developer")
                 Spacer()
                 Link(destination: URL(string: "https://leslygarreau.com/")!) {
@@ -206,17 +205,11 @@ struct SettingsView: View {
             .padding(.horizontal, 12).padding(.vertical, 8)
         }
         SettingsGroup("More apps by Lesly") {
-            OtherApp(
-                name: "OctoCode", detail: "Manage your coding agents on one canvas.", symbol: "chevron.left.forwardslash.chevron.right",
-                tint: .selectedInk, fill: .selected, link: "https://getoctocode.com/")
+            OtherApp(name: "OctoCode", detail: "Manage your coding agents on one canvas.", link: "https://getoctocode.com/")
             line
-            OtherApp(
-                name: "Penflow", detail: "A quiet place to write your novel.", symbol: "pencil", tint: .clay, fill: .clayFill,
-                link: "https://penflow.dev/")
+            OtherApp(name: "Penflow", detail: "A quiet place to write your novel.", link: "https://penflow.dev/")
             line
-            OtherApp(
-                name: "Thoughtloft", detail: "A notebook that brings your old ideas back.", symbol: "text.book.closed", tint: .moss,
-                fill: .mossFill, link: "https://thoughtloft.app/")
+            OtherApp(name: "Thoughtloft", detail: "A notebook that brings your old ideas back.", link: "https://thoughtloft.app/")
         }
         VStack(alignment: .leading, spacing: 6) {
             groupTitle("Data sources")
@@ -336,20 +329,17 @@ private struct SidebarButton: View {
 }
 
 private struct OtherApp: View {
+    /// Also the name of its icon in the assets.
     let name: String
     let detail: String
-    let symbol: String
-    let tint: Color
-    let fill: Color
     let link: String
     @State private var isHovered = false
 
     var body: some View {
         Link(destination: URL(string: link)!) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(tint)
-                    .frame(width: 29, height: 29)
-                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(fill))
+                Image(name).resizable().frame(width: 32, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 7.5, style: .continuous)).accessibilityHidden(true)
                 titles(name, detail)
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.up.right.square").font(.system(size: 11)).foregroundStyle(Color.inkMuted)

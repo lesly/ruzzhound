@@ -29,10 +29,6 @@ extension Color {
     static let selected = dynamic(0xE0E9FA, 0x293F65)
     static let selectedInk = dynamic(0x184CAA, 0xC0D8FF)
     static let dangerFill = dynamic(0xFFF1F1, 0x3D2A2C)
-    static let clay = dynamic(0x795537, 0xE8C4A0)
-    static let clayFill = dynamic(0xE8E0D4, 0x473A32)
-    static let moss = dynamic(0x38694E, 0xA1D0B1)
-    static let mossFill = dynamic(0xE0E9E3, 0x293E35)
 
     private static func dynamic(_ light: Int, _ dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
