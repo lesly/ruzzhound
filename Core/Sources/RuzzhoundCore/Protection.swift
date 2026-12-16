@@ -11,6 +11,8 @@ public enum Protection: Equatable, Sendable {
     /// Lists older than this still block, but the user should know that updates keep failing.
     public static let staleAfter: TimeInterval = 14 * 24 * 60 * 60
 
+    public static let oldLists = "Still blocking, but the country lists are more than two weeks old."
+
     /// The app repeats its self test every few minutes. Older proof that the filter works no longer counts.
     public static let proofValidFor: TimeInterval = 15 * 60
 
@@ -28,7 +30,7 @@ public enum Protection: Equatable, Sendable {
             self = .problem("No country is selected, so nothing is blocked.")
         } else if let updated = status!.databaseUpdated {
             self = now.timeIntervalSince(updated) > Self.staleAfter
-                ? .problem("Still blocking, but the country lists are more than two weeks old.") : .active
+                ? .problem(Self.oldLists) : .active
         } else {
             self = .problem("The country lists are missing, so nothing is blocked.")
         }
@@ -40,6 +42,7 @@ public enum Protection: Equatable, Sendable {
         let hasProof = [status.selfTestPassed, status.connectionSeen].contains {
             $0.map { abs(now.timeIntervalSince($0)) < proofValidFor } ?? false
         }
-        return hasProof ? nil : "The network filter does not see any connections."
+        guard hasProof else { return "The network filter does not see any connections." }
+        return status.packetFilterRunning ? nil : "Only new connections are blocked. Those already open can continue."
     }
 }

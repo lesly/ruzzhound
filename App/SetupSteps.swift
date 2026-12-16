@@ -10,26 +10,31 @@ struct SetupSteps: View {
     var isCompact = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let names = ["Hello", "Switch on", "Allow", "Protected"]
+    static let count = 4
+
+    /// The last step says Protected only once that is proven.
+    private func name(_ index: Int) -> String {
+        ["Hello", "Switch on", "Allow", outcome == .finished ? "Protected" : "Check"][index - 1]
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            ForEach(1...Self.names.count, id: \.self) { index in
+            ForEach(1...Self.count, id: \.self) { index in
                 VStack(spacing: 4) {
                     circle(index)
-                    Text(Self.names[index - 1])
+                    Text(name(index))
                         .font(.system(size: isCompact ? 11 : 12, weight: index == current ? .semibold : .regular))
                         .foregroundStyle(index <= current ? Color.ink : Color.inkMuted)
                         .opacity(isCompact && index != current ? 0 : 1)
                         .fixedSize()
                 }
                 .frame(width: isCompact ? 38 : 72)
-                if index < Self.names.count { line(isDone: index < current) }
+                if index < Self.count { line(isDone: index < current) }
             }
         }
         .animation(reduceMotion ? nil : Motion.smooth, value: current)
         .accessibilityElement()
-        .accessibilityLabel("Step \(current) of \(Self.names.count): \(Self.names[current - 1])")
+        .accessibilityLabel("Step \(current) of \(Self.count): \(name(current))\(outcome == .failed ? ", not finished" : "")")
     }
 
     private func circle(_ index: Int) -> some View {

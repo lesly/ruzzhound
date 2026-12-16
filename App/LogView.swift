@@ -4,6 +4,7 @@ import SwiftUI
 struct LogView: View {
     @EnvironmentObject private var model: AppModel
     @State private var reporting: BlockedEvent?
+    @State private var unblocking: BlockedEvent?
 
     var body: some View {
         Table(Array(model.events.reversed())) {
@@ -21,17 +22,17 @@ struct LogView: View {
             TableColumn("Kind") { event in Text(event.purpose).help(event.protocolLabel) }.width(min: 110, ideal: 130)
             TableColumn("What happened") { event in
                 Text(event.outcome + (event.count > 1 ? " (\(event.count) \(event.kind == .connection ? "tries" : "packets"))" : ""))
-                    .foregroundStyle(event.carriedData == true ? Color.bad : Color.ink)
+                    .foregroundStyle(event.carriedData == true ? Color.badText : Color.ink)
             }
             .width(min: 130, ideal: 245)
             TableColumn("") { event in
                 HStack(spacing: 14) {
-                    UnblockButton(event: event)
+                    UnblockButton(event: event) { unblocking = event }
                     if AppReporter.wasReported(event) {
                         Text("Reported").font(.system(size: 12)).foregroundStyle(Color.inkMuted)
                     } else if AppReporter.canReport(event) {
                         Button("Report") { reporting = event }
-                            .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
+                            .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.link)
                             .help("Tell us that this app tries to reach \(event.country.name)")
                     }
                 }
@@ -53,6 +54,15 @@ struct LogView: View {
         }
         .frame(minWidth: 1250, minHeight: 320)
         .sheet(item: $reporting) { event in ReportView(event: event) }
+        .alert(
+            "Unblock \(unblocking?.destination ?? "")?",
+            isPresented: Binding(get: { unblocking != nil }, set: { if !$0 { unblocking = nil } }), presenting: unblocking
+        ) { event in
+            Button("Unblock") { Task { await model.setUnblocked(event, true) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { event in
+            Text("Every app on this Mac can then connect to \(event.host == nil ? "this address" : "this site and to all names that end in .\(event.destination)"). You can block it again here or in Settings.")
+        }
         .onAppear { model.viewAppeared() }
         .onDisappear { model.viewDisappeared() }
     }
@@ -62,13 +72,15 @@ struct LogView: View {
 private struct UnblockButton: View {
     @EnvironmentObject private var model: AppModel
     let event: BlockedEvent
+    /// Asks first: it counts for every app, not only for the one in this row.
+    let unblock: () -> Void
 
     var body: some View {
         let isUnblocked = model.isUnblocked(event)
         Button(isUnblocked ? "Block again" : "Unblock") {
-            Task { await model.setUnblocked(event.destination, !isUnblocked) }
+            if isUnblocked { Task { await model.setUnblocked(event, false) } } else { unblock() }
         }
-        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(isUnblocked ? Color.bad : Color.brand)
+        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(isUnblocked ? Color.badText : Color.link)
         .help(isUnblocked ? "Block \(event.destination) again" : "Let every app connect to \(event.destination)")
     }
 }

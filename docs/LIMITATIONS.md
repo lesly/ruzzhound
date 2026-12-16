@@ -25,4 +25,8 @@ Ruzzhound lowers the chance that your Mac talks to a blocked country. It cannot 
 
 ## Removing the app by hand
 
-Use **Uninstall Ruzzhound** in Settings. If you drag the app to the Trash instead, the folder `/Library/Application Support/Ruzzhound` stays behind.
+Use **Uninstall Ruzzhound** in Settings. If you drag the app to the Trash instead, the folder `/Library/Application Support/Ruzzhound` stays behind. The same happens if you switched the extension off in System Settings before you uninstalled.
+
+## Several people on one Mac
+
+The countries, the unblocked sites and today's numbers are the same for every account on the Mac. The log shows each person what their own apps tried, plus what macOS itself tried and packets without a known app.

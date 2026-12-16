@@ -116,7 +116,7 @@ struct SetupGuide: View {
                         : "Or go there yourself: **Privacy & Security**, almost at the bottom.")
                 } else {
                     Button("I can't find it") { withAnimation(.easeOut(duration: 0.2)) { showsHelp = true } }
-                        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.brand)
+                        .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.link)
                 }
             }
         }
@@ -142,7 +142,7 @@ struct SetupGuide: View {
         case .move, .welcome: 1
         case .systemSettings: 2
         case .allowFilter: 3
-        case .failed: model.errorMessage == nil ? 4 : 3
+        case .failed: model.errorMessage == nil || model.hasOldLists ? 4 : 3
         case .checking, .done: 4
         }
     }
@@ -177,7 +177,7 @@ struct SetupGuide: View {
             }
         case .welcome:
             icon.rise(0)
-            text("Meet Ruzzhound", "Your guard dog for the internet. When an app on this Mac tries to connect to Russia, Ruzzhound stops it.").rise(1)
+            text("Meet Ruzzhound", "Your guard dog for the internet. When an app on this Mac tries to connect to Russia or Belarus, Ruzzhound stops it. You can change the countries at any time.").rise(1)
             note("clock", "Setup takes about a minute. Your Mac will ask for your permission twice. We show you exactly where to click.").rise(2)
             Group {
                 if model.setupStage == .preparing {
@@ -194,10 +194,12 @@ struct SetupGuide: View {
             text("Checking your protection", "Ruzzhound tests itself. This takes a few seconds.").rise(1)
         case .failed:
             ShieldEmblem(protection: .problem(""), size: 84).rise(0)
-            if let message = model.errorMessage {
+            if model.hasOldLists {
+                text("The country lists are old", "Ruzzhound blocks connections, but with lists that are more than two weeks old, and it could not get new ones. Check your internet connection, then click Try again.").rise(1)
+            } else if let message = model.errorMessage {
                 text("That did not work yet", message).rise(1)
             } else if model.testBlockers.isEmpty {
-                text("Ruzzhound can't see your connections yet", "Click Try again. If it still does not work, restart your Mac and open Ruzzhound again.").rise(1)
+                text("Ruzzhound is not ready yet", "\(problem)Click Try again. If it still does not work, restart your Mac and open Ruzzhound again.").rise(1)
             } else {
                 text("Another app may be in the way", "These apps also control connections, so they can hide them from Ruzzhound. Pause them for a moment, then click Try again. You can turn them back on afterwards.").rise(1)
                 blockers.rise(2)
@@ -205,7 +207,7 @@ struct SetupGuide: View {
             VStack(spacing: 12) {
                 primary("Try again") { begin() }
                 Button("Finish later") { WindowPresenter.shared.close(.setup) }
-                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.brand)
+                    .buttonStyle(.plain).font(.system(size: 13, weight: .medium)).foregroundStyle(Color.link)
             }
             .rise(3)
         case .done:
@@ -226,6 +228,9 @@ struct SetupGuide: View {
             .rise(4)
         }
     }
+
+    /// What the filter reported, to put before the advice.
+    private var problem: String { if case .problem(let reason) = model.protection { "\(reason) " } else { "" } }
 
     private func move() {
         isMoving = true

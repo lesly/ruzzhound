@@ -64,7 +64,7 @@ struct SettingsView: View {
             }
             Section {
                 Button("Uninstall Ruzzhound", role: .destructive) { isConfirmingUninstall = true }
-                if let message = model.errorMessage { Text(message).font(.caption).foregroundStyle(.red) }
+                if let message = model.errorMessage { Text(message).font(.caption).foregroundStyle(Color.badText) }
             }
         }
         .formStyle(.grouped)

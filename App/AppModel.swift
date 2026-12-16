@@ -33,6 +33,7 @@ final class AppModel: ObservableObject {
 
     var isInApplicationsFolder: Bool { Bundle.main.bundlePath.hasPrefix("/Applications/") }
     var needsSetup: Bool { !installation.isInstalled }
+    var hasOldLists: Bool { protection == .problem(Protection.oldLists) }
     /// Follows the filter's configuration, so the switch never claims more than macOS accepted.
     var isProtectionOn: Bool { isEnabled && installation.isInstalled }
 
@@ -69,6 +70,8 @@ final class AppModel: ObservableObject {
     var isSwitchOn: Bool { requestedProtection ?? isProtectionOn }
 
     func start() async {
+        // After a login the filter may need a moment. Only what is still wrong after that is a problem.
+        startingUntil = Date() + 30
         await refresh()
         await updateExtensionIfNeeded()
         startRefreshLoop()
@@ -156,6 +159,7 @@ final class AppModel: ObservableObject {
                 self.setupStage = .checking
                 self.startingUntil = Date() + 12
                 await self.waitUntilStarted()
+                try await self.refreshOldLists()
             } else {
                 try await FilterConfiguration.setEnabled(false)
             }
@@ -168,6 +172,23 @@ final class AppModel: ObservableObject {
             await refresh()
             if protection != .starting { return }
             try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// The lists inside the app get old after a release. Setup fetches new ones before it judges the protection.
+    private func refreshOldLists() async throws {
+        // The filter may have started an update by itself.
+        for _ in 0..<60 where hasOldLists && status?.isUpdating == true {
+            try? await Task.sleep(for: .seconds(1))
+            await refresh()
+        }
+        guard hasOldLists else { return }
+        do {
+            try await FilterClient.updateDatabase()
+        } catch {
+            // One of the two lists can fail while the main one is fresh.
+            await refresh()
+            if hasOldLists { throw error }
         }
     }
 
@@ -188,7 +209,7 @@ final class AppModel: ObservableObject {
     private func updateExtensionIfNeeded() async {
         let bundled = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         guard isInApplicationsFolder, installation.isInstalled, installation.version != bundled else { return }
-        startingUntil = Date() + 20
+        startingUntil = max(startingUntil, Date() + 20)
         await perform { try await self.install() }
     }
 
@@ -198,7 +219,8 @@ final class AppModel: ObservableObject {
 
     func setSiteNames(_ on: Bool) async { await change { $0.usesSiteNames = on } }
 
-    func isUnblocked(_ event: BlockedEvent) -> Bool { status?.policy.isUnblocked(event.destination) == true }
+    func isUnblocked(_ event: BlockedEvent) -> Bool { status?.policy.isUnblocked(event) == true }
+    func setUnblocked(_ event: BlockedEvent, _ on: Bool) async { await change { $0.setUnblocked(event, on) } }
     func setUnblocked(_ destination: String, _ on: Bool) async { await change { $0.setUnblocked(destination, on) } }
 
     private func change(_ edit: (inout Policy) -> Void) async {
@@ -237,19 +259,26 @@ final class AppModel: ObservableObject {
     /// Removes the filter, its data and the extension, then moves the app to the Trash. Other apps' filters are untouched.
     func uninstall() async {
         isUninstalling = true
+        var erased: Policy?
         do {
             // The filter goes first, so macOS does not start the extension again while its data is being deleted.
             try await FilterConfiguration.remove()
             if installation.isInstalled {
+                erased = (try? await FilterClient.status().policy) ?? status?.policy
                 try? await FilterClient.eraseData()
                 try await ExtensionInstaller.uninstall()
+            } else if installation.isPresent {
+                // Switched off in System Settings. If macOS cannot remove it now, it goes with the app.
+                do { try await ExtensionInstaller.uninstall() } catch where ExtensionInstaller.isCancellation(error) { throw error } catch {}
             }
         } catch is ExtensionInstaller.NeedsRestart {
             // The extension is already off. macOS deletes it at the next restart.
         } catch {
             isUninstalling = false
-            errorMessage = "Ruzzhound was not removed. \(error.localizedDescription)"
+            // For example the password question was cancelled. This puts the choices and the history back.
+            if let erased { try? await FilterClient.set(erased) }
             await refresh()
+            errorMessage = "Ruzzhound was not removed\(isProtectionOn ? "" : ", but protection is off now"). \(error.localizedDescription)"
             return
         }
         try? await SMAppService.mainApp.unregister()

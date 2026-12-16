@@ -37,16 +37,19 @@ final class ControlService: NSObject, NSXPCListenerDelegate, FilterControl {
     }
 
     func log(reply: @escaping (Data) -> Void) {
-        reply((try? JSONEncoder().encode(engine.events)) ?? Data())
+        reply((try? JSONEncoder().encode(caller.map(engine.events) ?? [])) ?? Data())
     }
 
     func clearLog(reply: @escaping () -> Void) {
-        engine.clearLog()
+        if let caller { engine.clearLog(for: caller) }
         reply()
     }
 
+    /// The account of the person who uses the app that is calling, as macOS reports it.
+    private var caller: UInt32? { NSXPCConnection.current()?.effectiveUserIdentifier }
+
     func eraseData(reply: @escaping () -> Void) {
+        engine.eraseData()
         reply()
-        engine.eraseDataAndQuit()
     }
 }
