@@ -128,6 +128,39 @@ enum DebugCommands {
             }
             try await Task.sleep(for: .seconds(2))
             print("menu open:", NSApp.windows.contains { $0.isVisible && $0.className.contains("Popover") }, "banner gone:", !panel.isVisible)
+        case "--debug-live-log":
+            // A long log that keeps growing while its window is open, scrolled, closed and opened again.
+            let sample = AppModel(sample: .active)
+            var rows: [BlockedEvent] = []
+            func add(_ count: Int) {
+                for _ in 0..<count {
+                    var event = DebugSnapshots.sampleEvents[rows.count % 5]
+                    event.id = rows.count + 1
+                    event.date = Date()
+                    rows.append(event)
+                }
+                sample.pretend(rows)
+            }
+            add(400)
+            for round in 1...3 {
+                WindowPresenter.shared.show(.log, model: sample)
+                try await Task.sleep(for: .seconds(1))
+                let window = NSApp.windows.first { $0.isVisible && $0.title == WindowPresenter.Kind.log.rawValue }
+                guard let table = firstTable(in: window?.contentView) else { print("no table"); return }
+                for step in 1...12 {
+                    add(1)
+                    table.scrollRowToVisible(step % 3 == 0 ? 0 : step * 30)
+                    try await Task.sleep(for: .milliseconds(150))
+                }
+                print("round \(round): open ok, rows in the table:", table.numberOfRows)
+                // Closed with its button, as a person does, so the presenter still holds the window.
+                window?.performClose(nil)
+                for _ in 1...6 {
+                    add(1)
+                    try await Task.sleep(for: .milliseconds(150))
+                }
+                print("round \(round): closed ok")
+            }
         case "--debug-click":
             // Clicks the first app in the log, as a person would, then checks that a first block is announced.
             let sample = AppModel(sample: .active)
