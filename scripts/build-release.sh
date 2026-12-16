@@ -83,6 +83,8 @@ find "$app" -name '*.md' -delete
 filter="$app/Contents/Library/SystemExtensions/com.leslygarreau.ruzzhound.filter.systemextension"
 # An unsigned build leaves the team out of the service name that the app uses to reach the filter.
 /usr/libexec/PlistBuddy -c "Set :NetworkExtension:NEMachServiceName $team.com.leslygarreau.ruzzhound.filter" "$filter/Contents/Info.plist"
+# Names of functions that only a debugger uses. They are more than half of the program.
+strip -x "$app/Contents/MacOS/Ruzzhound" "$filter/Contents/MacOS/com.leslygarreau.ruzzhound.filter"
 
 # 2. Sign from the inside out.
 sign() { codesign --force --sign $identity --keychain "$keychain" --options runtime --timestamp "$@" 2>> "$out/sign.log"; }

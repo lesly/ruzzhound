@@ -14,7 +14,7 @@ Run on 2026-12-16: **67 of 67 passed** (`cd Core && swift test`). They cover IPv
 |---|---|
 | Network filter capability granted by Apple (development) | Passed, 2026-12-15 |
 | Universal build (Apple Silicon and Intel) | Passed, 2026-12-15 |
-| App size under 15 MB | Passed: 8.3 MB |
+| App size under 15 MB | Passed: about 11 MB in 1.1.0. 1.0.5 was 14.4 MB |
 | Developer ID signing and notarization | Passed, 2026-12-15: accepted by Apple and by Gatekeeper |
 
 ## On a real Mac
