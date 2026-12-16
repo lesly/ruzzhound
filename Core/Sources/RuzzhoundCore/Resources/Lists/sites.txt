@@ -1,4 +1,4 @@
-ruzzhound-sites 1 1797419848
+ruzzhound-sites 1 1797422188
 # Made by scripts/make-sites.py from v2fly/domain-list-community, MIT License, Copyright (c) 2018-2019 V2Ray.
 [RU]
 # yandex

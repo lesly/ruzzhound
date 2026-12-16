@@ -108,13 +108,20 @@ enum DebugSnapshots {
             "\(folder)/banner-warning")
     }
 
+    /// Looks like the window someone is using, and stays off the screen, away from the pointer.
+    private final class PictureWindow: NSWindow {
+        override var isKeyWindow: Bool { true }
+        override var isMainWindow: Bool { true }
+        override func constrainFrameRect(_ frame: NSRect, to screen: NSScreen?) -> NSRect { frame }
+    }
+
     /// The log with its title bar, because the tabs and the search field are up there.
     private static func logWindow(_ model: AppModel, _ path: String, height: CGFloat) async throws {
         for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
             let toolbar = LogToolbar()
             let host = NSHostingController(rootView: LogView(filter: toolbar.filter).environmentObject(model))
             host.sizingOptions = []
-            let window = NSWindow(contentViewController: host)
+            let window = PictureWindow(contentViewController: host)
             window.title = WindowPresenter.Kind.log.rawValue
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.appearance = NSAppearance(named: appearance)
