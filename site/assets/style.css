@@ -111,6 +111,10 @@ footer :focus-visible { outline-color: var(--yellow); }
 .sky .two { right: -40px; top: 72px; }
 .sky .bank { position: absolute; left: 50%; bottom: -12%; width: max(100%, 1200px); max-width: none; opacity: 0.9; transform: translateX(-50%); }
 .detective { position: absolute; left: calc(50% + 72px); top: 112px; width: 372px; filter: drop-shadow(0 20px 20px rgb(47 62 130 / 0.24)); }
+/* The dog of the first screen, turned around. Its cable goes on to the edge of the window. */
+.biter { position: absolute; left: calc(50% + 88px); top: 100px; width: 372px; filter: drop-shadow(0 20px 20px rgb(47 62 130 / 0.24)); }
+.biter img { transform: scaleX(-1); }
+.biter::after { content: ""; position: absolute; left: calc(100% - 2px); top: 82.7%; width: 100vw; height: 5.1%; background: linear-gradient(#047dcd, #02a8e1 25%, #0ddef3 38%, #9dfcfe 50%, #8afcfc 62%, #09c1ec 75%, #0470b0); }
 .sub main { position: relative; }
 .sub .page { padding-top: 152px; }
 /* Long text sits on paper, not on clouds */
@@ -123,6 +127,17 @@ footer :focus-visible { outline-color: var(--yellow); }
 .page { max-width: 680px !important; padding-bottom: 64px !important; }
 .page h2 { margin-top: 40px; font-size: 24px; line-height: 32px; }
 .page p { margin-top: 12px; color: var(--muted); }
+
+/* All versions. leslygarreau.com reads these entries, see scripts/make-changelog.py */
+.versions { display: grid; gap: 16px; margin-top: 64px; }
+.cl-entry { padding: 32px; background: var(--card); border-radius: 28px; box-shadow: 0 16px 48px rgb(47 62 130 / 0.1); scroll-margin-top: 104px; }
+.page .cl-meta { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 14px; line-height: 20px; }
+.cl-pill { padding: 4px 12px; font-weight: 700; color: #fff; background: var(--ink); border-radius: 99px; }
+.cl-entry:first-child .cl-pill { color: var(--ink); background: var(--yellow); }
+.page .cl-entry h2 { margin-top: 16px; font-size: 30px; line-height: 36px; }
+.page .cl-intro { max-width: 680px; margin-top: 8px; font-size: 18px; line-height: 28px; color: var(--ink); }
+.cl-entry ul { display: grid; gap: 8px; max-width: 720px; margin: 16px 0 0; padding: 0 0 0 20px; color: var(--muted); }
+.cl-entry li::marker { color: var(--blue); }
 
 /* The app list: one row for each app, made for hundreds of them */
 .wider { max-width: 928px !important; }
@@ -172,6 +187,7 @@ footer :focus-visible { outline-color: var(--yellow); }
 .js .reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms var(--curve), transform 700ms var(--curve); }
 .js .reveal.in { opacity: 1; transform: none; }
 
+@media (max-width: 1000px) { .nav { gap: 16px; } .nav nav { gap: 16px; } .nav nav a:nth-child(2) { display: none; } }
 @media (max-width: 860px) {
   .nav nav a:not(.keep), .nav .keep span { display: none; }
   .nav .keep { padding: 12px 8px; }
@@ -183,6 +199,9 @@ footer :focus-visible { outline-color: var(--yellow); }
   .sub .page:not(.wider) { margin: 96px 16px 0; padding: 32px 24px !important; border-radius: 24px; }
   .lost img { width: 280px; }
   .wider > h1, .wider > h1 + p { max-width: 680px; }
+  .biter { left: calc(50% - 116px); top: 72px; width: 232px; }
+  .cl-entry { padding: 24px 20px; border-radius: 24px; }
+  .page .cl-entry h2 { font-size: 24px; line-height: 32px; }
   .detective { left: calc(50% - 116px); top: 96px; width: 232px; }
   .sky .cloud { width: 140px; }
   .foot { grid-template-columns: 1fr; padding-top: 72px; }
