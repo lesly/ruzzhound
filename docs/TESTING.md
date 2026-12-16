@@ -46,8 +46,10 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | Uninstall cancelled at the password question (1.0.4) | Not run |
 | Warning when the filter is already broken at login (1.0.4) | Not run |
 | Setup with old lists (1.0.4) | Not run |
-| Reading the site name at the start of a connection, TCP and QUIC (1.1) | Not run on a real connection, only in unit tests |
-| Blocking an app and allowing it again (1.1) | Not run |
+| Reading the site name at the start of a connection, TCP and QUIC (1.1) | Passed, 2026-12-16, build 161. Connected by address, so macOS had no name: the same Kaspersky server gave no answer under its own name and answered under a neutral one, with TLS and without encryption. 1.0.5 let both through. With QUIC two listed names got no answer from 1.1.1.1 and two neutral names did. Encrypted Client Hello was not tested |
+| Chrome (1.1) | Passed: kaspersky.com, kaspersky.co.uk, yandex.com.tr and rt.com blocked, Wikipedia, ukr.net and a QUIC test site opened. Not proven that secure DNS was in use |
+| 1.1.0 over 1.0.5 | Passed, build 161: filter replaced within 4 seconds, protection active, choices kept, `scripts/probe.sh` as before. 24 to 52 MB a second in three 50 MB downloads |
+| Blocking an app and allowing it again (1.1) | Passed with a test browser: no site opened, a page on the Mac itself did, another app was not affected, and it worked again after Allow. Calculator and Ruzzhound itself were refused. Done with a test command, not with the button |
 | New connection log (1.1) | Passed 3 of 3 rounds of `--debug-live-log` in a debug build: more than 400 rows, scrolled, closed and opened again while rows came in. Tabs, search and buttons not clicked yet |
 | Check my Mac (1.1) | Passed in a debug build: 94 apps in 81 seconds, nothing found, no false alarm. Not run on a Mac that has such an app |
 | Normal internet (Ukraine, Apple, Cloudflare) and the router | Passed |

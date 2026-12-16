@@ -207,6 +207,14 @@ enum DebugCommands {
             for site in arguments { policy.setUnblocked(site, command == "--debug-unblock") }
             try await FilterClient.set(policy)
             print("Unblocked:", policy.unblocked.sorted())
+        case "--debug-block-app", "--debug-allow-app":
+            var policy = try await FilterClient.status().policy
+            for path in arguments {
+                guard let app = BlockedApp(path: path) else { print(path, "cannot be blocked"); continue }
+                policy.setBlocked(app, command == "--debug-block-app")
+            }
+            try await FilterClient.set(policy)
+            print("Blocked apps:", policy.blockedApps.map { "\($0.name) (\($0.key))" }.sorted())
         case "--debug-protection":
             await model.refresh()
             print(model.protection)

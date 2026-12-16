@@ -78,6 +78,8 @@ xcodebuild -project Ruzzhound.xcodeproj -scheme Ruzzhound -configuration Release
   MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build \
   > "$out/build.log" 2>&1 || fail "the build failed, see $out/build.log"
 ditto .build/dd-release/Build/Products/Release/Ruzzhound.app "$app"
+# The app has no text notes of its own. Any that lie in a source folder on the build Mac stay out.
+find "$app" -name '*.md' -delete
 filter="$app/Contents/Library/SystemExtensions/com.leslygarreau.ruzzhound.filter.systemextension"
 # An unsigned build leaves the team out of the service name that the app uses to reach the filter.
 /usr/libexec/PlistBuddy -c "Set :NetworkExtension:NEMachServiceName $team.com.leslygarreau.ruzzhound.filter" "$filter/Contents/Info.plist"
