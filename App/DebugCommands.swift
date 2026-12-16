@@ -35,9 +35,9 @@ enum DebugCommands {
         if let file { try screenshot(to: file + "-menu.png") }
     }
 
-    private static func firstTable(in view: NSView?) -> NSTableView? {
+    private static func firstScrollView(in view: NSView?) -> NSScrollView? {
         guard let view else { return nil }
-        return view as? NSTableView ?? view.subviews.lazy.compactMap { firstTable(in: $0) }.first
+        return view as? NSScrollView ?? view.subviews.lazy.compactMap { firstScrollView(in: $0) }.first
     }
 
     private static func screenshot(to file: String) throws {
@@ -151,13 +151,14 @@ enum DebugCommands {
                 WindowPresenter.shared.show(.log, model: sample)
                 try await Task.sleep(for: .seconds(1))
                 let window = NSApp.windows.first { $0.isVisible && $0.title == WindowPresenter.Kind.log.rawValue }
-                guard let table = firstTable(in: window?.contentView) else { print("no table"); return }
+                guard let list = firstScrollView(in: window?.contentView) else { print("no list"); return }
                 for step in 1...12 {
                     add(1)
-                    table.scrollRowToVisible(step % 3 == 0 ? 0 : step * 30)
+                    list.contentView.scroll(to: CGPoint(x: 0, y: step % 3 == 0 ? 0 : step * 1_400))
+                    list.reflectScrolledClipView(list.contentView)
                     try await Task.sleep(for: .milliseconds(150))
                 }
-                print("round \(round): open ok, rows in the table:", table.numberOfRows)
+                print("round \(round): open ok, height of the rows:", Int(list.documentView?.frame.height ?? 0))
                 // Closed with its button, as a person does, so the presenter still holds the window.
                 window?.performClose(nil)
                 for _ in 1...6 {
@@ -172,10 +173,11 @@ enum DebugCommands {
             WindowPresenter.shared.show(.log, model: sample)
             try await Task.sleep(for: .seconds(2))
             guard let window = NSApp.windows.first(where: { $0.title == WindowPresenter.Kind.log.rawValue }),
-                  let table = firstTable(in: window.contentView) else { print("no table"); return }
-            print("log window", window.frame, "screen", window.screen?.visibleFrame ?? .zero, "table", table.frame.width, "of", table.enclosingScrollView?.contentSize.width ?? 0)
-            let cell = table.convert(table.frameOfCell(atColumn: 1, row: 0), to: nil)
-            let point = CGPoint(x: cell.minX + 50, y: cell.midY)
+                  let list = firstScrollView(in: window.contentView) else { print("no list"); return }
+            print("log window", window.frame, "screen", window.screen?.visibleFrame ?? .zero, "list", list.frame)
+            // The app in the first row.
+            let area = list.convert(list.bounds, to: nil)
+            let point = CGPoint(x: area.minX + 210, y: area.maxY - 23)
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 if let event = NSEvent.mouseEvent(
                     with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,

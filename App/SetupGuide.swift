@@ -92,7 +92,7 @@ struct SetupGuide: View {
         if step == .allowFilter {
             cardText("Now click Allow", "Click **Allow**, the grey button. The blue one says Don't Allow.")
             AllowFilterDemo()
-            small("Ruzzhound only looks at where a connection goes, by address and site name. It never reads what you send.")
+            small("Ruzzhound only looks at where a connection goes, by address and site name. It keeps nothing of what you send.")
         } else {
             switch phase {
             case .message:

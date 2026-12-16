@@ -17,7 +17,7 @@ Both use **Core**, a small Swift package with the matching, list checks, updates
 | Role | Main filter | Connections that were already open, and other protocols such as ping |
 | Log label | Connection | Packet |
 
-The packet filter reads only the destination address, protocol and port. The connection filter also looks at the site name, see below. Neither reads what an app sends after that.
+The packet filter reads only the destination address, protocol and port. The connection filter also looks at the site name, see below. Neither keeps anything else, and after the name is found the filter sees nothing more of the connection.
 
 ## Matching
 

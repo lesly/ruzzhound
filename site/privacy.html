@@ -40,7 +40,7 @@
     <p>Last updated: 16 December 2026</p>
     <h2>What the app records</h2>
     <p>For each blocked connection: the time, the app, the site or address it tried to reach, the country, the kind of traffic, and whether it was sending something. This stays on your Mac. It is deleted after 7 days, and you can clear it at any time.</p>
-    <p>Ruzzhound reads only the site name at the start of a connection, never what your apps send. It finds that name in the open part that comes before the encrypted one, looks it up in a list on your Mac and forgets it, unless the connection is blocked. It does not record connections that it allows.</p>
+    <p>Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it. In an encrypted connection the name stands in the open part before the encryption begins. In a web request without encryption it is one line near the top: Ruzzhound goes through the lines until it finds that one. It compares the name with a list on your Mac and forgets it, unless the connection is blocked. It does not record connections that it allows.</p>
     <p>Check my Mac looks inside your installed apps for Russian makers and tracking code. That happens on your Mac, and the result is not stored or sent.</p>
     <h2>Which servers the app contacts</h2>
     <p>Once a day, www.ipdeny.com and lesly.github.io for the country lists, and github.com for new versions of Ruzzhound. The last two belong to GitHub. Like every server, they see your IP address. Ruzzhound sends them nothing else about you or your Mac beyond what any download needs. No other server is contacted, unless you report an app.</p>

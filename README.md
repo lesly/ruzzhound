@@ -49,7 +49,7 @@ Ruzzhound cannot know every Russian service. One that runs on a foreign network,
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound reads only the site name at the start of a connection, never what your apps send.
+No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it.
 
 ## Install
 
