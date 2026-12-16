@@ -42,6 +42,7 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 | 1.0.4 over 1.0.3 | Passed, 2026-12-16, build 145: filter replaced within 4 seconds, protection active, choices and history kept, `scripts/probe.sh` blocked everything in Russia and Belarus and reached the rest |
 | Clicking a warning opens the menu (1.0.4) | Passed in a debug build with a simulated click |
 | Log for each account (1.0.4) | Own rows still show. Not run with a second account on the same Mac |
+| Log open while new blocks come in (1.0.5) | Failed in 1.0.2 to 1.0.4: the app closed, the filter went on. Fixed, then passed 3 of 3 times in a debug build with `--debug-live-log`: 400 to 450 rows, scrolled, closed and opened again |
 | Uninstall cancelled at the password question (1.0.4) | Not run |
 | Warning when the filter is already broken at login (1.0.4) | Not run |
 | Setup with old lists (1.0.4) | Not run |

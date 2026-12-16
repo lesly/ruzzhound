@@ -27,7 +27,7 @@ struct LogView: View {
             .width(min: 130, ideal: 245)
             TableColumn("") { event in
                 HStack(spacing: 14) {
-                    UnblockButton(event: event) { unblocking = event }
+                    UnblockButton(model: model, event: event) { unblocking = event }
                     if AppReporter.wasReported(event) {
                         Text("Reported").font(.system(size: 12)).foregroundStyle(Color.inkMuted)
                     } else if AppReporter.canReport(event) {
@@ -70,7 +70,9 @@ struct LogView: View {
 
 /// The way back when a list is wrong, or when someone needs the site anyway.
 private struct UnblockButton: View {
-    @EnvironmentObject private var model: AppModel
+    /// Handed over by the log. A table can draw a row before its environment is there, and an environment object that is
+    /// missing ends the app: that happened in 1.0.2 to 1.0.4 when a block came in while the log was open.
+    @ObservedObject var model: AppModel
     let event: BlockedEvent
     /// Asks first: it counts for every app, not only for the one in this row.
     let unblock: () -> Void
