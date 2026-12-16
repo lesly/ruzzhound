@@ -49,10 +49,10 @@ public enum ServerName {
         var lines = bytes.split(separator: UInt8(ascii: "\n"), omittingEmptySubsequences: false)
         let last = lines.removeLast()  // may go on in the next bytes
         for line in lines.dropFirst() {
-            let text = String(decoding: line, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            if text.isEmpty { return .none }  // the end of the header
-            guard text.lowercased().hasPrefix("host:") else { continue }
-            let host = text.dropFirst(5).trimmingCharacters(in: .whitespaces)
+            if line.isEmpty || line.elementsEqual([13]) { return .none }  // the end of the header
+            // Only the start of each line is compared. The other lines, cookies for example, are not read.
+            guard line.count > 5, zip(line, "host:".utf8).allSatisfy({ $0 == $1 || $0 | 0x20 == $1 }) else { continue }
+            let host = String(decoding: line.dropFirst(5), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             return name(Array(host.prefix { $0 != ":" }.utf8))
         }
         return last.count > 8_192 ? .none : .incomplete

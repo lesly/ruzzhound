@@ -1,9 +1,11 @@
 import RuzzhoundCore
 import NetworkExtension
+import os
 
 /// Sees every new outgoing TCP and UDP connection before it leaves the app, and before a VPN encrypts it.
 final class FilterDataProvider: NEFilterDataProvider {
     private let engine = FilterEngine.shared
+    private let starts = OSAllocatedUnfairLock(initialState: ConnectionStarts())
 
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {
         let outgoing = NENetworkRule(
@@ -47,18 +49,20 @@ final class FilterDataProvider: NEFilterDataProvider {
         guard let flow = flow as? NEFilterSocketFlow, let endpoint = flow.remoteEndpoint as? NWHostEndpoint else { return .allow() }
         if isBlocked(flow, endpoint, name: nil) { return .drop() }
         guard engine.usesSiteNames, mayGiveName(flow, endpoint) else { return .allow() }
-        let reading = flow.socketProtocol == IPPROTO_UDP ? ServerName.inDatagrams(readBytes) : ServerName.inStream(readBytes)
-        switch reading {
-        case .name(let name):
-            return isBlocked(flow, endpoint, name: name) ? .drop() : .allow()
-        case .incomplete where readBytes.count < ServerName.maxBytes:
-            return NEFilterDataVerdict(passBytes: 0, peekBytes: readBytes.count + Self.firstLook)
-        default:
-            return .allow()
+        let start = starts.withLock { $0.add(readBytes, at: offset, of: flow.identifier) }
+        let reading = flow.socketProtocol == IPPROTO_UDP ? ServerName.inDatagrams(start) : ServerName.inStream(start)
+        if reading == .incomplete, start.count < ServerName.maxBytes {
+            return NEFilterDataVerdict(passBytes: 0, peekBytes: start.count + Self.firstLook)
         }
+        starts.withLock { $0.forget(flow.identifier) }
+        guard case .name(let name) = reading else { return .allow() }
+        return isBlocked(flow, endpoint, name: name) ? .drop() : .allow()
     }
 
-    override func handleOutboundDataComplete(for flow: NEFilterFlow) -> NEFilterDataVerdict { .allow() }
+    override func handleOutboundDataComplete(for flow: NEFilterFlow) -> NEFilterDataVerdict {
+        starts.withLock { $0.forget(flow.identifier) }
+        return .allow()
+    }
 
     // MARK: Deciding
 

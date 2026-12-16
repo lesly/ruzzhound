@@ -1,4 +1,4 @@
-ruzzhound-sites 1 1797418454
+ruzzhound-sites 1 1797419848
 # Made by scripts/make-sites.py from v2fly/domain-list-community, MIT License, Copyright (c) 2018-2019 V2Ray.
 [RU]
 # yandex
@@ -64,7 +64,6 @@ yandex.tr
 yandex.travel
 yandex.uz
 yandexadexchange.net
-yandexcloud.net
 yandexcom.net
 yandexdataschool.com
 yandexgo.com
@@ -462,7 +461,6 @@ wildberries.tm
 wildberries.uz
 xn--90ab.com
 # ozon
-ewisdom.us.kg
 ozon.app
 ozon.com
 ozon.com.kz
@@ -500,7 +498,6 @@ chizhik.club
 okolo.app
 perekrestok.com
 x5.ai
-x5.com
 x5.digital
 x5.group
 x5.media
@@ -544,20 +541,16 @@ dashlytrack.app
 mail-carrotquest.io
 pushgrow.io
 # beget
-beget.app
 beget.cloud
 beget.com
 beget.de
 beget.email
 beget.hosting
 beget.pro
-beget.tech
-begetcdn.cloud
 sprut.io
 # selectel
 chipcore.com
 haicomdc.com
-selcdn.net
 selectel.academy
 selectel.blog
 selectel.com
@@ -577,13 +570,11 @@ timeweb.com
 timeweb.org
 timeweb.tech
 timewebcloud.kz
-twc1.net
 # regru
 reg.cloud
 reg.com
 # more
 ddos-guard.net
-edna.io
 flocktory.com
 gazprom.com
 gazprombank.com

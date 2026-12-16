@@ -131,7 +131,7 @@ import Testing
             (.belarus, { ipv6, text in ipv6 ? text : "" }),                   // empty
             (.russia, { ipv6, text in ipv6 ? text : "<html>error</html>" }),  // not a list
             (.russia, { ipv6, text in ipv6 ? text : "5.8.0.0/22" }),          // lost most ranges
-            (.northKorea, { _, _ in throw URLError(.networkConnectionLost) }),
+            (.northKorea, { _, _ in throw URLError(.networkConnectionLost) }), (.russia, { _, _ in throw URLError(.timedOut) }),
         ]
         let now = Date(timeIntervalSince1970: 2_000_000_000)
         // A range that only the new lists have.

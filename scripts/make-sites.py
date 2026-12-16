@@ -37,7 +37,7 @@ MORE = {
         "tass.com", "gazprom.com", "lukoil.com", "rosneft.com",  # state news agency, oil and gas
         "gazprombank.com", "vtb.com", "moex.com", "koronapay.com",  # banks, the Moscow exchange, money transfers
         "jivosite.com", "sber.pro", "sbercloud.tech",  # Sber
-        "roistat.com", "flocktory.com", "edna.io",  # statistics and messages inside websites
+        "roistat.com", "flocktory.com",  # statistics and messages inside websites
         "ivi.tv", "ivicdn.tv", "premier.one", "ngenix.net", "ddos-guard.net",
     ],
     "BY": [],
@@ -51,6 +51,10 @@ NEVER = [
     "support-uber.com",  # carries the name of another company
     "telega.info", "telega.me", "dahlmessenger.com", "aodahl.com",  # messengers, owner not clear
     "algoritmika.org", "yclients.com", "youla.io", "tarantool.io",
+    "x5.com",  # the former owner in Amsterdam, which lost the Russian company in 2024
+    "ewisdom.us.kg",  # no sign that it belongs to Ozon
+    # Customers of Russian hosting companies put their own sites under these. Those in Russia are caught by their address.
+    "twc1.net", "beget.tech", "beget.app", "begetcdn.cloud", "selcdn.net", "yandexcloud.net",
     # Not a company's own site, but a place at a global service.
     "akamaized.net", "amazonaws.com", "cloudfront.net",
 ]

@@ -82,9 +82,11 @@ public struct DatabaseUpdater: Sendable {
             } catch let failure as Failure {
                 problems.append("\(country.name): \(failure)")
             } catch {
-                // No connection. The other countries would only wait for the same error.
                 problems.append("\(country.name): \(error.localizedDescription)")
-                break
+                // Without internet, or when the server cannot be found, the other countries would fail in the same way. A
+                // timeout says nothing about them.
+                let noServer: [URLError.Code] = [.notConnectedToInternet, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed]
+                if let code = (error as? URLError)?.code, noServer.contains(code) { break }
             }
         }
         let problem = problems.isEmpty ? nil : problems.joined(separator: ", ")

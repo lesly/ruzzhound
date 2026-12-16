@@ -43,6 +43,31 @@ import Testing
         }
     }
 
+    /// macOS hands over the start in pieces, and says where each belongs.
+    @Test func putsPiecesTogether() throws {
+        let request = Data("GET / HTTP/1.1\r\nHost: mc.yandex.com\r\n\r\n".utf8)
+        let hello = records(hello("mc.yandex.com", padding: 300))
+        for (whole, read) in [(request, ServerName.inStream), (hello, ServerName.inStream), (try example("rfc9001"), ServerName.inDatagrams)] {
+            for cut in stride(from: 1, to: whole.count, by: 7) {
+                var starts = ConnectionStarts()
+                let id = UUID()
+                let first = read(starts.add(whole.prefix(cut), at: 0, of: id))
+                // Only the new bytes, or everything again from the start: both lead to the name.
+                #expect(read(starts.add(whole.dropFirst(cut), at: cut, of: id)) == read(whole), "\(cut)")
+                #expect(read(starts.add(whole, at: 0, of: id)) == read(whole))
+                #expect(first == .incomplete || first == read(whole), "\(cut)")
+                starts.forget(id)
+                #expect(starts.count == 0)
+            }
+        }
+        var starts = ConnectionStarts(limit: 2)
+        let ids = [UUID(), UUID(), UUID()]
+        for id in ids { _ = starts.add(Data([1]), at: 0, of: id) }
+        #expect(starts.count == 2)
+        #expect(starts.add(Data([2]), at: 1, of: ids[2]) == Data([1, 2]))
+        #expect(starts.add(Data([9]), at: 7, of: ids[2]) == Data([1, 2]), "a gap")
+    }
+
     @Test func readsTheNameInAWebRequest() {
         func read(_ text: String) -> ServerName.Reading { ServerName.inStream(Data(text.utf8)) }
         #expect(read("GET / HTTP/1.1\r\nAccept: */*\r\nHost: Example.com:80\r\n\r\n") == .name("example.com"))

@@ -120,8 +120,20 @@ enum MacCheck {
         let names = [SecTrustSettingsDomain.user, .admin].flatMap { domain -> [String] in
             var certificates: CFArray?
             guard SecTrustSettingsCopyCertificates(domain, &certificates) == errSecSuccess else { return [] }
-            return ((certificates as? [SecCertificate]) ?? []).compactMap { SecCertificateCopySubjectSummary($0) as String? }
+            return ((certificates as? [SecCertificate]) ?? []).filter { isTrusted($0, domain) }
+                .compactMap { SecCertificateCopySubjectSummary($0) as String? }
         }
         return Set(names.filter { $0.hasPrefix("Russian Trusted") }).sorted()
+    }
+
+    /// The list also holds certificates that someone set to "Never Trust". No settings at all means: trust always.
+    private static func isTrusted(_ certificate: SecCertificate, _ domain: SecTrustSettingsDomain) -> Bool {
+        var settings: CFArray?
+        guard SecTrustSettingsCopyTrustSettings(certificate, domain, &settings) == errSecSuccess else { return false }
+        guard let settings = settings as? [[String: Any]], !settings.isEmpty else { return true }
+        return settings.contains { setting in
+            guard let result = (setting[kSecTrustSettingsResult as String] as? NSNumber)?.uint32Value else { return true }
+            return result == SecTrustSettingsResult.trustRoot.rawValue || result == SecTrustSettingsResult.trustAsRoot.rawValue
+        }
     }
 }

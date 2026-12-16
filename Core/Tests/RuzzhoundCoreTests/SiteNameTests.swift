@@ -18,7 +18,7 @@ import Testing
     /// Only whole parts of a name count, and only at its end.
     @Test(arguments: [
         "ru", "", ".", "ru.example.com", "guru", "notvk.com", "vk.com.example.org", "yandex.ua", "rada.gov.ua",
-        "example.com.ua", "printer.local", "apple.com", "example.com.tr", "com.tr", "example.co.uk", "start.com", "support.apple.com",
+        "example.com.ua", "printer.local", "apple.com", "example.com.tr", "com.tr", "example.co.uk", "start.com", "support.apple.com", "customer.twc1.net", "customer.beget.tech", "www.x5.com",
     ])
     func leavesOthersAlone(_ name: String) {
         #expect(names.country(of: name) == nil)
