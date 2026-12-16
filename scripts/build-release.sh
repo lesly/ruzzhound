@@ -5,7 +5,7 @@
 #   scripts/build-release.sh <x.y.z> --publish  Check that build again and put it on GitHub Releases. Installed copies
 #                                               see the update within a day.
 #
-# Needs a clean commit, release-notes/<x.y.z>.md with "- " lines, and on this Mac:
+# Needs a clean commit, release-notes/<x.y.z>.md with a title, an intro and "- " lines, and on this Mac:
 #   - a keychain with the Developer ID identity and the notary login (RUZZHOUND_KEYCHAIN, RUZZHOUND_NOTARY)
 #   - the update key in ~/Library/Keychains/.ruzzhound-sparkle-key
 #   - signing/app.provisionprofile and signing/filter.provisionprofile (Developer ID, Network Extensions)
@@ -55,11 +55,13 @@ if [[ "${2:-}" == --publish ]]; then
   gh release view "v$version" --repo $repo >/dev/null 2>&1 && fail "v$version is already published"
   gh release create "v$version" "$dmg" "$out/Ruzzhound.dmg.sha256" "$out/appcast.xml" --repo $repo --target "$commit" \
     --title "Ruzzhound $version" --notes-file "$notes"
+  gh workflow run pages.yml --repo $repo || echo "release: start the Website workflow by hand, or the changelog misses $version" >&2
   exit 0
 fi
 
 [[ -z "$(git status --porcelain)" ]] || fail "commit your changes first: a release is built from a commit"
 grep -q '^- ' "$notes" 2>/dev/null || fail "write $notes first"
+for name in title intro; do grep -q "^<!-- $name: ..* -->" "$notes" || fail "$notes needs <!-- $name: ... -->, for the changelog"; done
 for name in app filter; do [[ -f signing/$name.provisionprofile ]] || fail "signing/$name.provisionprofile is missing"; done
 [[ ! -e "$out" ]] || fail "$out already exists: move it away first"
 security unlock-keychain -p "$(cat "$password_file")" "$keychain"
