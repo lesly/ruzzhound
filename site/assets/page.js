@@ -42,6 +42,40 @@ if (line) {
   light();
 }
 
+// The small scenes in the cards only run while they can be seen.
+const cards = document.querySelector(".bento");
+if (cards) new IntersectionObserver(([entry]) => cards.classList.toggle("live", entry.isIntersecting)).observe(cards);
+
+// The buried cable runs from the hole the dog digs to the socket of the server, wherever the two are on this screen.
+const cable = document.querySelector(".buried");
+if (cable) {
+  const layers = ["shade", "halo", "edge", "body", "core", "gleam", "pulse"].map((name) => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("class", name);
+    return cable.appendChild(path);
+  });
+  const under = cable.parentElement;
+  const draw = () => {
+    const ground = under.getBoundingClientRect();
+    const dog = document.querySelector(".digger").getBoundingClientRect();
+    const server = under.querySelector(".server").getBoundingClientRect();
+    const x = dog.left - ground.left + dog.width * 0.76;
+    const endX = server.left - ground.left + server.width * 0.16;
+    const endY = server.top - ground.top + server.height * 0.765;
+    const down = endX - 58;
+    const path = [
+      `M${x} -30`,
+      `C${x} 70 ${x + 60} 84 ${x + (down - x) * 0.45} 92`,
+      `S${down} 130 ${down + 6} 290`,
+      `C${down + 10} ${endY - 120} ${down - 14} ${endY - 60} ${down - 4} ${endY - 14}`,
+      `S${endX - 30} ${endY + 14} ${endX} ${endY}`,
+    ].join("");
+    for (const layer of layers) layer.setAttribute("d", path);
+  };
+  new ResizeObserver(draw).observe(under);
+  draw();
+}
+
 // Counts a click on Download, without waiting for the answer: the download must work when the counter does not.
 for (const link of document.querySelectorAll('a[href$=".dmg"]')) {
   const place = link.closest(".nav") ? "top bar" : link.closest(".hero") ? "first screen" : "bottom";
