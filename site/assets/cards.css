@@ -1,0 +1,154 @@
+/* "What you get" on the home page: each card acts out its point. Every scene starts and ends at rest, loops without a jump,
+   and only runs while it is on screen (page.js sets .live). Without motion, each one shows its last moment. */
+.world .bento article { padding: 12px; background: #fdfdf8; }
+.bento h3 { margin: 16px 12px 0; }
+.world .bento article > p { margin: 4px 12px 12px; }
+.show { position: relative; height: 192px; overflow: hidden; font-size: 12px; line-height: 16px; background: #dbe7ff; border-radius: 16px; user-select: none; }
+.js .bento:not(.live) * { animation-play-state: paused !important; }
+.show b { display: grid; place-items: center; flex: none; width: 32px; height: 32px; font-size: 16px; color: #fff; background: #0a6fd8; border-radius: 8px; }
+.show .p { background: #a82fc0; }
+.show .f { background: #c2501c; }
+.show .m { background: #d6336c; }
+.show .n { background: #0b7a5b; }
+.show ul { margin: 0; padding: 0; list-style: none; }
+.show li { display: flex; align-items: center; gap: 8px; height: 48px; margin-bottom: 8px; padding: 0 8px; color: var(--muted); background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgb(47 62 130 / 0.12); }
+.show li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show strong { display: block; color: var(--ink); }
+.show em { flex: none; padding: 4px 8px; font-style: normal; font-weight: 700; color: #11683a; background: #dff5e7; border-radius: 8px; }
+.show em.cut { color: #a81d20; background: #fde3e1; }
+.cursor { position: absolute; width: 28px; fill: #151822; stroke: #fff; stroke-width: 1.5px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3)); }
+
+/* 1. A new blocked app lands on top of the list */
+.rows ul { padding: 12px; animation: land 7.5s var(--curve) infinite; }
+.rows::after { content: ""; position: absolute; inset: auto 0 0; height: 40px; background: linear-gradient(transparent, #dbe7ff); }
+@keyframes land {
+  0%, 20% { transform: translateY(-168px); }
+  33%, 53% { transform: translateY(-112px); }
+  66%, 86% { transform: translateY(-56px); }
+  99%, 100% { transform: none; }
+}
+
+/* 2. The bell rings and the notification drops in */
+.bark { background: #fff0c2; }
+.toast { position: absolute; left: 16px; right: 16px; top: 16px; z-index: 1; display: flex; align-items: center; gap: 8px; overflow: hidden; height: 60px; padding: 0 12px 0 72px; font-family: -apple-system, system-ui, sans-serif; color: #535358; background: #fff; border-radius: 16px; box-shadow: 0 12px 24px rgb(120 90 0 / 0.2); animation: toast 6s var(--curve) infinite; }
+.toast img { position: absolute; left: -2px; top: 2px; max-width: none; }
+.toast span { flex: 1; }
+.toast strong { font-weight: 600; white-space: nowrap; }
+.toast b { width: 28px; height: 28px; }
+.bell { position: absolute; left: calc(50% - 36px); bottom: 12px; width: 72px; fill: #f5a800; transform-origin: 50% 10%; animation: bell 6s var(--curve) infinite; }
+.bell .clapper { fill: #c97f00; }
+.ring { position: absolute; left: calc(50% - 44px); bottom: 4px; width: 88px; height: 88px; border: 3px solid #f5a800; border-radius: 50%; opacity: 0; animation: ring 6s var(--curve) infinite; }
+.ring.late { animation-delay: 300ms; }
+@keyframes toast {
+  0%, 8% { opacity: 0; transform: translateY(-72px) scale(0.96); }
+  18%, 80% { opacity: 1; transform: none; }
+  90%, 100% { opacity: 0; transform: translateY(-72px) scale(0.96); }
+}
+@keyframes bell {
+  0%, 26%, 100% { transform: none; }
+  3%, 11%, 19% { transform: rotate(16deg); }
+  7%, 15% { transform: rotate(-16deg); }
+  22% { transform: rotate(-6deg); }
+}
+@keyframes ring {
+  0%, 4% { opacity: 0; transform: scale(0.6); }
+  8% { opacity: 0.6; }
+  28%, 100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* 3. A click on the row opens Finder at the app */
+.find { padding: 12px; background: #e6e0ff; }
+.find em { color: var(--muted); background: #eef0f6; }
+.find li { animation: press 7s var(--curve) infinite; }
+.finder { position: absolute; left: 24px; right: 24px; top: 72px; height: 108px; background: #fff; border-radius: 16px; box-shadow: 0 16px 32px rgb(60 40 130 / 0.24); transform-origin: 30% 0; animation: finder 7s var(--curve) infinite; }
+.world .finder p { display: flex; align-items: center; gap: 4px; margin: 0; padding: 8px 12px; font-weight: 700; }
+.finder i, .window i { width: 8px; height: 8px; background: #ff5f57; border-radius: 50%; }
+.finder i + i, .window i + i { background: #febc2e; }
+.finder i + i + i, .window i + i + i { margin-right: 8px; background: #28c840; }
+.finder div { display: flex; justify-content: space-around; padding: 0 8px; }
+.finder span { display: grid; justify-items: center; gap: 4px; padding: 8px; white-space: nowrap; border-radius: 12px; }
+.finder .hit { color: #fff; background: #1857c9; animation: hit 7s var(--curve) infinite; }
+.find .cursor { left: 60%; top: 34px; animation: reach 7s var(--curve) infinite; }
+@keyframes reach {
+  0%, 4% { transform: translate(90px, 130px); }
+  18% { transform: none; }
+  22% { transform: scale(0.84); }
+  26%, 82% { transform: none; }
+  96%, 100% { transform: translate(90px, 130px); }
+}
+@keyframes press { 0%, 19%, 27%, 100% { transform: none; } 22% { transform: scale(0.97); } }
+@keyframes finder {
+  0%, 24% { opacity: 0; transform: translateY(-16px) scale(0.9); }
+  34%, 86% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: translateY(-8px) scale(0.96); }
+}
+@keyframes hit { 0%, 38% { color: var(--muted); background: transparent; } 44%, 100% { color: #fff; background: #1857c9; } }
+
+/* 4. The window closes, the shield in the menu bar stays */
+.away { background: #262b5c; }
+.bar { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; font-weight: 700; color: #fff; background: rgb(255 255 255 / 0.16); }
+.bar span { width: 12px; height: 12px; background: rgb(255 255 255 / 0.36); border-radius: 4px; }
+.bar span:first-child { margin-left: auto; }
+.badge { width: 20px; fill: #22b35e; animation: badge 7s var(--curve) infinite; }
+.tick { fill: none; stroke: #fff; stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; }
+.window { position: absolute; left: calc(50% - 88px); top: 52px; width: 176px; height: 116px; padding: 12px; color: var(--ink); background: #fff; border-radius: 16px; box-shadow: 0 16px 32px rgb(0 0 0 / 0.32); opacity: 0; transform-origin: 100% 0; animation: shut 7s var(--curve) infinite; }
+.world .window p { display: flex; gap: 4px; margin: 0 0 12px; }
+.window span { display: block; height: 8px; margin-top: 12px; background: #e6e9f3; border-radius: 4px; }
+.window span:last-child { width: 64%; }
+.still { position: absolute; left: 50%; top: 92px; padding: 12px 16px; font-size: 14px; line-height: 20px; font-weight: 700; white-space: nowrap; color: #0c4a28; background: #c9f5da; border-radius: 99px; transform: translateX(-50%); animation: still 7s var(--curve) infinite; }
+.away .cursor { left: calc(50% - 74px); top: 66px; opacity: 0; animation: closer 7s var(--curve) infinite; }
+@keyframes closer {
+  0%, 6% { opacity: 1; transform: translate(130px, 90px); }
+  22% { opacity: 1; transform: none; }
+  25% { opacity: 1; transform: scale(0.84); }
+  29% { opacity: 1; transform: none; }
+  40%, 92% { opacity: 0; transform: translate(130px, 90px); }
+  100% { opacity: 1; transform: translate(130px, 90px); }
+}
+@keyframes shut {
+  0%, 26% { opacity: 1; transform: none; }
+  38%, 88% { opacity: 0; transform: translate(24px, -40px) scale(0.1); }
+  98%, 100% { opacity: 1; transform: none; }
+}
+@keyframes badge { 0%, 34%, 52%, 100% { transform: none; } 40% { transform: scale(1.5); } }
+@keyframes still {
+  0%, 38% { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  50%, 82% { opacity: 1; transform: translateX(-50%); }
+  90%, 100% { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+}
+
+/* 5. Only the address is read, the letter stays closed */
+.post { background: #d5f0e4; }
+.letter { position: absolute; left: calc(50% - 92px); top: 20px; width: 184px; }
+.letter svg { display: block; width: 100%; fill: #fff; filter: drop-shadow(0 12px 16px rgb(10 80 50 / 0.2)); }
+.letter path { fill: none; stroke: #d3e3db; stroke-width: 4px; stroke-linecap: round; }
+.world .letter p { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; font-weight: 700; text-align: center; color: var(--ink); }
+.scan { position: absolute; left: 16px; right: 16px; bottom: 8px; height: 28px; background: rgb(30 106 241 / 0.16); border: 2px solid #1e6af1; border-radius: 8px; opacity: 0; animation: scan 6.5s var(--curve) infinite; }
+.stamp { position: absolute; left: calc(50% + 12px); top: 32px; padding: 4px 12px; font-size: 18px; line-height: 24px; font-weight: 800; color: #cf2a2d; background: rgb(255 255 255 / 0.9); border: 3px solid #cf2a2d; border-radius: 12px; transform: rotate(-10deg); animation: stamp 6.5s var(--curve) infinite; }
+.closed { position: absolute; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 12px 4px 8px; font-weight: 700; white-space: nowrap; color: #0c5a38; background: #fff; border-radius: 99px; transform: translateX(-50%); }
+.closed svg { width: 16px; fill: currentColor; }
+@keyframes scan {
+  0%, 8% { opacity: 0; transform: scaleX(0.2); }
+  18%, 38% { opacity: 1; transform: none; }
+  46%, 100% { opacity: 0; transform: none; }
+}
+@keyframes stamp {
+  0%, 40% { opacity: 0; transform: rotate(-10deg) scale(1.8); }
+  47%, 88% { opacity: 1; transform: rotate(-10deg); }
+  95%, 100% { opacity: 0; transform: rotate(-10deg); }
+}
+
+/* 6. The switch turns on, the download line does not change */
+.light { display: grid; gap: 8px; align-content: center; padding: 12px; background: #ffe2d1; }
+.meter, .speed { padding: 12px; font-weight: 700; color: var(--muted); background: #fff; border-radius: 12px; }
+.meter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.meter strong { font-size: 20px; line-height: 24px; }
+.meter i { flex: 0 0 100%; height: 8px; margin-top: 8px; background: linear-gradient(#22b35e, #22b35e) 0 / 8px 100% no-repeat #f0ebe6; border-radius: 4px; }
+.world .speed p { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.switch { position: relative; width: 36px; height: 22px; background: #22b35e; border-radius: 12px; animation: on 6s var(--curve) infinite; }
+.switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transform: translateX(14px); animation: knob 6s var(--curve) infinite; }
+.speed svg { display: block; width: 100%; height: 40px; margin-top: 4px; }
+.speed path { fill: none; stroke: #1e6af1; stroke-width: 3px; vector-effect: non-scaling-stroke; animation: flow 1.6s linear infinite; }
+@keyframes flow { to { transform: translateX(-80px); } }
+@keyframes on { 0%, 30%, 100% { background: #c8ccd6; } 38%, 92% { background: #22b35e; } }
+@keyframes knob { 0%, 30%, 100% { transform: none; } 38%, 92% { transform: translateX(14px); } }

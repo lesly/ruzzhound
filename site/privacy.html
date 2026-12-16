@@ -9,9 +9,10 @@
 <link rel="canonical" href="https://lesly.github.io/ruzzhound/privacy.html">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body class="sub">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
@@ -25,6 +26,12 @@
   </nav>
   <a class="button small" href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg">Download</a>
 </header>
+
+<div class="sky" aria-hidden="true">
+  <img class="cloud one" src="assets/world-cloud-1.webp" width="560" height="288" alt="">
+  <img class="cloud two" src="assets/world-cloud-2.webp" width="560" height="149" alt="">
+  <img class="bank" src="assets/world-cloud-bank.webp" width="2000" height="833" alt="">
+</div>
 
 <main id="main">
   <section class="page">
@@ -47,15 +54,38 @@
   </section>
 </main>
 
+<div class="ground" aria-hidden="true"><img class="lawn" src="assets/world-meadow.webp" width="2000" height="1125" loading="lazy" alt=""></div>
+
 <footer>
-  <p>Made by Lesly Garreau. Country lists powered by the <a href="https://www.ipdeny.com">IPDENY.COM IP database</a>. <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
-  <nav aria-label="Footer">
-    <a href="apps.html">Apps that call Russia</a>
-    <a href="privacy.html">Privacy</a>
-    <a href="https://github.com/lesly/ruzzhound/blob/main/LICENSE">License</a>
-    <a href="https://github.com/lesly/ruzzhound/security">Security</a>
-    <a href="https://github.com/lesly/ruzzhound">Source code</a>
-  </nav>
+  <img class="soil" src="assets/world-underground.webp" width="2000" height="1125" loading="lazy" alt="">
+  <div class="foot">
+    <div class="about">
+      <a class="brand" href="./"><img src="assets/icon.webp" alt="" width="48" height="48">Ruzzhound</a>
+      <p>The free guard dog for your Mac. Made by Lesly Garreau.</p>
+    </div>
+    <nav aria-label="Footer">
+      <div>
+        <h2>The dog</h2>
+        <a href="./#how">How it works</a>
+        <a href="./#limits">Limits</a>
+        <a href="./#questions">Questions</a>
+      </div>
+      <div>
+        <h2>The list</h2>
+        <a href="apps.html">Apps that call Russia</a>
+        <a href="apps.html#meaning">What it means</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+      <div>
+        <h2>Open source</h2>
+        <a href="https://github.com/lesly/ruzzhound">Source code</a>
+        <a href="https://github.com/lesly/ruzzhound/releases">All versions</a>
+        <a href="https://github.com/lesly/ruzzhound/security">Security</a>
+        <a href="https://github.com/lesly/ruzzhound/blob/main/LICENSE">License</a>
+      </div>
+    </nav>
+    <p class="credits">Country lists powered by the <a href="https://www.ipdeny.com">IPDENY.COM IP database</a>. <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
+  </div>
 </footer>
 </body>
 </html>
