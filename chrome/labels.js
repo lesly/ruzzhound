@@ -9,6 +9,10 @@
   const known = new WeakMap();  // link: { href, found, label, times }
   const labels = new Map();  // label: link
 
+  /** Also a picture that comes from the style sheet, or an empty link with a name that lies over a card. */
+  const isPicture = (anchor) => !!anchor.querySelector("img, picture, svg, video, canvas") || !!(anchor.ariaLabel || anchor.title)
+    || [anchor, ...anchor.querySelectorAll("*")].some((part) => getComputedStyle(part).backgroundImage !== "none");
+
   function place(anchor) {
     const before = known.get(anchor);
     // The page drew the link again and our label went with it. Not for ever, or the two would fight.
@@ -20,7 +24,7 @@
     // Never inside a text that somebody writes: the label would become part of it. A picture has no place for it.
     if (!found || anchor.isContentEditable) return entry;
     const hasText = anchor.textContent.trim() !== "";
-    if (!hasText && !anchor.querySelector("img, picture, svg, video")) {
+    if (!hasText && !isPicture(anchor)) {
       known.delete(anchor);  // The text may still come.
       return entry;
     }
