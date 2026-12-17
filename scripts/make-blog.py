@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Writes the blog from blog/*.md: site/blog/index.html, one page per post, and the blog part of site/sitemap.xml.
+
+    scripts/make-blog.py
+
+A post is a Markdown file in blog/ that starts with these lines (the file name becomes the address):
+
+    ---
+    title: The title
+    description: One or two sentences for the blog page and for search engines.
+    date: 2026-12-17
+    scene: night            (the landscape behind the cover: night, meadow, mountains)
+    character: server       (who stands in it: server, detective, dig, sit, bite. Two are fine: server, detective)
+    draft: yes              (optional: the post is left out until this line is gone)
+    ---
+
+The text understands: ## and ### headings, paragraphs, lists that start with "- ", quotes that start with "> ",
+**bold**, *slanted*, `code`, [links](address), and a block of steps:
+
+    ```steps
+    The question | The answer
+    ```
+
+Nothing else is needed: no library, so the website run needs nothing new.
+"""
+import datetime
+import html
+import json
+import math
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+POSTS, OUT, SITEMAP = ROOT / "blog", ROOT / "site/blog", ROOT / "site/sitemap.xml"
+URL = "https://ruzzhound.com"
+SCENES = {"night": (2000, 1125), "meadow": (2000, 1125), "mountains": (2000, 1125)}
+CHARACTERS = {"server": (700, 690), "detective": (900, 720), "dig": (900, 622), "sit": (800, 1123), "bite": (900, 900)}
+CSP = "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+DOWNLOAD = "https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"
+
+
+def inline(text):
+    # Escaped once, here: a link's address is then already safe, apart from quotes.
+    text = html.escape(text, quote=False)
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{m[2].replace(chr(34), "&quot;")}">{m[1]}</a>', text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+
+
+def body(markdown):
+    """Markdown to HTML, for the few things a post uses. Fails loudly on anything else."""
+    out, lines, i = [], markdown.strip().splitlines(), 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+        elif line.startswith("```steps"):
+            end = lines.index("```", i + 1)
+            steps = [row.split(" | ", 1) for row in lines[i + 1:end] if row.strip()]
+            assert all(len(step) == 2 for step in steps), "each step is: question | answer"
+            items = "\n".join(f'  <li><h3>{inline(q)}</h3><p>{inline(a)}</p></li>' for q, a in steps)
+            out.append(f'<ol class="steps">\n{items}\n</ol>')
+            i = end + 1
+        elif line.startswith("```"):
+            raise SystemExit(f"unknown block: {line}")
+        elif line.startswith(("## ", "### ")):
+            level = 2 if line.startswith("## ") else 3
+            text = line[level + 1:].strip()
+            slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+            out.append(f'<h{level} id="{slug}">{inline(text)}</h{level}>')
+            i += 1
+        else:
+            block = []
+            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("## ", "### ", "```")):
+                block.append(lines[i])
+                i += 1
+            if all(row.startswith("- ") for row in block):
+                out.append("<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>")
+            elif all(row.startswith(">") for row in block):
+                out.append(f"<blockquote><p>{inline(' '.join(row.lstrip('> ').strip() for row in block))}</p></blockquote>")
+            else:
+                out.append(f"<p>{inline(' '.join(row.strip() for row in block))}</p>")
+    return "\n".join(out)
+
+
+def read(path):
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---\n"):
+        return None
+    head, markdown = text[4:].split("\n---\n", 1)
+    post = dict(line.split(": ", 1) for line in head.strip().splitlines())
+    for key in ("title", "description", "date", "scene", "character"):
+        assert post.get(key), f"{path.name} needs {key}"
+    if post.get("draft"):
+        return None
+    post["slug"] = path.stem
+    post["day"] = datetime.date.fromisoformat(post["date"])
+    post["characters"] = [name.strip() for name in post["character"].split(",")]
+    assert post["scene"] in SCENES, f"{path.name}: scene is one of {', '.join(SCENES)}"
+    assert all(name in CHARACTERS for name in post["characters"]), f"{path.name}: character is one of {', '.join(CHARACTERS)}"
+    assert 1 <= len(post["characters"]) <= 2, f"{path.name}: one or two characters"
+    words = len(re.findall(r"\w+", markdown))
+    post["minutes"] = max(1, math.ceil(words / 220))
+    post["html"] = body(markdown)
+    return post
+
+
+def scene(post, size):
+    w, h = SCENES[post["scene"]]
+    parts = [f'<img class="land" src="../assets/world-{post["scene"]}.webp" width="{w}" height="{h}" alt=""{size}>']
+    for place, name in zip(("one", "two"), post["characters"]):
+        cw, ch = CHARACTERS[name]
+        parts.append(f'<img class="who {place} {name}" src="../assets/world-{name if name == "server" else "dog-" + name}.webp" '
+                     f'width="{cw}" height="{ch}" alt=""{size}>')
+    return f'<div class="scene {post["scene"]}" aria-hidden="true">\n    ' + "\n    ".join(parts) + "\n  </div>"
+
+
+def when(post):
+    return f'<time datetime="{post["day"]}">{post["day"].day} {post["day"]:%B %Y}</time>'
+
+
+def page(title, description, address, main, kind="website", extra="", sky=""):
+    esc = lambda text: html.escape(text)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<link rel="canonical" href="{address}">
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/blog.css">
+<meta property="og:type" content="{kind}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{address}">
+<meta property="og:image" content="{URL}/assets/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Ruzzhound dog, a small terrier in a harness with a Ukrainian flag, bites through a glowing cable. Next to it: Stop your Mac from talking to Russia. Free and open source.">
+<meta name="twitter:card" content="summary_large_image">{extra}
+</head>
+<body class="sub blog">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="../"><img src="../assets/icon.webp" alt="" width="32" height="32">Ruzzhound</a>
+  <nav aria-label="Main">
+    <a href="../#how">How it works</a>
+    <a href="../#limits">Limits</a>
+    <a href="../#questions">Questions</a>
+    <a class="keep" href="../apps.html">Apps<span> that call Russia</span></a>
+    <a href="./" aria-current="page">Blog</a>
+    <a href="https://github.com/lesly/ruzzhound">GitHub</a>
+  </nav>
+  <a class="button small" href="{DOWNLOAD}">Download</a>
+</header>
+
+<div class="sky" aria-hidden="true">
+  <img class="cloud one" src="../assets/world-cloud-1.webp" width="560" height="288" alt="">
+  <img class="cloud two" src="../assets/world-cloud-2.webp" width="560" height="149" alt="">
+  <img class="bank" src="../assets/world-cloud-bank.webp" width="2000" height="833" alt="">{sky}
+</div>
+
+<main id="main">
+{main}
+</main>
+
+<div class="ground" aria-hidden="true"><img class="lawn" src="../assets/world-meadow.webp" width="2000" height="1125" loading="lazy" alt=""></div>
+
+<footer>
+  <img class="soil" src="../assets/world-underground.webp" width="2000" height="1125" loading="lazy" alt="">
+  <div class="foot">
+    <div class="about">
+      <a class="brand" href="../"><img src="../assets/icon.webp" alt="" width="48" height="48">Ruzzhound</a>
+      <p>The free guard dog for your Mac. Made by Lesly Garreau.</p>
+    </div>
+    <nav aria-label="Footer">
+      <div>
+        <h2>The dog</h2>
+        <a href="../#how">How it works</a>
+        <a href="../#limits">Limits</a>
+        <a href="../#questions">Questions</a>
+        <a href="./">Blog</a>
+      </div>
+      <div>
+        <h2>The list</h2>
+        <a href="../apps.html">Apps that call Russia</a>
+        <a href="../apps.html#meaning">What it means</a>
+        <a href="../propaganda.html">Propaganda links</a>
+        <a href="../privacy.html">Privacy</a>
+      </div>
+      <div>
+        <h2>Open source</h2>
+        <a href="https://github.com/lesly/ruzzhound">Source code</a>
+        <a href="../changelog.html">Changelog</a>
+        <a href="https://github.com/lesly/ruzzhound/security">Security</a>
+        <a href="https://github.com/lesly/ruzzhound/blob/main/LICENSE">License</a>
+      </div>
+    </nav>
+    <p class="credits">Country lists powered by the <a href="https://www.ipdeny.com">IPDENY.COM IP database</a>. <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def post_page(post, others):
+    address = f"{URL}/blog/{post['slug']}.html"
+    data = {
+        "@context": "https://schema.org", "@type": "BlogPosting", "headline": post["title"], "description": post["description"],
+        "datePublished": post["date"], "url": address, "image": f"{URL}/assets/social.jpg",
+        "author": {"@type": "Person", "name": "Lesly Garreau", "url": "https://leslygarreau.com"},
+        "publisher": {"@type": "Organization", "name": "Ruzzhound", "url": f"{URL}/"},
+    }
+    extra = f'\n<meta property="article:published_time" content="{post["date"]}">\n' \
+            f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
+    more = ""
+    if others:
+        cards = "\n".join(card(other, "h3") for other in others[:2])
+        more = f'\n  <section class="more-posts" aria-labelledby="more">\n    <h2 id="more">More from the blog</h2>\n    <div class="posts">\n{cards}\n    </div>\n  </section>'
+    main = f"""  <article class="post">
+    <header class="post-head">
+      <p class="crumb"><a href="./">Blog</a></p>
+      <h1>{html.escape(post["title"])}</h1>
+      <p class="lead">{html.escape(post["description"])}</p>
+      <p class="byline"><img src="../assets/icon.webp" alt="" width="40" height="40"><span><strong>Lesly Garreau</strong> {when(post)} · {post["minutes"]} min read</span></p>
+    </header>
+  {scene(post, "")}
+    <div class="prose">
+{post["html"]}
+    </div>
+    <aside class="post-end">
+      <img src="../assets/world-dog-sit.webp" width="800" height="1123" alt="" loading="lazy">
+      <div>
+        <h2>Let the dog watch your Mac</h2>
+        <p>Ruzzhound is free and open source. It blocks connections to Russia and shows you which app tried.</p>
+        <a class="button" href="{DOWNLOAD}">Download for Mac</a>
+      </div>
+    </aside>
+  </article>{more}"""
+    return page(f"{post['title']} | Ruzzhound blog", post["description"], address, main, "article", extra)
+
+
+def card(post, heading="h2"):
+    return f"""      <a class="post-card" href="{post["slug"]}.html">
+        {scene(post, ' loading="lazy"').replace(chr(10) + "    ", chr(10) + "          ").replace("  </div>", "        </div>")}
+        <div class="card-text">
+          <p class="meta">{when(post)} · {post["minutes"]} min read</p>
+          <{heading}>{html.escape(post["title"])}</{heading}>
+          <p>{html.escape(post["description"])}</p>
+          <span class="read">Read the story</span>
+        </div>
+      </a>"""
+
+
+posts = sorted(filter(None, (read(path) for path in POSTS.glob("*.md"))), key=lambda post: post["day"], reverse=True)
+assert posts, "no posts"
+OUT.mkdir(exist_ok=True)
+for old in OUT.glob("*.html"):
+    old.unlink()
+cards = "\n".join(card(post) for post in posts)
+index = f"""  <section class="page wider blog-index">
+    <h1>Blog</h1>
+    <p>Notes from building Ruzzhound: what the dog finds, how it works, and what comes next.</p>
+    <div class="posts">
+{cards}
+    </div>
+  </section>"""
+(OUT / "index.html").write_text(page("Ruzzhound blog", "Notes from building Ruzzhound, the free Mac app that blocks connections to Russia: what it finds, how it works, and what comes next.",
+                                     f"{URL}/blog/", index, sky='\n  <img class="digger" src="../assets/world-dog-dig.webp" width="900" height="622" alt="">'), encoding="utf-8")
+for post in posts:
+    (OUT / f"{post['slug']}.html").write_text(post_page(post, [other for other in posts if other is not post]), encoding="utf-8")
+
+START, END = "  <!-- blog -->\n", "  <!-- end of blog -->\n"
+sitemap = SITEMAP.read_text(encoding="utf-8")
+before, rest = sitemap.split(START)
+urls = [f"  <url><loc>{URL}/blog/</loc></url>\n"] + [f"  <url><loc>{URL}/blog/{post['slug']}.html</loc><lastmod>{post['date']}</lastmod></url>\n" for post in posts]
+SITEMAP.write_text(before + START + "".join(urls) + END + rest.split(END)[1], encoding="utf-8")
+print(f"{len(posts)} posts, newest {posts[0]['slug']}")

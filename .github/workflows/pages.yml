@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, data/**, chrome/core.js, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
+    paths: [site/**, blog/**, data/**, chrome/core.js, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
   schedule:
     - cron: "17 5 * * 1"  # the second address list, the site names and the propaganda sites, every Monday
   workflow_dispatch:
@@ -41,9 +41,11 @@ jobs:
         run: |
           gh release list --limit 100 --exclude-drafts --exclude-pre-releases --json tagName,publishedAt > "$RUNNER_TEMP/releases.json"
           python3 scripts/make-changelog.py "$RUNNER_TEMP/releases.json"
+      # The blog, from the posts in blog/. The pages are in git too: this only makes sure they match the posts.
+      - run: python3 scripts/make-blog.py
       # Browsers keep styles and pictures for a while. A new address for each version stops an old style sheet from
       # being used with a new page.
-      - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png|jpg|webp))#\1?v=${GITHUB_SHA::8}#g" site/*.html
+      - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png|jpg|webp))#\1?v=${GITHUB_SHA::8}#g" site/*.html site/blog/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
