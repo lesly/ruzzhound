@@ -78,6 +78,7 @@ if (cable) {
 
 // Counts a click on Download, without waiting for the answer: the download must work when the counter does not.
 for (const link of document.querySelectorAll('a[href$=".dmg"]')) {
-  const place = link.closest(".nav") ? "top bar" : link.closest(".hero") ? "first screen" : "bottom";
+  const place = link.closest(".nav") ? "top bar" : link.closest(".hero") ? "first screen"
+    : link.closest(".post-end") ? "end of post" : "bottom";
   link.addEventListener("click", () => window.umami?.track("download_started", { place }));
 }
