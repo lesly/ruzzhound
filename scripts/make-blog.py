@@ -35,10 +35,15 @@ POSTS, OUT, SITEMAP = ROOT / "blog", ROOT / "site/blog", ROOT / "site/sitemap.xm
 URL = "https://ruzzhound.com"
 SCENES = {"night": (2000, 1125), "meadow": (2000, 1125), "mountains": (2000, 1125)}
 CHARACTERS = {"server": (700, 690), "detective": (900, 720), "dig": (900, 622), "sit": (800, 1123), "bite": (900, 900)}
-CSP = "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+# Visits and Download clicks are counted with Umami, as on the home page (analytics.leslyg.com, our own; see privacy.html).
+UMAMI = "https://analytics.leslyg.com"
+CSP = ("default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; "
+       f"script-src 'self' {UMAMI}; connect-src {UMAMI}; base-uri 'none'; form-action 'none'")
 # A post can play its audio from Voice (voice.leslyg.com, Lesly's own server): the player and its audio come from there.
 VOICE = "https://voice.leslyg.com"
-POST_CSP = CSP.replace("font-src 'self';", f"font-src 'self'; script-src {VOICE}; connect-src {VOICE}; media-src {VOICE};")
+POST_CSP = CSP.replace(f"script-src 'self' {UMAMI}; connect-src {UMAMI};",
+                       f"script-src 'self' {UMAMI} {VOICE}; connect-src {UMAMI} {VOICE}; media-src {VOICE};")
+assert POST_CSP != CSP
 DOWNLOAD = "https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"
 
 
@@ -248,6 +253,8 @@ def page(title, description, address, main, kind="website", extra="", sky="", cs
     <p class="credits">Country lists powered by the <a href="https://www.ipdeny.com">IPDENY.COM IP database</a>. <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
   </div>
 </footer>
+<script src="{UMAMI}/script.js" data-website-id="07415179-ed5c-4c11-baa4-f145986b9725" data-domains="ruzzhound.com" data-do-not-track="true" defer></script>
+<script src="../assets/page.js" defer></script>
 </body>
 </html>
 """
