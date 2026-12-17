@@ -24,4 +24,6 @@ Everything happens in your browser. The extension reads the addresses of links, 
 
 `node --test chrome/tests/*.mjs` runs the tests. `scripts/pack-extension.sh` makes the file for the Chrome Web Store. There is no build step and no code from others.
 
+The icon is drawn in `design/extension-icon.svg`. 16 and 32 pixels come from `extension-icon-small.svg`, which has fewer details. `rsvg-convert` turns them into pictures.
+
 How a site gets on the list: [docs/PROPAGANDA-LIST.md](../docs/PROPAGANDA-LIST.md).
