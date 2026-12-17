@@ -4,4 +4,8 @@
   <url><loc>https://ruzzhound.com/apps.html</loc></url>
   <url><loc>https://ruzzhound.com/changelog.html</loc></url>
   <url><loc>https://ruzzhound.com/privacy.html</loc></url>
+  <!-- blog -->
+  <url><loc>https://ruzzhound.com/blog/</loc></url>
+  <url><loc>https://ruzzhound.com/blog/why-i-built-ruzzhound.html</loc><lastmod>2026-12-17</lastmod></url>
+  <!-- end of blog -->
 </urlset>

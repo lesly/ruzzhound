@@ -33,9 +33,11 @@ jobs:
         run: |
           gh release list --limit 100 --exclude-drafts --exclude-pre-releases --json tagName,publishedAt > "$RUNNER_TEMP/releases.json"
           python3 scripts/make-changelog.py "$RUNNER_TEMP/releases.json"
+      # The blog, from the posts in blog/. The pages are in git too: this only makes sure they match the posts.
+      - run: python3 scripts/make-blog.py
       # Browsers keep styles and pictures for a while. A new address for each version stops an old style sheet from
       # being used with a new page.
-      - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png|jpg|webp))#\1?v=${GITHUB_SHA::8}#g" site/*.html
+      - run: sed -i -E "s#(assets/[a-z0-9-]+\.(css|js|png|jpg|webp))#\1?v=${GITHUB_SHA::8}#g" site/*.html site/blog/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
