@@ -88,6 +88,7 @@ def body(markdown):
 
 
 NUMBERED = re.compile(r"\d+\. ")
+LISTISH = re.compile(r"^\s*([-*+]|\d+[.)])\s")   # anything that looks like a list item
 RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
 
 
@@ -97,9 +98,10 @@ def cells(row):
 
 def paragraph_block(block):
     """One block of lines without a blank line: a list, a table, a quote or a paragraph."""
-    for row in block:
-        if row.startswith(("* ", "+ ")):
-            raise SystemExit(f"lists start with '- ' (or '1. '): {row}")
+    rows_ok = all(row.startswith("- ") for row in block) or all(NUMBERED.match(row) for row in block)
+    if not rows_ok and any(LISTISH.match(row) for row in block):
+        bad = next(row for row in block if LISTISH.match(row))
+        raise SystemExit(f"a list starts at the left with '- ' or '1. ', with a blank line before it: {bad}")
     if all(row.startswith("- ") for row in block):
         return "<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>"
     if all(NUMBERED.match(row) for row in block):
