@@ -13,8 +13,10 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     /// The site name, when macOS knows it or the app gives it at the start of the connection.
     public var host: String?
     public var address: String
-    /// Missing when the user blocked the app itself, wherever it connects to.
+    /// Missing for a propaganda site, and when the user blocked the app itself, wherever it connects to.
     public var country: Country?
+    /// The propaganda network that the site belongs to. Only when the user blocks those and the country is no reason.
+    public var network: String?
     public var transport: UInt8
     public var port: UInt16?
     /// Blocked because of the site name, while the address is not in a list.
@@ -28,7 +30,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
 
     public init(
         id: Int = 0, kind: Kind, date: Date = Date(), app: String? = nil, appPath: String? = nil,
-        host: String? = nil, address: String, country: Country?,
+        host: String? = nil, address: String, country: Country?, network: String? = nil,
         transport: UInt8, port: UInt16? = nil, isByName: Bool? = nil, carriedData: Bool? = nil,
         user: UInt32? = nil
     ) {
@@ -40,6 +42,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         self.host = host
         self.address = address
         self.country = country
+        self.network = network
         self.transport = transport
         self.port = port == 0 ? nil : port  // macOS reports 0 for protocols without ports, such as ping
         self.isByName = isByName
@@ -92,8 +95,11 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
         }
     }
 
+    /// The user blocked the app itself.
+    public var isAppBlock: Bool { country == nil && network == nil }
+
     public var countryLabel: String {
-        guard let country else { return "Any, app blocked" }
+        guard let country else { return network ?? "Any, app blocked" }
         return isByName == true ? "\(country.name), by name" : country.name
     }
 
@@ -108,7 +114,7 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
 
     fileprivate func isRepeat(of other: BlockedEvent) -> Bool {
         kind == other.kind && app == other.app && host == other.host && address == other.address && transport == other.transport
-            && country == other.country && port == other.port && user == other.user && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
+            && country == other.country && network == other.network && port == other.port && user == other.user && abs(date.timeIntervalSince(other.date)) < BlockLog.mergeWindow
     }
 }
 

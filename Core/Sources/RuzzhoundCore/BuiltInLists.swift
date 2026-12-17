@@ -32,6 +32,13 @@ public enum BuiltInLists {
         return try SiteNames(text: String(contentsOf: url, encoding: .utf8))
     }
 
+    public static func loadPropaganda() throws -> PropagandaSites {
+        guard let url = Bundle.module.url(forResource: "propaganda", withExtension: "txt", subdirectory: "Lists") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        return try PropagandaSites(text: String(contentsOf: url, encoding: .utf8))
+    }
+
     private static func text(_ country: Country, _ family: Int) throws -> String? {
         guard let url = Bundle.module.url(
             forResource: "\(country.rawValue.lowercased())-\(family)", withExtension: "zone", subdirectory: "Lists")

@@ -13,6 +13,8 @@ final class FilterEngine: @unchecked Sendable {
         var extra: CountryDatabase?
         /// Sites whose ending does not give away the country. Protection works without them too.
         var sites: SiteNames?
+        /// Only used when the user blocks propaganda sites.
+        var propaganda: PropagandaSites?
         var policy = Policy()
         /// Who made the apps that connected lately, by path. Reading a signature for every connection would be slow.
         var appKeys: [String: (key: String, date: Date)] = [:]
@@ -45,6 +47,7 @@ final class FilterEngine: @unchecked Sendable {
     private var databaseFile: URL { folder.appendingPathComponent("lists.db") }
     private var extraFile: URL { folder.appendingPathComponent("db-ip.db") }
     private var sitesFile: URL { folder.appendingPathComponent("sites.txt") }
+    private var propagandaFile: URL { folder.appendingPathComponent("propaganda.txt") }
     private var policyFile: URL { folder.appendingPathComponent("policy.json") }
     private var logFile: URL { folder.appendingPathComponent("log.json") }
 
@@ -59,12 +62,16 @@ final class FilterEngine: @unchecked Sendable {
         let sites = Self.newest(
             \.updated, saved: { try SiteNames(text: String(contentsOf: self.sitesFile, encoding: .utf8)) },
             builtIn: BuiltInLists.loadSites)
+        let propaganda = Self.newest(
+            \.updated, saved: { try PropagandaSites(text: String(contentsOf: self.propagandaFile, encoding: .utf8)) },
+            builtIn: BuiltInLists.loadPropaganda)
         let policy = (try? Policy(contentsOf: policyFile)) ?? Policy()
         let log = (try? JSONDecoder().decode(BlockLog.self, from: Data(contentsOf: logFile))) ?? BlockLog()
         state.withLock {
             $0.database = database
             $0.extra = extra
             $0.sites = sites
+            $0.propaganda = propaganda
             $0.policy = policy
             $0.log = log
             $0.logNeedsSaving = $0.log.trim()
@@ -113,11 +120,21 @@ final class FilterEngine: @unchecked Sendable {
         return state.withLock { $0.passes[address] != nil || $0.policy.isUnblocked(address.description) } ? nil : country
     }
 
-    /// For a connection. `isByName` says that the address alone would have been fine.
-    func country(of address: IPAddress?, site: String?) -> (country: Country, isByName: Bool)? {
-        let (matcher, policy, sites) = state.withLock { ($0.matcher, $0.policy, $0.sites) }
+    /// Why a connection is blocked: a country, or a propaganda network when the country is no reason.
+    struct Reason {
+        var country: Country?
+        var network: String?
+        /// The address alone would have been fine.
+        var isByName: Bool
+    }
+
+    /// For a connection.
+    func reason(toBlock address: IPAddress?, site: String?) -> Reason? {
+        let (matcher, policy, sites, propaganda) = state.withLock { ($0.matcher, $0.policy, $0.sites, $0.propaganda) }
         let byAddress = address.flatMap { matcher?.country(of: $0) }
-        guard let country = byAddress ?? site.flatMap({ policy.country(ofSite: $0, in: sites) }) else { return nil }
+        let country = byAddress ?? site.flatMap { policy.country(ofSite: $0, in: sites) }
+        let network = country == nil ? site.flatMap { policy.network(ofSite: $0, in: propaganda) } : nil
+        guard country != nil || network != nil else { return nil }
         if let site, let entry = policy.unblockedEntry(for: site) {
             if let address {
                 state.withLock {
@@ -129,10 +146,13 @@ final class FilterEngine: @unchecked Sendable {
             return nil
         }
         if let address, policy.isUnblocked(address.description) { return nil }
-        return (country, byAddress == nil)
+        return Reason(country: country, network: network, isByName: byAddress == nil)
     }
 
-    var usesSiteNames: Bool { state.withLock { $0.policy.usesSiteNames && !$0.policy.countries.isEmpty } }
+    /// A site name can matter, so the filter has to look for it.
+    var needsNames: Bool {
+        state.withLock { $0.policy.blocksPropaganda || ($0.policy.usesSiteNames && !$0.policy.countries.isEmpty) }
+    }
     var hasBlockedApps: Bool { state.withLock { !$0.policy.blockedApps.isEmpty } }
 
     /// Looks the app's signature up again after ten minutes, in case another app took its place.
@@ -227,7 +247,7 @@ final class FilterEngine: @unchecked Sendable {
         prepareFolder()
         try? lists.database?.write(to: databaseFile)
         try? lists.extra?.write(to: extraFile)
-        // The site names come back with the next update. Until then the ones in memory stay in use.
+        // The site names and the propaganda sites come back with the next update. Until then the ones in memory stay in use.
         saveLog()
     }
 
@@ -264,13 +284,18 @@ final class FilterEngine: @unchecked Sendable {
             try self.save { try Data(new.text.utf8).write(to: self.sitesFile, options: .atomic) }
             self.state.withLock { $0.sites = new.names }
         }
-        let problems = [mainProblem, extraProblem, sitesProblem].compactMap { $0 }
+        let propagandaProblem = await attempt("Propaganda sites") {
+            let new = try await DatabaseUpdater().updatePropaganda(from: start.propaganda)
+            try self.save { try Data(new.text.utf8).write(to: self.propagandaFile, options: .atomic) }
+            self.state.withLock { $0.propaganda = new.sites }
+        }
+        let problems = [mainProblem, extraProblem, sitesProblem, propagandaProblem].compactMap { $0 }
         let reason = problems.isEmpty ? nil : problems.joined(separator: ", ")
         state.withLock {
             $0.rebuildMatcher()
             $0.isUpdating = false
             $0.updateError = reason
-            $0.extraFailed = extraProblem != nil || sitesProblem != nil
+            $0.extraFailed = extraProblem != nil || sitesProblem != nil || propagandaProblem != nil
         }
         return reason
     }

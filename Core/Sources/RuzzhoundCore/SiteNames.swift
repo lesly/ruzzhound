@@ -68,7 +68,8 @@ public struct SiteNames: Equatable, Sendable {
         if let old, count * 2 < old.count { throw Refused(description: "the list lost more than half of its sites") }
     }
 
-    private static func check(_ site: String) throws {
+    /// Also for PropagandaSites.
+    static func check(_ site: String) throws {
         let parts = site.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count > 1, site.utf8.count <= 253, parts.allSatisfy(isLabel) else {
             throw Refused(description: "\(site.prefix(80)) is not a site name")
