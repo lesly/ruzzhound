@@ -73,7 +73,7 @@ The Mac app cannot know every Russian service. One that runs on a foreign networ
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `ruzzhound.com` (version 1.1.0 and older ask its old address, `lesly.github.io`, and get no new lists from there since 17 December 2026: please update) for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it.
+No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `ruzzhound.com` for the lists, and `github.com` to see if there is a new version. While a list cannot be updated, it tries again about once an hour. Versions 1.0.2 to 1.1.0 ask `lesly.github.io`, the old address of the website, and get no new lists from there since 17 December 2026: please update. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it.
 
 ## Install
 

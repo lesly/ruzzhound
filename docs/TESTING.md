@@ -93,7 +93,7 @@ Run on 2026-12-17.
 | The switch with every country turned off | Passed, 2026-12-17. Listed sites stopped, a Russian address opened |
 | A listed site in Chrome, over HTTP/3 and over plain HTTP | Passed, 2026-12-17 |
 | The log names the network | Passed, 2026-12-17 |
-| List updates from ruzzhound.com | Passed, 2026-12-17. Version 1.1.0 fails here: it refuses the redirect from the old address |
+| List updates from ruzzhound.com | Passed, 2026-12-17. Versions 1.0.2 to 1.1.0 fail here: they refuse the redirect from the old address (seen with 1.1.0, the others by reading their code) |
 | An update from the released 1.1.0 to the released 1.2.0 starts the filter by itself | Not run yet |
 | A browser that hides the name of a Pravda site (Encrypted Client Hello) | Not confirmed. The sites offer it, but the test browser did not use it |
 | The weekly check of every site in the list | Passed: 256 of 256 as approved the same day |
