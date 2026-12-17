@@ -1,0 +1,136 @@
+/* The blog: made by scripts/make-blog.py. Covers are small scenes from the same world as the home page. */
+
+/* A scene: one landscape, one or two characters standing in it */
+.scene { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: #9dbffc; }
+.scene .land { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+.scene .who { position: absolute; bottom: 9%; width: auto; height: 62%; filter: drop-shadow(0 16px 12px rgb(0 0 0 / 0.32)); transition: transform 700ms var(--curve); }
+.scene .one { left: 50%; transform: translateX(-50%); }
+.scene .two { left: 13%; height: 50%; }
+/* Two characters in a card: smaller, and apart */
+.scene .one:has(~ .two) { left: auto; right: 5%; height: 46%; transform: none; }
+.scene .one ~ .two { left: 4%; height: 42%; }
+.scene .sit { height: 78%; bottom: 0; }
+.scene.night .land { object-position: 50% 100%; }
+
+/* The blog page */
+.digger { position: absolute; left: calc(50% + 96px); top: 148px; width: 360px; filter: drop-shadow(0 20px 20px rgb(47 62 130 / 0.24)); }
+.blog-index > p { font-size: 18px; line-height: 28px; }
+.posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 96px; }
+.post-card {
+  display: grid; align-content: start; overflow: hidden; text-decoration: none; background: var(--card); border-radius: 28px;
+  box-shadow: 0 16px 48px rgb(47 62 130 / 0.1); transition: transform 500ms var(--curve), box-shadow 500ms var(--curve);
+}
+.post-card:hover { transform: translateY(-4px); box-shadow: 0 24px 56px rgb(47 62 130 / 0.16); }
+.post-card:hover .who { transform: translateY(-6px); }
+.post-card:hover .scene .one:last-child { transform: translateX(-50%) translateY(-6px); }
+.post-card:focus-visible { outline-offset: 6px; border-radius: 28px; }
+.card-text { padding: 28px 32px 32px; }
+.page .card-text p { margin-top: 12px; }
+.page .card-text .meta { margin: 0; font-size: 14px; line-height: 20px; }
+.card-text h2, .card-text h3 { margin-top: 12px; font: var(--title); font-size: 28px; line-height: 34px; }
+.read { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 600; color: var(--blue); }
+.read::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform 500ms var(--curve); }
+.post-card:hover .read::after { transform: translateX(4px) rotate(45deg); }
+/* The newest post gets the whole width */
+.posts > .post-card:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+.posts > .post-card:first-child .scene { height: 100%; min-height: 360px; aspect-ratio: auto; }
+.posts > .post-card:first-child .card-text { padding: 40px 48px; }
+.posts > .post-card:first-child h2 { font-size: 36px; line-height: 42px; }
+
+/* A post */
+.post { position: relative; max-width: 1168px; margin: 0 auto; padding: 152px 24px 0; }
+.post-head { max-width: 776px; margin: 0 auto; text-align: center; }
+.crumb a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 12px; font-size: 14px; line-height: 20px; font-weight: 600;
+  text-decoration: none; background: rgb(255 255 255 / 0.72); border-radius: 99px; transition: color 300ms var(--curve);
+}
+.crumb a::before { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.crumb a:hover { color: var(--blue); }
+.post-head h1 { max-width: none; margin-top: 20px; font-size: 64px; line-height: 1.02; }
+.post-head .lead { margin: 20px auto 0; color: #2b3350; }
+.byline { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; font-size: 14px; line-height: 20px; text-align: left; color: var(--muted); }
+.byline img { border-radius: 10px; }
+.byline strong { display: block; font-size: 16px; line-height: 24px; color: var(--ink); }
+.post > .scene { margin-top: 48px; aspect-ratio: 21 / 9; border-radius: 32px; box-shadow: 0 24px 64px rgb(47 62 130 / 0.16); }
+.post > .scene .who { height: 66%; bottom: 6%; }
+.post > .scene .one:has(~ .two) { right: 24%; height: 60%; }
+.post > .scene .one ~ .two { left: 20%; height: 52%; }
+
+/* The text sits on paper laid over the scene */
+.prose {
+  position: relative; max-width: 776px; margin: -96px auto 0; padding: 56px 64px 64px;
+  background: var(--card); border-radius: 32px; box-shadow: 0 24px 64px rgb(47 62 130 / 0.12);
+}
+.prose p, .prose li { font-size: 18px; line-height: 30px; color: #2e344a; }
+.prose > * + * { margin-top: 20px; }
+.prose > p:first-child { font-size: 21px; line-height: 34px; color: var(--ink); }
+.prose h2 { margin-top: 56px; font-size: 32px; line-height: 40px; }
+.prose h3 { margin-top: 40px; font-size: 20px; line-height: 28px; }
+.prose > h2 + *, .prose > h3 + * { margin-top: 12px; }
+.prose a { font-weight: 600; color: var(--ink); text-decoration-color: rgb(30 106 241 / 0.4); text-underline-offset: 4px; transition: color 300ms var(--curve); }
+.prose a:hover { color: var(--blue); }
+.prose strong { color: var(--ink); }
+.prose code { padding: 2px 6px; font-size: 0.9em; background: #f0f3fc; border-radius: 6px; }
+.prose ul { display: grid; gap: 8px; padding-left: 22px; }
+.prose li::marker { color: var(--blue); }
+.prose blockquote { margin-top: 32px; margin-bottom: 12px; padding: 24px 28px; background: #fff6cc; border-radius: 20px; }
+.prose blockquote p { font-weight: 500; color: var(--ink); }
+/* Steps: the questions the dog asks, one after the other */
+.steps { display: grid; gap: 12px; margin-top: 28px; margin-bottom: 8px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; padding: 24px 28px 24px 84px; background: #f3f6ff; border-radius: 20px; counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 24px; top: 22px; display: grid; place-items: center; width: 36px; height: 36px;
+  font-weight: 800; font-size: 16px; color: #fff; background: var(--ink); border-radius: 50%;
+}
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 41px; top: 66px; bottom: -14px; border-left: 2px dashed #aebde8; }
+.prose .steps h3 { margin: 0; font-size: 18px; line-height: 28px; }
+.prose .steps p { margin-top: 4px; font-size: 16px; line-height: 26px; }
+
+/* The end of a post: the dog, and the download */
+.post-end {
+  display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 32px; max-width: 776px; margin: 24px auto 0;
+  padding: 32px 40px 0 32px; overflow: hidden; color: #fff; background: #151822; border-radius: 32px;
+}
+.post-end img { align-self: end; width: 168px; }
+.post-end div { padding-bottom: 32px; }
+.post-end h2 { color: #fff; font-size: 30px; line-height: 36px; }
+.post-end p { margin-top: 8px; color: rgb(255 255 255 / 0.78); }
+.post-end .button { margin-top: 20px; color: var(--ink); background: var(--yellow); }
+.post-end .button:hover { color: #fff; background: var(--blue); }
+.post-end :focus-visible { outline-color: var(--yellow); }
+.more-posts { max-width: 1120px; margin: 96px auto 0; }
+.more-posts > h2 { font-size: 30px; line-height: 36px; }
+.more-posts .posts { margin-top: 24px; }
+.more-posts .post-card:first-child { grid-column: auto; grid-template-columns: none; }
+.more-posts .post-card:first-child .scene { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+.more-posts .post-card:first-child .card-text { padding: 28px 32px 32px; }
+
+@media (max-width: 860px) {
+  .digger { left: calc(50% - 112px); top: 88px; width: 224px; }
+  .sub .blog-index { padding-top: 288px; }
+  .posts { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+  .posts > .post-card:first-child { grid-template-columns: minmax(0, 1fr); }
+  .posts > .post-card:first-child .scene { min-height: 0; aspect-ratio: 16 / 10; }
+  .posts > .post-card:first-child .card-text, .card-text { padding: 24px; }
+  .posts > .post-card:first-child h2, .card-text h2, .card-text h3 { font-size: 26px; line-height: 32px; }
+  .post { padding: 112px 16px 0; }
+  .post-head h1 { font-size: 40px; line-height: 44px; }
+  .post > .scene { margin-top: 32px; aspect-ratio: 4 / 3; border-radius: 24px; }
+  .post > .scene .one ~ .two { left: 4%; height: 46%; }
+  .post > .scene .one:has(~ .two) { right: 6%; height: 52%; }
+  .prose { margin-top: -40px; padding: 32px 24px 40px; border-radius: 24px; }
+  .prose p, .prose li { font-size: 17px; line-height: 28px; }
+  .prose > p:first-child { font-size: 19px; line-height: 30px; }
+  .prose h2 { margin-top: 44px; font-size: 26px; line-height: 32px; }
+  .steps li { padding: 20px 20px 20px 68px; }
+  .steps li::before { left: 18px; top: 18px; }
+  .steps li:not(:last-child)::after { left: 35px; top: 62px; }
+  .post-end { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 32px 24px 0; text-align: center; }
+  .post-end div { order: -1; padding-bottom: 0; }
+  .post-end img { justify-self: center; width: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-card:hover, .post-card:hover .who { transform: none; }
+  .post-card:hover .scene .one:last-child { transform: translateX(-50%); }
+}
