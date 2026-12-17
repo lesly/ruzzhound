@@ -96,6 +96,7 @@ Run on 2026-12-17.
 | List updates from ruzzhound.com | Passed, 2026-12-17. Versions 1.0.2 to 1.1.0 fail here: they refuse the redirect from the old address (seen with 1.1.0, the others by reading their code) |
 | An update from the released 1.1.0 to the final 1.2.0 (build 210): the filter starts by itself | Passed, 2026-12-17. The app was replaced by hand, then opened. Protection was active within seconds, a Russian site stopped |
 | The same update through the app's own updater | Not run yet: it needs the published release |
+| A new version shows in the menu (1.2.1) | Drawn with an invented version only. Not run with a real update yet |
 | A browser that hides the name of a Pravda site (Encrypted Client Hello) | Not confirmed. The sites offer it, but the test browser did not use it |
 | The weekly check of every site in the list | Passed: 256 of 256 as approved the same day |
 | What takes a site off (`python3 scripts/test_propaganda.py`) | Passed, 2026-12-17. The first run on GitHub took five good sites off, the rules changed after that |
