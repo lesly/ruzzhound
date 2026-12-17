@@ -47,7 +47,7 @@ It is waiting for Google's review before it opens in the Chrome Web Store. Until
 - Covers IPv4 and IPv6, TCP and UDP (so also HTTP/3), and ping.
 - Cuts connections that were already open when you turn it on.
 - Recognizes a country in four ways: where an address is registered, where it is used, who runs its network, and the name of the site (such as `.ru`, or one of more than 500 sites of Russian companies). The last one can be turned off.
-- Can also block documented propaganda sites, such as the Pravda network and copies of real newspapers, wherever they are hosted. Off until you turn it on.
+- Can also block documented propaganda sites, such as the Pravda network and copies of real newspapers, wherever they are hosted. Off until you turn it on. Comes with version 1.2, which is not released yet.
 - Updates its lists once a day. If an update fails, the last good lists stay in use.
 - Can install new versions of itself, if you turn that on.
 - Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data.
