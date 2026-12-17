@@ -1,0 +1,150 @@
+/* The website after sunset. sky.js puts the class "moon" on <html>; without it nothing in this file counts.
+   Loaded last on every page. The underground, the night section and the footer are dark by themselves and stay as they are. */
+
+/* The same pictures, drawn at night. They have the size and outline of the day ones, so nothing moves. */
+.moon img[src*="world-cloud-1."] { content: url(world-cloud-1-night.webp); }
+.moon img[src*="world-cloud-2."] { content: url(world-cloud-2-night.webp); }
+.moon img[src*="world-cloud-3."] { content: url(world-cloud-3-night.webp); }
+.moon img[src*="world-cloud-bank."] { content: url(world-cloud-bank-night.webp); }
+.moon img[src*="world-storm."] { content: url(world-storm-night.webp); }
+.moon img[src*="world-mountains."] { content: url(world-mountains-night.webp); }
+.moon img[src*="world-meadow."] { content: url(world-meadow-night.webp); }
+.moon img[src*="world-dog-bite."] { content: url(world-dog-bite-night.webp); }
+.moon img[src*="world-dog-dig."] { content: url(world-dog-dig-night.webp); }
+.moon img[src*="world-dog-detective."] { content: url(world-dog-detective-night.webp); }
+
+/* Colors */
+.moon { color-scheme: dark; background: #0a0d3c; }
+.moon body {
+  --page: #0c1040; --card: #171d52; --ink: #f2f4ff; --muted: #b7c0e6; --line: #2f3874; --blue: #8db4ff;
+  --glass: rgb(19 25 72 / 0.9); --dark: #151822; --stars:
+    radial-gradient(circle, #fff 1px, transparent 2px) 40px 60px / 170px 290px,
+    radial-gradient(circle, rgb(255 255 255 / 0.6) 1px, transparent 2px) 130px 170px / 130px 370px,
+    radial-gradient(circle, rgb(255 226 160 / 0.8) 1px, transparent 2.5px) 220px 130px / 310px 410px;
+}
+.moon .skip { color: var(--dark); background: var(--yellow); }
+.moon .nav { background: rgb(16 21 64 / 0.78); border-color: rgb(255 255 255 / 0.14); box-shadow: 0 8px 32px rgb(0 0 0 / 0.36); }
+.moon .button { color: var(--dark); background: var(--yellow); }
+.moon .button:hover { color: var(--dark); background: #fff; }
+.moon .hero-copy .button { box-shadow: 0 12px 32px rgb(0 0 0 / 0.36); }
+
+/* 1. Sky */
+.moon .hero { background: linear-gradient(#040720, #0b1148 55%, #1a2263); }
+/* Stars only beside the text, as in the night section */
+.moon .hero::before, .moon .sky::before { content: ""; position: absolute; inset: 0 0 auto; height: 620px; background: var(--stars); -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 560px), transparent calc(50% - 470px), transparent calc(50% + 470px), #000 calc(50% + 560px)); mask-image: linear-gradient(90deg, #000 calc(50% - 560px), transparent calc(50% - 470px), transparent calc(50% + 470px), #000 calc(50% + 560px)); }
+.moon .hero .lead, .moon .hero .small-print { color: #cdd5f5; }
+.moon .screen, .moon .log { background: linear-gradient(#36407f, #1d2459); box-shadow: 0 32px 64px rgb(0 0 0 / 0.44), inset 0 1px 0 rgb(255 255 255 / 0.2); }
+.moon .dog img, .moon .detective, .moon .biter, .moon .sub .digger { filter: drop-shadow(0 24px 24px rgb(0 0 0 / 0.36)); }
+.moon .tile { background: linear-gradient(#303a7c, #1e2560); box-shadow: 0 16px 32px rgb(0 0 0 / 0.36); }
+.moon .tile::after { border-color: #262e6c; }
+.moon .notice { color: #ededed; background: #292929; border-color: rgb(255 255 255 / 0.12); box-shadow: 0 4px 10px rgb(0 0 0 / 0.3), 0 24px 48px rgb(0 0 0 / 0.36); }
+.moon .notice span { color: #aaaaaf; }
+
+/* 2. Storm: the ground under the picture has the color of its lower edge */
+.moon .storm { background: linear-gradient(90deg, #2c7280, #0b384a 50%, #041d32) bottom / 100% max(112px, 11.25vw) no-repeat, linear-gradient(#1a2263, #0c1145 16vw, #141b55 50%); }
+.moon .storm .lead { color: #eef1ff; text-shadow: 0 0 12px #0c1145, 0 0 24px #0c1145; }
+.moon .calls li { background: #2c3673; box-shadow: 0 16px 40px rgb(0 0 0 / 0.4); }
+
+/* 3. Meadow */
+.moon .meadow { background: linear-gradient(90deg, #2c7280, #0b384a 50%, #041d32); }
+.moon .world .grid article { box-shadow: 0 16px 40px rgb(0 0 0 / 0.3); }
+.moon .world .bento article { background: #131947; }
+.moon .world .under .grid article { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+
+/* The scenes in the cards */
+.moon .show { background: #27306f; }
+.moon .show li { background: #353f88; box-shadow: 0 4px 12px rgb(0 0 0 / 0.24); }
+.moon .show em { color: #a5f0c2; background: #174a3c; }
+.moon .show em.cut { color: #ffc2bf; background: #5c2438; }
+.moon .rows::after { background: linear-gradient(transparent, #27306f); }
+.moon .bark { background: #453a1c; }
+.moon .toast { color: #aaaaaf; background: #292929; box-shadow: 0 12px 24px rgb(0 0 0 / 0.32); }
+.moon .toast strong { color: #ededed; }
+.moon .find { background: #352b6e; }
+.moon .find li { background: #463b8a; }
+.moon .find em { color: #d8d3f5; background: #32295f; }
+.moon .finder { background: #262626; box-shadow: 0 16px 32px rgb(0 0 0 / 0.4); }
+.moon .window { background: #262626; }
+.moon .window span { background: #484848; }
+.moon .show.post { background: #143d3a; }
+.moon .letter svg { fill: #e3e9f8; filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.3)); }
+.moon .letter path { stroke: #b4c1dc; }
+.moon .world .letter p { color: var(--dark); }
+.moon .scan { background: rgb(30 106 241 / 0.16); border-color: #1e6af1; }
+.moon .closed { color: #a5f0c2; background: #0d2a2b; }
+.moon .light { background: #4b2c33; }
+.moon .meter, .moon .speed { background: #2c1b2b; }
+.moon .meter i { background-color: #513a4c; }
+.moon .speed path { stroke: var(--blue); }
+
+/* The app's windows, in the dark colors of App/Design.swift */
+.moon .app { color: #ededed; background: #1a1a1a; }
+.moon .app .mark.unknown { color: #f06464; background: #3d2a2c; }
+.moon .app-menu .top svg, .moon .app-menu .state, .moon .app-menu .facts p, .moon .app-menu .latest { color: #aaaaaf; }
+.moon .app-menu .card { background: #292929; border-color: #363636; }
+.moon .app-menu .state { background: #2e3630; }
+.moon .app-menu .state strong, .moon .app-menu .facts strong, .moon .app-menu .latest strong { color: #ededed; }
+.moon .app-menu .toggle { background: #484848; }
+.moon .app-menu .on .toggle, .moon .app-menu li.on b { background: #216ef4; }
+.moon .app-menu .state .toggle { background: #2fbf71; }
+.moon .app-menu li + li::before { background: #363636; }
+.moon .app-menu li:not(.on) b { color: #aaaaaf; background: #363636; }
+.moon .app-menu .latest .mark::after { border-color: #292929; }
+.moon .app-log .title-bar { background: #232323; border-color: #363636; }
+.moon .app-log .tabs { background: #363636; }
+.moon .app-log .tabs .on { background: #216ef4; }
+.moon .app-log .search { color: #aaaaaf; background: #1f1f1f; border-color: #484848; }
+.moon .app-log .chips span, .moon .app-log ul { background: #232323; border-color: #363636; }
+.moon .app-log .chips svg { color: #7aabff; }
+.moon .app-log .chips .cut, .moon .app-log .chips .cut svg, .moon .app-log small.cut { color: #ff8080; }
+.moon .app-log li:nth-child(odd):not(.head) { background: #292929; }
+.moon .app-log .head { color: #aaaaaf; background: #1f1f1f; border-color: #363636; }
+.moon .app-log small, .moon .app-log .hint { color: #aaaaaf; }
+.moon .app-log .what svg { color: #f06464; }
+.moon .app-log .do i { color: #c0d8ff; background: #293f65; }
+.moon .app-log .do i + i { background: #232323; border-color: #484848; }
+.moon .app-log .do .dots { background: radial-gradient(circle, #ededed 1.4px, transparent 1.9px) 0 0 / 5.66px 4px; }
+
+/* 5. The night section: only its light parts */
+.moon .steps h3::before { color: var(--dark); }
+.moon .steps .shot { filter: brightness(0.86); }
+.moon .paper { background: #161c50; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.moon .paper details { background: none; border-color: #2f3874; }
+.moon .paper summary:hover { color: var(--blue); }
+.moon .world .final .button { color: var(--dark); }
+
+/* The other pages */
+.moon .sub { --page: #1d2460; background: #0a0d3c; }
+.moon .sky { background: linear-gradient(#040720, #141b5c 70%); }
+/* Text lies on these clouds */
+.moon .sky .bank { opacity: 0.45; }
+.moon .wider > h1 + p, .moon .post-head .lead { color: #d3daf7; }
+.moon .sub .page:not(.wider), .moon .prose { background: var(--card); box-shadow: 0 24px 64px rgb(0 0 0 / 0.3); }
+.moon .cl-entry, .moon .box, .moon .post-card { box-shadow: 0 16px 48px rgb(0 0 0 / 0.26); }
+.moon .cl-pill { color: var(--dark); }
+.moon .cl-entry:first-child .cl-pill { color: var(--dark); }
+.moon .choices [aria-pressed="true"], .moon .choices [aria-pressed="true"]:hover { color: var(--dark); }
+.moon .tools input, .moon .field textarea, .moon .field select, .moon .results button { border-color: #56629f; }
+.moon .drop { background: #1e2563; border-color: #5c6bb5; }
+.moon .drop:hover, .moon .drop.over { background: #262f78; }
+.moon .field select { background-image: url(chevron-night.svg); }
+.moon .page .results .found { color: #ffb3b0; }
+.moon .page .results .clean { color: #8ee8b1; }
+
+/* The blog */
+.moon .scene { background: #0c1145; }
+.moon .post-card:hover { box-shadow: 0 24px 56px rgb(0 0 0 / 0.4); }
+.moon .crumb a { background: rgb(23 29 82 / 0.8); }
+.moon .post-head .voice { --voice-accent: var(--yellow); --voice-on-accent: var(--dark); --voice-bg: rgb(23 29 82 / 0.86); }
+.moon .post > .scene { box-shadow: 0 24px 64px rgb(0 0 0 / 0.36); }
+.moon .prose p, .moon .prose li, .moon .prose td { color: #d0d7f3; }
+.moon .prose > p:first-child { color: var(--ink); }
+.moon .prose a { text-decoration-color: rgb(141 180 255 / 0.6); }
+.moon .prose code, .moon .prose th, .moon .prose .steps li { background: #222a6b; }
+.moon .prose blockquote { background: #40391f; }
+.moon .prose blockquote p { color: #fff3c4; }
+.moon .prose .steps li::before { color: var(--dark); background: var(--yellow); }
+.moon .prose .steps li:not(:last-child)::after { border-color: #5c6bb5; }
+.moon .post-end { background: #1e2563; }
+.moon .post-end .button { color: var(--dark); }
+.moon .post-end .button:hover { color: var(--dark); background: #fff; }

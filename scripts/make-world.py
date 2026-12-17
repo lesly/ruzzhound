@@ -15,6 +15,9 @@ PICTURES = {
     "cloud-1": 560, "cloud-2": 560, "cloud-3": 560, "cloud-bank": 2000, "storm": 2000,
     "mountains": 2000, "meadow": 2000, "underground": 2000, "night": 2000,
 }
+# The same pictures after sunset, see site/assets/night.css. The other ones are dark already and stay as they are.
+for name in ["dog-bite", "dog-dig", "dog-detective", "cloud-1", "cloud-2", "cloud-3", "cloud-bank", "storm", "mountains", "meadow"]:
+    PICTURES[f"{name}-night"] = PICTURES[name]
 
 folder = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "design/world"
 total = 0

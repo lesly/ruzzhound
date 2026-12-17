@@ -180,8 +180,10 @@ def page(title, description, address, main, kind="website", extra="", sky="", cs
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/title.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../assets/sky.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="../assets/blog.css">
+<link rel="stylesheet" href="../assets/night.css">
 <meta property="og:type" content="{kind}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
