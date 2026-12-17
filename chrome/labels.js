@@ -21,6 +21,7 @@
     // The page drew the link again and our label went with it. Not for ever, or the two would fight.
     if (before?.href === anchor.href && (!before.found || before.label?.isConnected || !before.label || before.times > 20)) return before;
     if (before?.label) drop(before.label);
+    twins.delete(anchor);
     const found = sites.findAnchor(anchor);
     const entry = { href: anchor.href, found, label: null, times: (before?.times ?? 0) + 1 };
     known.set(anchor, entry);
@@ -50,8 +51,10 @@
 
   /** Takes a label away. A link beside it that did without may need one now. */
   function drop(label) {
+    const anchor = labels.get(label);
+    if (!anchor) return;  // gone already
     label.remove();
-    ui.unmark(labels.get(label));
+    ui.unmark(anchor);
     labels.delete(label);
     for (const twin of twins) {
       known.delete(twin);

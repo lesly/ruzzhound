@@ -233,7 +233,7 @@
     "eadaily.com": {"approved": "2026-12-17", "registered": "2014-06-16", "servers": ["eleanor.ns.cloudflare.com", "robert.ns.cloudflare.com"]},
     "fondsk.ru": {"approved": "2026-12-17", "servers": ["ns.masterhost.ru", "ns1.masterhost.ru", "ns2.masterhost.ru"], "network": "192.145."},
     "iz.ru": {"approved": "2026-12-17", "servers": ["ns1.ren-tv.com", "ns2.ren-tv.com", "ns3.ren-tv.com", "ns4.ren-tv.com", "ns5.ren-tv.com", "ns6.ren-tv.com"], "network": "185.178."},
-    "journal-neo.su": {"approved": "2026-12-17", "servers": ["venus.ns.cloudflare.com", "yadiel.ns.cloudflare.com"]},
+    "journal-neo.su": {"approved": "2026-12-17", "servers": ["venus.ns.cloudflare.com", "yadiel.ns.cloudflare.com"], "network": "87.249."},
     "katehon.com": {"approved": "2026-12-17", "registered": "2014-12-20", "servers": ["ns.majordomo.ru", "ns2.majordomo.ru", "ns3.majordomo.ru"]},
     "lenta.ru": {"approved": "2026-12-17", "servers": ["ns2.rambler.ru", "ns3.rambler.ru", "ns4.rambler.ru", "ns5.rambler.ru"], "network": "81.19."},
     "news-front.su": {"approved": "2026-12-17", "servers": ["ns1.reg.ru", "ns2.reg.ru"], "network": "185.71."},
