@@ -28,7 +28,7 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 
 ## Ruzzhound for Chrome
 
-Puts a red label on links to documented Russian propaganda sites, so you see it before you click. It works in Wikipedia, search results and AI chats, and on any other page when you click the dog.
+Puts a red label on links to documented Russian propaganda sites, so you see it before you click. It works in Wikipedia, search results and AI chats, and on any other page when you click the dog. The app guards your Mac, the extension guards what you read.
 
 [![A made-up AI chat: two links have a red label, and a card shows who named the site](design/chrome-store/screenshot-1-links.png)](chrome/README.md)
 
