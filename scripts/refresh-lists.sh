@@ -16,7 +16,9 @@ curl -fsS -o "$fresh/Copyrights.txt" https://www.ipdeny.com/ipblocks/data/aggreg
 scripts/make-extra-lists.py "$fresh/db-ip.txt"
 scripts/make-sites.py "$fresh/sites.txt" $lists/sites.txt
 # The app needs one of the propaganda files, the extension another.
-scripts/make-propaganda.py "$fresh/propaganda" chrome/lists/propaganda.json
+scripts/earlier-propaganda.sh "$fresh/earlier.json"
+scripts/make-propaganda.py "$fresh/propaganda" "$fresh/earlier.json"
+rm "$fresh/earlier.json"
 mv "$fresh/propaganda/propaganda.txt" "$fresh/"
 cp "$fresh/propaganda/propaganda.json" data/publishers.json chrome/lists/
 rm -r "$fresh/propaganda"

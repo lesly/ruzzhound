@@ -67,7 +67,7 @@ async function look(sites, publishers) {
       : state("warn", `Looks like ${result.publisher}`, `${result.publisher} uses ${result.site}, and you are on ${page.host}. Others can have a similar name for good reasons.`, actions);
   }
   if (summary.marked) {
-    return state("warn", summary.marked === 1 ? "1 link to look at" : `${summary.marked} links to look at`, "They go to sites on the list. Each one has a label on the page.");
+    return state("warn", summary.marked === 1 ? "1 link to look at" : `${summary.marked} links to look at`, `${result ? `${page.host} belongs to ${result.publisher}. ` : ""}${summary.marked === 1 ? "It goes" : "They go"} to sites on the list and ${summary.marked === 1 ? "has" : "have"} a label on the page.`);
   }
   if (result) return state("good", `This is ${result.publisher}`, `${page.host} belongs to ${result.publisher}. No link here goes to a listed site.`);
   state("clear", "No listed links here", "That does not mean that what the page says is true.");

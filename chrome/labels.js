@@ -19,7 +19,8 @@
     known.set(anchor, entry);
     // Never inside a text that somebody writes: the label would become part of it. A picture has no place for it.
     if (!found || anchor.isContentEditable) return entry;
-    if (!anchor.textContent.trim()) {
+    const hasText = anchor.textContent.trim() !== "";
+    if (!hasText && !anchor.querySelector("img, picture, svg, video")) {
       known.delete(anchor);  // The text may still come.
       return entry;
     }
@@ -30,9 +31,9 @@
     if (isTwice) return entry;
     entry.label = ui.label(found, anchor);
     labels.set(entry.label, anchor);
-    // Chats show sources as small buttons with a fixed size. There the label goes in front, in a line of text inside the link.
+    // Chats show sources as small buttons with a fixed size. There and at a picture the label goes in front, in a line of text inside the link.
     const style = getComputedStyle(anchor);
-    if (style.overflowX !== "visible" || /inline-|flex|grid/.test(style.display)) anchor.before(entry.label); else anchor.prepend(entry.label);
+    if (!hasText || style.overflowX !== "visible" || /inline-|flex|grid/.test(style.display)) anchor.before(entry.label); else anchor.prepend(entry.label);
     return entry;
   }
 
@@ -51,8 +52,9 @@
     tidy();
     const pages = new Map();
     for (const anchor of document.querySelectorAll("a[href]")) {
-      const { found } = place(anchor);
-      if (found && !anchor.isContentEditable) pages.set(found.url, found);
+      const { found, label } = place(anchor);
+      // Only what has a label, because the window offers to show it.
+      if (label?.isConnected) pages.set(found.url, found);
     }
     seen = pages;
     if (pages.size !== lastCount) {

@@ -148,7 +148,11 @@
   }
   const closeSoon = () => { clearTimeout(closing); closing = setTimeout(close, 250); };
   addEventListener("keydown", (event) => { if (event.key === "Escape") close(); }, true);
-  addEventListener("pointerdown", (event) => { if (open?.from && !event.composedPath().includes(open.element)) close(); }, true);
+  addEventListener("pointerdown", (event) => {
+    const path = event.composedPath();
+    // A click on the label itself closes the card there.
+    if (open?.from && !path.includes(open.element) && !path.includes(open.from.getRootNode().host)) close();
+  }, true);
   addEventListener("scroll", () => { if (open?.from) close(); }, { capture: true, passive: true });
 
   /** Who named it, with the proof one click away. */

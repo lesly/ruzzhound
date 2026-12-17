@@ -30,8 +30,7 @@ jobs:
       # The propaganda sites, for the app, the Chrome extension, the link checker and other blockers. A site that may have a new
       # owner is left out, with a warning on the page of this run.
       - run: |
-          curl -fsS -o "$RUNNER_TEMP/propaganda.json" https://ruzzhound.com/lists/propaganda.json ||
-            cp chrome/lists/propaganda.json "$RUNNER_TEMP/propaganda.json"
+          scripts/earlier-propaganda.sh "$RUNNER_TEMP/propaganda.json"
           if ! python3 scripts/make-propaganda.py site/lists "$RUNNER_TEMP/propaganda.json"; then
             echo "::warning::The propaganda list was not checked, the last good one stays"
             python3 scripts/make-propaganda.py --from "$RUNNER_TEMP/propaganda.json" site/lists

@@ -62,6 +62,16 @@
         && group.sites.every((site) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site) && !site.endsWith(".ua")));
   }
 
+  /** Inside <a ...>here</a> or [here](...): what a link shows, not where it goes. Also in HTML that is escaped. */
+  function isShownText(text, start, end) {
+    if (text.startsWith("](", end)) return true;
+    const before = text.slice(Math.max(0, start - 3000), start).replace(/&lt;|\\u003c/gi, "<").replace(/&gt;|\\u003e/gi, ">");
+    const opened = [...before.matchAll(/<a\s/gi)].at(-1);
+    if (!opened) return false;
+    const inside = before.slice(opened.index);
+    return inside.includes(">") && !/<\\?\/a/i.test(inside);
+  }
+
   class Sites {
     constructor(list) {
       this.updated = list.updated;
@@ -90,8 +100,8 @@
     findInText(text) {
       const found = [];
       // The rest of the address is only looked at, because another address can hide in it: google.com/url?q=https%3A%2F%2Frt.com
-      const pattern = /(?:(?<![\w@.%-])|(?<=%2F))((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,61})(?![\w-])(?=(?::\d+)?((?:\/|%2F)[^\s"'<>\])}|\\]*)?)/gi;
-      let line = 1, seen = 0, last = null;
+      const pattern = /(?:(?<![\w@.%-])|(?<=%2F))((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,61})(?![\w-])(?=(?::\d+)?((?:\/|%2F)(?:(?!&(?:quot|lt|gt);)[^\s"'<>\])}|\\])*)?)/gi;
+      let line = 1, seen = 0;
       for (const match of text.matchAll(pattern)) {
         const group = this.find(match[1]);
         if (!group) continue;
@@ -100,10 +110,7 @@
           const isAlone = /(?:^|\n)[ \t]*$/.test(text.slice(Math.max(0, start - 80), start)) && /^[ \t]*(?:\r?\n|$)/.test(text.slice(end, end + 80));
           if (!isAlone) continue;
         }
-        // <a href="https://rt.com/a">https://rt.com/a</a> is one link.
-        const between = last?.site === group.site ? text.slice(last.end, start) : "";
-        last = { site: group.site, end };
-        if (between.length < 400 && between.includes(">") && !between.includes("<")) continue;
+        if (isShownText(text, start, end)) continue;
         for (; seen < start; seen++) if (text.charCodeAt(seen) === 10) line++;
         found.push({ ...group, line, address: match[1].toLowerCase() + (match[2] ?? "") });
       }
