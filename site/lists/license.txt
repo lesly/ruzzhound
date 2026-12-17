@@ -6,3 +6,8 @@ How it is made: https://github.com/lesly/ruzzhound/blob/main/scripts/make-extra-
 sites.txt is made from v2fly/domain-list-community (https://github.com/v2fly/domain-list-community), Copyright (c)
 2018-2019 V2Ray, under the MIT License: https://github.com/v2fly/domain-list-community/blob/master/LICENSE
 How it is made: https://github.com/lesly/ruzzhound/blob/main/scripts/make-sites.py
+
+The propaganda files name sites from public reports by VIGINUM (SGDSN, French Republic), the Council of the European Union
+and Meta (MIT License, Copyright (c) Meta Platforms, Inc. and its affiliates). Each file says which report, and its date. The
+addresses of RT come from v2fly, see above. You may use the files. Please keep the sources with them.
+How they are made: https://github.com/lesly/ruzzhound/blob/main/docs/PROPAGANDA-LIST.md
