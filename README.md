@@ -1,4 +1,4 @@
-<p align="center"><img src="App/Assets.xcassets/AppIcon.appiconset/icon_128@2x.png" width="128" alt="Ruzzhound icon: a small dog in a harness on a shield with the Ukrainian colours, stopping an arrow on its way to a globe"></p>
+<p align="center"><img src="App/Assets.xcassets/AppIcon.appiconset/icon_128@2x.png" width="128" alt="Ruzzhound icon: a small dog in a harness with a Ukrainian flag bites through a glowing cable, on blue"></p>
 
 <h1 align="center">Ruzzhound</h1>
 

@@ -3,11 +3,13 @@ import SwiftUI
 
 struct PopoverView: View {
     @EnvironmentObject private var model: AppModel
+    @ObservedObject private var updater = AppUpdater.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 10) {
             header
+            if let version = updater.available { update(version) }
             protection
             if let message = model.errorMessage {
                 Text(message)
@@ -39,6 +41,29 @@ struct PopoverView: View {
             IconButton(title: "Settings", symbol: "gearshape") { WindowPresenter.shared.show(.settings, model: model) }
             IconButton(title: "Quit. Protection keeps running.", symbol: "power") { NSApp.terminate(nil) }
         }
+    }
+
+    // MARK: Update
+
+    private func update(_ version: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 22)).symbolRenderingMode(.palette).foregroundStyle(.white, Color.brand).frame(width: 30).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Version \(version) is here").font(.system(size: 13, weight: .medium))
+                Text(updater.isDownloaded ? "Downloaded and ready" : "See what is new")
+                    .font(.system(size: 11)).foregroundStyle(Color.inkMuted)
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button(updater.isDownloaded ? "Restart" : "Update") { updater.update() }
+                .buttonStyle(PillButtonStyle(isPrimary: true))
+                .help(updater.isDownloaded ? "Installs the update and opens Ruzzhound again." : "Shows what is new, then installs it if you want.")
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 54)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.brand.opacity(0.08)))
+        .card()
     }
 
     // MARK: Protection
