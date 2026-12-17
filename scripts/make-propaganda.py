@@ -11,11 +11,14 @@ each site is stored with a fingerprint from the day it was approved, and the web
 
 - "registered": the day the name was registered. A later day means a new owner.
 - "servers": its name servers. A change often means a new owner, so somebody has to look again.
-- "network": for names without a public registration date, the start of its address.
-- "approved": the day somebody looked at it.
+- "network": for names without a public registration date, the start of its address. Not for customers of Cloudflare: it
+  gives out other addresses in each part of the world, but its name servers belong to one customer.
+- "approved": when somebody looked at it.
 
 Groups that are not "strict" hold well-known outlets, which may change their servers. Without a registration date, such a
 site goes when its servers and its network both changed.
+
+One empty or odd answer proves nothing, so a site only goes when two lookup services say the same.
 
 A site that no longer matches, or no longer exists, stays out of the lists until somebody approves it again: the published
 propaganda.json remembers it under "left_out". When a check gets no answer, a site that was in stays in. --approve writes today's fingerprint. Look at the site first. --from writes the
@@ -34,6 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data/propaganda.json"
+RESOLVERS = ("https://dns.google/resolve", "https://cloudflare-dns.com/dns-query")
 SITE = re.compile(r"(?=.{4,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+")
 AGENT = {"User-Agent": "Ruzzhound list builder"}
 
@@ -56,9 +60,9 @@ def get(url, accept="application/json"):
     raise NoAnswer(url)
 
 
-def lookup(site, kind):
+def lookup(site, kind, resolver=RESOLVERS[0]):
     """The answers, or None when the name does not exist."""
-    answer = get(f"https://dns.google/resolve?name={site}&type={kind}")
+    answer = get(f"{resolver}?name={site}&type={kind}", "application/dns-json")
     if answer is None or answer["Status"] not in (0, 3):
         raise NoAnswer(site)
     if answer["Status"] == 3:
@@ -86,10 +90,25 @@ def registered(site, registry):
 def fingerprint(site, registry):
     addresses, servers = lookup(site, "A"), lookup(site, "NS")
     day = registered(site, registry)
-    found = {"approved": time.strftime("%Y-%m-%d", time.gmtime())} | ({"registered": day} if day else {}) | {"servers": servers}
-    if not day and addresses:
+    found = {"approved": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())} | ({"registered": day} if day else {}) | {"servers": servers}
+    if not day and addresses and not all(server.endswith(".cloudflare.com") for server in servers):
         found["network"] = ".".join(addresses[0].split(".")[:2]) + "."
     return found
+
+
+def change(site, known, strict, resolver):
+    """What one lookup service says is different now, or None."""
+    addresses = lookup(site, "A", resolver)
+    if not addresses:
+        return "does not exist any more"
+    has_moved = "network" in known and not any(address.startswith(known["network"]) for address in addresses)
+    if strict and has_moved:
+        return "moved to another network"
+    # Without a registration date and a network, the name servers are all there is to go by.
+    needs_servers = strict or has_moved or not ("registered" in known or "network" in known)
+    if needs_servers and lookup(site, "NS", resolver) != known["servers"]:
+        return "has other name servers"
+    return None
 
 
 def problem(site, known, strict, registry, left_out):
@@ -98,14 +117,13 @@ def problem(site, known, strict, registry, left_out):
     if earlier and earlier["approved"] == known["approved"]:
         return earlier["reason"]
     try:
-        addresses = lookup(site, "A")
-        if not addresses:
-            return "does not exist any more"
-        has_moved = "network" in known and not any(address.startswith(known["network"]) for address in addresses)
-        if strict and has_moved:
-            return "moved to another network"
-        if (strict or has_moved) and lookup(site, "NS") != known["servers"]:
-            return "has other name servers"
+        reasons = []
+        for resolver in RESOLVERS:
+            reasons.append(change(site, known, strict, resolver))
+            if not reasons[-1]:
+                break
+        if all(reasons):
+            return reasons[0]
         if "registered" in known:
             day = registered(site, registry)
             if day is not None and day != known["registered"]:
