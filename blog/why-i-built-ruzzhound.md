@@ -34,17 +34,17 @@ Many Ukrainians write ruzzia, with the Z that the Russian army painted on its ve
 
 Ruzzhound has two parts. The app in your menu bar shows what happens and holds your settings. The real work happens in a system extension, a small part that macOS itself runs in the background. It keeps running when the app is closed, and macOS starts it again after a restart.
 
-macOS shows the extension every new connection an app wants to open, before the app can send anything through it. The dog then asks up to three questions.
+macOS shows the extension every new connection an app wants to open, before the app can send anything through it. The dog then asks up to three questions, for each country you block. Russia and Belarus are blocked from the start, and you can add Iran and North Korea. Here is how it goes for Russia.
 
 ```steps
-Where is this address? | Every country has a list of address ranges. Russia has about 8,600 of them, and finding one address takes about 13 steps. Nothing leaves your Mac to answer this.
+Where is this address? | Every country has a list of address ranges. Russia has about 8,600 for IPv4 alone, and finding one address takes about 13 steps. Nothing leaves your Mac to answer this.
 Who runs this network? | A second list knows Russian companies that run servers in other countries. A server in Germany on a Russian company's network gets blocked too.
 Which site is this? | Most apps say the name of the site at the very start of a connection. Ruzzhound reads only that name, checks it against Russian site endings and 559 Russian company sites, then lets go.
 ```
 
-If one answer says Russia, the connection is stopped and you see which app tried. If none does, the connection goes on and nothing is kept about it.
+If one answer points to a country you block, the connection is stopped and you see which app tried. If none does, the connection goes on and nothing is kept about it.
 
-A second filter watches the packets themselves. It catches connections that were already open when you turned Ruzzhound on, and things that are not normal connections, like a ping.
+A second filter watches the packets themselves. It only knows addresses, not names. It catches connections to listed addresses that were already open when you turned Ruzzhound on, and things that are not normal connections, like a ping.
 
 ### Lists that check themselves
 
@@ -52,15 +52,15 @@ The address lists come from IPdeny and DB-IP, and the site names from public lis
 
 ### It only says "Protection active" when it's true
 
-The green shield is not a guess. The app checks that macOS really runs the filter, that the filter answers, that it judged a connection in the last 15 minutes, and that a list is loaded. To be sure, it sends a test connection to an address that leads nowhere and checks that the filter saw it. If one of those is missing, the shield says so.
+The green shield is not a guess. The app checks that macOS really runs the filter, that the filter answers, that a list is loaded, and that the filter judged a connection in the last 15 minutes. For that last one it opens a test connection to an address that leads nowhere. Another firewall can stop that test before Ruzzhound sees it, so any other connection the filter judged counts too. If one of these checks fails, the shield says so.
 
 ### Your log stays with you
 
-Blocked connections go in a log on your Mac for 7 days. There is no account, and nothing is sent anywhere. The only thing Ruzzhound can ever send is a report about one app, when you click Report and then Send. You see the full message first.
+Blocked connections go in a log on your Mac for 7 days, and the log never leaves it. There is no account. Once a day Ruzzhound downloads fresh lists and checks for a new version, and those servers see your IP address, like any download. Besides that, the only thing it can send is a report about one app, when you click Report and then Send. You see the full message first.
 
 ## What it can't do
 
-It would not have caught my server story. That traffic went through Cloudflare, and Ruzzhound leaves big global services like Cloudflare alone on purpose, because blocking them would break a lot of normal sites.
+It would not have caught my server story. Cloudflare uses the same addresses all over the world, so an address told nothing about Moscow. And the second list leaves big global services like Cloudflare out on purpose, because blocking them would break a lot of normal sites. A Russian site behind Cloudflare can still be stopped by its name, but my server was not a Russian site.
 
 It can't see past a proxy or iCloud Private Relay, because your Mac only talks to the proxy. It blocks connections, not name lookups. And no list knows every Russian service. I wrote all of it down in [what Ruzzhound cannot see](https://github.com/lesly/ruzzhound/blob/main/docs/LIMITATIONS.md), because you should know before you trust it.
 

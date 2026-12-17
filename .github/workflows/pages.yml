@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
+    paths: [site/**, blog/**, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
   schedule:
     - cron: "17 5 * * 1"  # the second address list and the site names, every Monday
   workflow_dispatch:
