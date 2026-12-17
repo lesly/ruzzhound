@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why I built Ruzzhound, and how the dog works | Ruzzhound blog</title>
-<meta name="description" content="A server in Finland with a route through Moscow made me wonder what my Mac was doing. Here is how that became Ruzzhound, how it checks each connection, and what comes next.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="A server in Finland with a route through Moscow made me wonder what my Mac was doing. How that became Ruzzhound, how it checks connections, and what&#x27;s next.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src https://voice.leslyg.com; connect-src https://voice.leslyg.com; media-src https://voice.leslyg.com; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://ruzzhound.com/blog/why-i-built-ruzzhound.html">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../assets/blog.css">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Why I built Ruzzhound, and how the dog works | Ruzzhound blog">
-<meta property="og:description" content="A server in Finland with a route through Moscow made me wonder what my Mac was doing. Here is how that became Ruzzhound, how it checks each connection, and what comes next.">
+<meta property="og:description" content="A server in Finland with a route through Moscow made me wonder what my Mac was doing. How that became Ruzzhound, how it checks connections, and what&#x27;s next.">
 <meta property="og:url" content="https://ruzzhound.com/blog/why-i-built-ruzzhound.html">
 <meta property="og:image" content="https://ruzzhound.com/assets/social.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="The Ruzzhound dog, a small terrier in a harness with a Ukrainian flag, bites through a glowing cable. Next to it: Stop your Mac from talking to Russia. Free and open source.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="article:published_time" content="2026-12-17">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why I built Ruzzhound, and how the dog works", "description": "A server in Finland with a route through Moscow made me wonder what my Mac was doing. Here is how that became Ruzzhound, how it checks each connection, and what comes next.", "datePublished": "2026-12-17", "url": "https://ruzzhound.com/blog/why-i-built-ruzzhound.html", "image": "https://ruzzhound.com/assets/social.jpg", "author": {"@type": "Person", "name": "Lesly Garreau", "url": "https://leslygarreau.com"}, "publisher": {"@type": "Organization", "name": "Ruzzhound", "url": "https://ruzzhound.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Why I built Ruzzhound, and how the dog works", "description": "A server in Finland with a route through Moscow made me wonder what my Mac was doing. How that became Ruzzhound, how it checks connections, and what's next.", "datePublished": "2026-12-17", "url": "https://ruzzhound.com/blog/why-i-built-ruzzhound.html", "image": "https://ruzzhound.com/assets/social.jpg", "author": {"@type": "Person", "name": "Lesly Garreau", "url": "https://leslygarreau.com"}, "publisher": {"@type": "Organization", "name": "Ruzzhound", "url": "https://ruzzhound.com/"}}</script>
 </head>
 <body class="sub blog">
 <a class="skip" href="#main">Skip to content</a>
@@ -51,8 +51,10 @@
     <header class="post-head">
       <p class="crumb"><a href="./">Blog</a></p>
       <h1>Why I built Ruzzhound, and how the dog works</h1>
-      <p class="lead">A server in Finland with a route through Moscow made me wonder what my Mac was doing. Here is how that became Ruzzhound, how it checks each connection, and what comes next.</p>
+      <p class="lead">A server in Finland with a route through Moscow made me wonder what my Mac was doing. How that became Ruzzhound, how it checks connections, and what&#x27;s next.</p>
       <p class="byline"><img src="../assets/icon.webp" alt="" width="40" height="40"><span><strong>Lesly Garreau</strong> <time datetime="2026-12-17">17 December 2026</time> · 6 min read</span></p>
+      <div class="voice" data-voice-player></div>
+      <script src="https://voice.leslyg.com/player.js?v=4" async></script>
     </header>
   <div class="scene night" aria-hidden="true">
     <img class="land" src="../assets/world-night.webp" width="2000" height="1125" alt="">

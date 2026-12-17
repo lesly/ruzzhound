@@ -1,6 +1,6 @@
 ---
 title: Why I built Ruzzhound, and how the dog works
-description: A server in Finland with a route through Moscow made me wonder what my Mac was doing. Here is how that became Ruzzhound, how it checks each connection, and what comes next.
+description: A server in Finland with a route through Moscow made me wonder what my Mac was doing. How that became Ruzzhound, how it checks connections, and what's next.
 date: 2026-12-17
 scene: night
 character: server, detective

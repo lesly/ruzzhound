@@ -36,10 +36,16 @@ URL = "https://ruzzhound.com"
 SCENES = {"night": (2000, 1125), "meadow": (2000, 1125), "mountains": (2000, 1125)}
 CHARACTERS = {"server": (700, 690), "detective": (900, 720), "dig": (900, 622), "sit": (800, 1123), "bite": (900, 900)}
 CSP = "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+# A post can play its audio from Voice (voice.leslyg.com, Lesly's own server): the player and its audio come from there.
+VOICE = "https://voice.leslyg.com"
+POST_CSP = CSP.replace("font-src 'self';", f"font-src 'self'; script-src {VOICE}; connect-src {VOICE}; media-src {VOICE};")
 DOWNLOAD = "https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"
 
 
 def inline(text):
+    prose = re.sub(r"`[^`]*`", "", text)
+    if "![" in prose or re.search(r"<[A-Za-z/!]", prose):
+        raise SystemExit(f"no pictures or HTML in a post: {text}")
     # Escaped once, here: a link's address is then already safe, apart from quotes.
     text = html.escape(text, quote=False)
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{m[2].replace(chr(34), "&quot;")}">{m[1]}</a>', text)
@@ -70,24 +76,59 @@ def body(markdown):
             slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
             out.append(f'<h{level} id="{slug}">{inline(text)}</h{level}>')
             i += 1
+        elif line.startswith("#"):
+            raise SystemExit(f"only ## and ### headings: {line}")
         else:
             block = []
-            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("## ", "### ", "```")):
+            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("#", "```")):
                 block.append(lines[i])
                 i += 1
-            if all(row.startswith("- ") for row in block):
-                out.append("<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>")
-            elif all(row.startswith(">") for row in block):
-                out.append(f"<blockquote><p>{inline(' '.join(row.lstrip('> ').strip() for row in block))}</p></blockquote>")
-            else:
-                out.append(f"<p>{inline(' '.join(row.strip() for row in block))}</p>")
+            out.append(paragraph_block(block))
     return "\n".join(out)
+
+
+NUMBERED = re.compile(r"\d+\. ")
+LISTISH = re.compile(r"^\s*([-*+]|\d+[.)])\s")   # anything that looks like a list item
+RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+
+
+def cells(row):
+    return [cell.strip() for cell in row.strip().strip("|").split("|")]
+
+
+def paragraph_block(block):
+    """One block of lines without a blank line: a list, a table, a quote or a paragraph."""
+    rows_ok = all(row.startswith("- ") for row in block) or all(NUMBERED.match(row) for row in block)
+    if not rows_ok and any(LISTISH.match(row) for row in block):
+        bad = next(row for row in block if LISTISH.match(row))
+        raise SystemExit(f"a list starts at the left with '- ' or '1. ', with a blank line before it: {bad}")
+    if all(row.startswith("- ") for row in block):
+        return "<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>"
+    if all(NUMBERED.match(row) for row in block):
+        first = int(block[0].split(".")[0])
+        start = f' start="{first}"' if first != 1 else ""
+        return f"<ol{start}>\n" + "\n".join(f"  <li>{inline(NUMBERED.sub('', row, 1))}</li>" for row in block) + "\n</ol>"
+    if all(row.startswith(">") for row in block):
+        return f"<blockquote><p>{inline(' '.join(row.lstrip('> ').strip() for row in block))}</p></blockquote>"
+    if all(row.startswith("|") for row in block):
+        if len(block) < 3 or not RULE.match(block[1]):
+            raise SystemExit(f"a table needs a header row, a |---| line and at least one row: {block[0]}")
+        head, rows = cells(block[0]), [cells(row) for row in block[2:]]
+        if any(len(row) != len(head) for row in rows):
+            raise SystemExit(f"every table row needs {len(head)} cells: {block[0]}")
+        th = "".join(f"<th>{inline(cell)}</th>" for cell in head)
+        trs = "\n".join("    <tr>" + "".join(f"<td>{inline(cell)}</td>" for cell in row) + "</tr>" for row in rows)
+        return f'<div class="table"><table>\n  <thead><tr>{th}</tr></thead>\n  <tbody>\n{trs}\n  </tbody>\n</table></div>'
+    if any(row.startswith(("- ", "|", ">")) or NUMBERED.match(row) for row in block):
+        raise SystemExit(f"a list, table or quote needs a blank line before and after it: {block[0]}")
+    return f"<p>{inline(' '.join(row.strip() for row in block))}</p>"
 
 
 def read(path):
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         return None
+    assert path.stem != "index", "a post cannot be called index: that is the blog page"
     head, markdown = text[4:].split("\n---\n", 1)
     post = dict(line.split(": ", 1) for line in head.strip().splitlines())
     for key in ("title", "description", "date", "scene", "character"):
@@ -120,7 +161,7 @@ def when(post):
     return f'<time datetime="{post["day"]}">{post["day"].day} {post["day"]:%B %Y}</time>'
 
 
-def page(title, description, address, main, kind="website", extra="", sky=""):
+def page(title, description, address, main, kind="website", extra="", sky="", csp=CSP):
     esc = lambda text: html.escape(text)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -129,7 +170,7 @@ def page(title, description, address, main, kind="website", extra="", sky=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
 <link rel="canonical" href="{address}">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -232,6 +273,8 @@ def post_page(post, others):
       <h1>{html.escape(post["title"])}</h1>
       <p class="lead">{html.escape(post["description"])}</p>
       <p class="byline"><img src="../assets/icon.webp" alt="" width="40" height="40"><span><strong>Lesly Garreau</strong> {when(post)} · {post["minutes"]} min read</span></p>
+      <div class="voice" data-voice-player></div>
+      <script src="{VOICE}/player.js?v=4" async></script>
     </header>
   {scene(post, "")}
     <div class="prose">
@@ -246,7 +289,7 @@ def post_page(post, others):
       </div>
     </aside>
   </article>{more}"""
-    return page(f"{post['title']} | Ruzzhound blog", post["description"], address, main, "article", extra)
+    return page(f"{post['title']} | Ruzzhound blog", post["description"], address, main, "article", extra, csp=POST_CSP)
 
 
 def card(post, heading="h2"):
@@ -261,27 +304,32 @@ def card(post, heading="h2"):
       </a>"""
 
 
-posts = sorted(filter(None, (read(path) for path in POSTS.glob("*.md"))), key=lambda post: post["day"], reverse=True)
-assert posts, "no posts"
-OUT.mkdir(exist_ok=True)
-for old in OUT.glob("*.html"):
-    old.unlink()
-cards = "\n".join(card(post) for post in posts)
-index = f"""  <section class="page wider blog-index">
+def main():
+    posts = sorted(filter(None, (read(path) for path in POSTS.glob("*.md"))), key=lambda post: post["day"], reverse=True)
+    assert posts, "no posts"
+    OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("*.html"):
+        old.unlink()
+    cards = "\n".join(card(post) for post in posts)
+    index = f"""  <section class="page wider blog-index">
     <h1>Blog</h1>
     <p>Notes from building Ruzzhound: what the dog finds, how it works, and what comes next.</p>
     <div class="posts">
 {cards}
     </div>
   </section>"""
-(OUT / "index.html").write_text(page("Ruzzhound blog", "Notes from building Ruzzhound, the free Mac app that blocks connections to Russia: what it finds, how it works, and what comes next.",
-                                     f"{URL}/blog/", index, sky='\n  <img class="digger" src="../assets/world-dog-dig.webp" width="900" height="622" alt="">'), encoding="utf-8")
-for post in posts:
-    (OUT / f"{post['slug']}.html").write_text(post_page(post, [other for other in posts if other is not post]), encoding="utf-8")
+    (OUT / "index.html").write_text(page("Ruzzhound blog", "Notes from building Ruzzhound, the free Mac app that blocks connections to Russia: what it finds, how it works, and what comes next.",
+                                         f"{URL}/blog/", index, sky='\n  <img class="digger" src="../assets/world-dog-dig.webp" width="900" height="622" alt="">'), encoding="utf-8")
+    for post in posts:
+        (OUT / f"{post['slug']}.html").write_text(post_page(post, [other for other in posts if other is not post]), encoding="utf-8")
 
-START, END = "  <!-- blog -->\n", "  <!-- end of blog -->\n"
-sitemap = SITEMAP.read_text(encoding="utf-8")
-before, rest = sitemap.split(START)
-urls = [f"  <url><loc>{URL}/blog/</loc></url>\n"] + [f"  <url><loc>{URL}/blog/{post['slug']}.html</loc><lastmod>{post['date']}</lastmod></url>\n" for post in posts]
-SITEMAP.write_text(before + START + "".join(urls) + END + rest.split(END)[1], encoding="utf-8")
-print(f"{len(posts)} posts, newest {posts[0]['slug']}")
+    START, END = "  <!-- blog -->\n", "  <!-- end of blog -->\n"
+    sitemap = SITEMAP.read_text(encoding="utf-8")
+    before, rest = sitemap.split(START)
+    urls = [f"  <url><loc>{URL}/blog/</loc></url>\n"] + [f"  <url><loc>{URL}/blog/{post['slug']}.html</loc><lastmod>{post['date']}</lastmod></url>\n" for post in posts]
+    SITEMAP.write_text(before + START + "".join(urls) + END + rest.split(END)[1], encoding="utf-8")
+    print(f"{len(posts)} posts, newest {posts[0]['slug']}")
+
+
+if __name__ == "__main__":
+    main()
