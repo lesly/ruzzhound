@@ -180,8 +180,10 @@ def page(title, description, address, main, kind="website", extra="", sky="", cs
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/title.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../assets/sky.js"></script>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="../assets/blog.css">
+<link rel="stylesheet" href="../assets/night.css">
 <meta property="og:type" content="{kind}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
@@ -205,6 +207,7 @@ def page(title, description, address, main, kind="website", extra="", sky="", cs
     <a href="./" aria-current="page">Blog</a>
     <a href="https://github.com/lesly/ruzzhound">GitHub</a>
   </nav>
+  <button class="daylight" type="button" aria-label="Dark version" aria-pressed="false"><svg class="to-night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg><svg class="to-day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg></button>
   <a class="button small" href="{DOWNLOAD}">Download</a>
 </header>
 

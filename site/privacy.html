@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy | Ruzzhound</title>
 <meta name="description" content="What Ruzzhound records on your Mac, how long it stays there, which servers the app contacts, and what is sent when you report an app.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://ruzzhound.com/privacy.html">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/title.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/sky.js"></script>
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/night.css">
 </head>
 <body class="sub">
 <a class="skip" href="#main">Skip to content</a>
@@ -25,6 +27,7 @@
     <a href="blog/">Blog</a>
     <a href="https://github.com/lesly/ruzzhound">GitHub</a>
   </nav>
+  <button class="daylight" type="button" aria-label="Dark version" aria-pressed="false"><svg class="to-night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg><svg class="to-day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></svg></button>
   <a class="button small" href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg">Download</a>
 </header>
 
@@ -55,6 +58,7 @@
     <p>Files and texts that you check stay in your browser. The search in Wikipedia goes from your browser to Wikipedia directly.</p>
     <h2>This website</h2>
     <p>No cookies and no ads. We count visits and clicks on Download with Umami, a counter we run ourselves at analytics.leslyg.com. It notes the page, the site you came from, roughly where you are (country, region and city), your language, and your type of browser, system and screen. It does not save your IP address in its statistics or follow you to other sites. If your browser asks not to be tracked, nothing is counted.</p>
+    <p>After sunset the website turns dark. Your browser works that out by itself, from its clock and its time zone. It does not ask where you are, and sends nothing for it. If you choose day or night yourself with the button in the menu, your browser remembers that, and only that.</p>
     <p>A blog post can have an audio version. Its player comes from Voice, a server we run ourselves at voice.leslyg.com. On every blog post, your browser loads the player from there and asks if that post has audio, so Voice sees your IP address and which post you are reading, like any server.</p>
     <p>When a post has audio, Voice counts listening: that the player loaded, whether it was played, for how many seconds and how far into the recording. Each count has a random number for that page view and a code made from your IP address and browser that changes every day, so Voice can tell people apart within one day but not from one day to the next. The counts are kept for 13 months. The player sets no cookie and keeps no ID in your browser. If your browser asks not to be tracked, nothing is counted, but the player still asks Voice for the audio.</p>
     <p>This is only about the website. The app has no analytics. GitHub counts how often its files are downloaded, the update file included, and we write those totals down once a day in a <a class="text-link" href="https://github.com/lesly/ruzzhound/blob/stats/downloads.csv">public table</a>. They say how many, never who.</p>
