@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Sparkle
 
 /// App updates from GitHub releases. Both the list of versions and the download must carry Ruzzhound's signature.
@@ -15,6 +16,8 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
     @Published private(set) var available = AppUpdater.remembered
     /// Already on this Mac, so it only has to be put in place.
     @Published private(set) var isDownloaded = false
+    /// False while Sparkle looks or downloads by itself. It ignores clicks then.
+    @Published private(set) var canCheck = true
 
     /// Off by default. Sparkle keeps the choice, and its own update window has the same checkbox.
     var installsByItself: Bool {
@@ -28,6 +31,7 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
     func start() {
         #if !DEBUG
         controller.startUpdater()
+        controller.updater.publisher(for: \.canCheckForUpdates).receive(on: DispatchQueue.main).assign(to: &$canCheck)
         #endif
     }
 
@@ -75,7 +79,9 @@ final class AppUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
 
     #if DEBUG
     /// For the pictures only.
-    func show(sample version: String?, isDownloaded: Bool = false) { (available, self.isDownloaded) = (version, isDownloaded) }
+    func show(sample version: String?, isDownloaded: Bool = false, canCheck: Bool = true) {
+        (available, self.isDownloaded, self.canCheck) = (version, isDownloaded, canCheck)
+    }
     #endif
 
     /// Sparkle would wait until the app quits, and a menu bar app almost never does. So the update goes in as soon as no

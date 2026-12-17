@@ -51,14 +51,18 @@ struct PopoverView: View {
                 .font(.system(size: 22)).symbolRenderingMode(.palette).foregroundStyle(.white, Color.brand).frame(width: 30).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Version \(version) is here").font(.system(size: 13, weight: .medium))
-                Text(updater.isDownloaded ? "Downloaded and ready" : "See what is new")
+                Text(updater.isDownloaded ? "Downloaded and ready" : updater.canCheck ? "See what is new" : "Getting it ready")
                     .font(.system(size: 11)).foregroundStyle(Color.inkMuted)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            Button(updater.isDownloaded ? "Restart" : "Update") { updater.update() }
-                .buttonStyle(PillButtonStyle(isPrimary: true))
-                .help(updater.isDownloaded ? "Installs the update and opens Ruzzhound again." : "Shows what is new, then installs it if you want.")
+            if updater.isDownloaded || updater.canCheck {
+                Button(updater.isDownloaded ? "Restart" : "Update") { updater.update() }
+                    .buttonStyle(PillButtonStyle(isPrimary: true))
+                    .help(updater.isDownloaded ? "Installs the update and opens Ruzzhound again." : "Shows what is new, then installs it if you want.")
+            } else {
+                ProgressView().controlSize(.small).padding(.trailing, 8).accessibilityLabel("Getting the update ready")
+            }
         }
         .padding(.horizontal, 12)
         .frame(height: 54)

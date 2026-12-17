@@ -56,8 +56,8 @@ enum DebugSnapshots {
             let model = AppModel(sample: protection)
             try await snapshot(PopoverView().environmentObject(model), "\(folder)/popover-\(name)")
         }
-        for (name, isDownloaded) in [("update", false), ("update-ready", true)] {
-            AppUpdater.shared.show(sample: "1.2.1", isDownloaded: isDownloaded)
+        for (name, isDownloaded, canCheck) in [("update", false, true), ("update-busy", false, false), ("update-ready", true, false)] {
+            AppUpdater.shared.show(sample: "1.2.1", isDownloaded: isDownloaded, canCheck: canCheck)
             try await snapshot(PopoverView().environmentObject(AppModel(sample: .active)), "\(folder)/popover-\(name)")
         }
         AppUpdater.shared.show(sample: nil)
