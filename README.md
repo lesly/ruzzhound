@@ -2,10 +2,11 @@
 
 <h1 align="center">Ruzzhound</h1>
 
-<p align="center">A free, open source Mac app that sniffs out connections to Russia and blocks them.</p>
+<p align="center">A free, open source Mac app that sniffs out connections to Russia and blocks them.<br>Plus a Chrome extension that labels links to Russian propaganda sites.</p>
 
 <p align="center">
   <a href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"><b>Download for Mac</b></a> ·
+  <a href="#ruzzhound-for-chrome">Chrome extension</a> ·
   <a href="https://ruzzhound.com/">Website</a> ·
   <a href="docs/TESTING.md">What was tested</a>
 </p>
@@ -25,13 +26,28 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 
 *The apps and sites in these pictures are made up.*
 
-## What it does
+## Ruzzhound for Chrome
+
+Puts a red label on links to documented Russian propaganda sites, so you see it before you click. It works in Wikipedia, search results and AI chats, and on any other page when you click the dog. The app guards your Mac, the extension guards what you read.
+
+[![A made-up AI chat: two links have a red label, and a card shows who named the site](design/chrome-store/screenshot-1-links.png)](chrome/README.md)
+
+- Every label shows who named the site, with a link to the report.
+- Tells you when a page calls itself a well-known newspaper but has another address.
+- Can warn you before a listed site opens. Off until you turn it on.
+- Reads links in your browser only, and sends them nowhere.
+
+It does not judge if a story is true, and a page without a label is not proven to be fine.
+
+It is waiting for Google's review before it opens in the Chrome Web Store. Until then you can [try it from the source](chrome/README.md#try-it-from-the-source). The code is in [`chrome/`](chrome).
+
+## What the Mac app does
 
 - Watches every app on your Mac, background tools included.
 - Covers IPv4 and IPv6, TCP and UDP (so also HTTP/3), and ping.
 - Cuts connections that were already open when you turn it on.
 - Recognizes a country in four ways: where an address is registered, where it is used, who runs its network, and the name of the site (such as `.ru`, or one of more than 500 sites of Russian companies). The last one can be turned off.
-- Can also block documented propaganda sites, such as the Pravda network and copies of real newspapers, wherever they are hosted. Off until you turn it on.
+- Can also block documented propaganda sites, such as the Pravda network and copies of real newspapers, wherever they are hosted. Off until you turn it on. Comes with version 1.2, which is not released yet.
 - Updates its lists once a day. If an update fails, the last good lists stay in use.
 - Can install new versions of itself, if you turn that on.
 - Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data.
@@ -46,11 +62,11 @@ Ukraine is never a target. Some networks in its occupied part are registered as 
 
 ## What it cannot do
 
-Ruzzhound cannot know every Russian service. One that runs on a foreign network, under a name that is not on the list, is not blocked, and traffic that goes through a remote proxy can get past it. The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+The Mac app cannot know every Russian service. One that runs on a foreign network, under a name that is not on the list, is not blocked, and traffic that goes through a remote proxy can get past it. The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Against propaganda
 
-- [Ruzzhound for Chrome](chrome/README.md) labels links to documented propaganda sites in Wikipedia, search results and AI chats. Not in the Chrome Web Store yet.
+- [Ruzzhound for Chrome](#ruzzhound-for-chrome) labels links to documented propaganda sites while you read.
 - The [link checker](https://ruzzhound.com/propaganda.html) finds such links on your own website or in Wikipedia.
 - The same page has the list for uBlock Origin, AdGuard and Pi-hole.
 - Nobody is on the list because of our opinion: [the rules](docs/PROPAGANDA-LIST.md).
