@@ -36,6 +36,9 @@ URL = "https://ruzzhound.com"
 SCENES = {"night": (2000, 1125), "meadow": (2000, 1125), "mountains": (2000, 1125)}
 CHARACTERS = {"server": (700, 690), "detective": (900, 720), "dig": (900, 622), "sit": (800, 1123), "bite": (900, 900)}
 CSP = "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+# A post can play its audio from Voice (voice.leslyg.com, Lesly's own server): the player and its audio come from there.
+VOICE = "https://voice.leslyg.com"
+POST_CSP = CSP.replace("font-src 'self';", f"font-src 'self'; script-src {VOICE}; connect-src {VOICE}; media-src {VOICE};")
 DOWNLOAD = "https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"
 
 
@@ -150,7 +153,7 @@ def when(post):
     return f'<time datetime="{post["day"]}">{post["day"].day} {post["day"]:%B %Y}</time>'
 
 
-def page(title, description, address, main, kind="website", extra="", sky=""):
+def page(title, description, address, main, kind="website", extra="", sky="", csp=CSP):
     esc = lambda text: html.escape(text)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -159,7 +162,7 @@ def page(title, description, address, main, kind="website", extra="", sky=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
 <link rel="canonical" href="{address}">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -261,6 +264,8 @@ def post_page(post, others):
       <h1>{html.escape(post["title"])}</h1>
       <p class="lead">{html.escape(post["description"])}</p>
       <p class="byline"><img src="../assets/icon.webp" alt="" width="40" height="40"><span><strong>Lesly Garreau</strong> {when(post)} · {post["minutes"]} min read</span></p>
+      <div class="voice" data-voice-player></div>
+      <script src="{VOICE}/player.js?v=4" async></script>
     </header>
   {scene(post, "")}
     <div class="prose">
@@ -275,7 +280,7 @@ def post_page(post, others):
       </div>
     </aside>
   </article>{more}"""
-    return page(f"{post['title']} | Ruzzhound blog", post["description"], address, main, "article", extra)
+    return page(f"{post['title']} | Ruzzhound blog", post["description"], address, main, "article", extra, csp=POST_CSP)
 
 
 def card(post, heading="h2"):

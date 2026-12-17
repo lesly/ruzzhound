@@ -51,6 +51,13 @@
 .byline { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; font-size: 14px; line-height: 20px; text-align: left; color: var(--muted); }
 .byline img { border-radius: 10px; }
 .byline strong { display: block; font-size: 16px; line-height: 24px; color: var(--ink); }
+/* The audio of the post, from Voice. It draws nothing when the post has no audio. */
+.post-head .voice {
+  max-width: 560px; margin: 0 auto; text-align: left;
+  --voice-accent: var(--ink); --voice-on-accent: #fff; --voice-bg: rgb(255 255 255 / 0.78); --voice-text: var(--ink);
+  --voice-muted: var(--muted); --voice-line: var(--line); --voice-font: Manrope, system-ui, sans-serif; --voice-radius: 20px;
+}
+.post-head .voice[data-voice-state="ready"] { margin-top: 28px; }
 .post > .scene { margin-top: 48px; aspect-ratio: 21 / 9; border-radius: 32px; box-shadow: 0 24px 64px rgb(47 62 130 / 0.16); }
 .post > .scene .who { height: 66%; bottom: 6%; }
 .post > .scene .one:has(~ .two) { right: 24%; height: 60%; }
