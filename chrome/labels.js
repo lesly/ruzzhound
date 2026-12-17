@@ -10,6 +10,7 @@
   const fresh = new Set();  // parts of the page that are new
   let known = new WeakMap();  // link: { href, found, label, times }
   const labels = new Map();  // label: link
+  const twins = new Set();  // links without a label, because one beside them goes to the same page and has it
 
   /** Also a picture that comes from the style sheet, or an empty link with a name that lies over a card. */
   const isPicture = (anchor) => !!anchor.querySelector("img, picture, svg, video, canvas") || !!(anchor.ariaLabel || anchor.title)
@@ -19,11 +20,7 @@
     const before = known.get(anchor);
     // The page drew the link again and our label went with it. Not for ever, or the two would fight.
     if (before?.href === anchor.href && (!before.found || before.label?.isConnected || !before.label || before.times > 20)) return before;
-    if (before?.label) {
-      before.label.remove();
-      labels.delete(before.label);
-      ui.unmark(anchor);
-    }
+    if (before?.label) drop(before.label);
     const found = sites.findAnchor(anchor);
     const entry = { href: anchor.href, found, label: null, times: (before?.times ?? 0) + 1 };
     known.set(anchor, entry);
@@ -38,7 +35,10 @@
     const box = anchor.closest("li, tr, p, article, dd") ?? anchor.parentElement?.parentElement;
     const isTwice = box && [...box.querySelectorAll("a[href]")].some((other) => other !== anchor && known.get(other)?.label?.isConnected
       && known.get(other).found.url === found.url);
-    if (isTwice) return entry;
+    if (isTwice) {
+      twins.add(anchor);
+      return entry;
+    }
     entry.label = ui.label(found);
     labels.set(entry.label, anchor);
     ui.mark(anchor, entry.label);
@@ -48,14 +48,25 @@
     return entry;
   }
 
-  /** A label in front of a link stays behind when the page takes the link away. And the page can take only the label away. */
+  /** Takes a label away. A link beside it that did without may need one now. */
+  function drop(label) {
+    label.remove();
+    ui.unmark(labels.get(label));
+    labels.delete(label);
+    for (const twin of twins) {
+      known.delete(twin);
+      fresh.add(twin);
+    }
+    twins.clear();
+  }
+
+  /** A label can stay behind when the page takes the link away, or its address. And the page can take only the label away. */
   function tidy() {
     for (const [label, anchor] of labels) {
-      if (anchor.isConnected && label.isConnected) continue;
-      label.remove();
-      labels.delete(label);
-      ui.unmark(anchor);
-      if (anchor.isConnected) fresh.add(anchor);
+      const isLink = anchor.isConnected && anchor.hasAttribute("href");
+      if (isLink && label.isConnected) continue;
+      drop(label);
+      if (isLink) fresh.add(anchor); else known.delete(anchor);
     }
   }
 
@@ -67,12 +78,15 @@
     lastLook = performance.now();
     if (!sites) return;
     tidy();
-    const parts = [...fresh];
-    fresh.clear();
-    for (const part of parts) {
-      if (!part.isConnected) continue;
-      if (part.matches("a[href]")) place(part);
-      for (const anchor of part.querySelectorAll("a[href]")) place(anchor);
+    // Twice, because a label that goes can bring a twin back.
+    for (let round = 0; round < 2 && fresh.size; round++) {
+      const parts = [...fresh];
+      fresh.clear();
+      for (const part of parts) {
+        if (!part.isConnected) continue;
+        if (part.matches("a[href]")) place(part);
+        for (const anchor of part.querySelectorAll("a[href]")) place(anchor);
+      }
     }
     const count = labels.size ? marked().size : 0;
     if (count !== lastCount) {
@@ -127,15 +141,23 @@
   function use(list) {
     if (!isList(list)) return;
     sites = new Sites(list);
-    for (const [label, anchor] of labels) {
-      label.remove();
-      ui.unmark(anchor);
-    }
-    labels.clear();
+    for (const label of [...labels.keys()]) drop(label);
     known = new WeakMap();
     lookAtAll();
   }
-  const saved = chrome.storage.local.get("list");
+  const saved = chrome.storage.local.get("list"), observer = new MutationObserver(changed);
+  let isStopped = isOnce;
+
+  /** "Every website" was turned off. Open pages stop too, apart from the few where Ruzzhound always works. */
+  function stop() {
+    isStopped = true;
+    observer.disconnect();
+    clearTimeout(timer);
+    for (const label of [...labels.keys()]) drop(label);
+    fresh.clear();
+    ui.close();
+    if (lastCount) chrome.runtime.sendMessage({ type: "labels", count: lastCount = 0 }).catch(() => {});
+  }
 
   /**
    * The list loads while the page still arrives. The first look waits for the page's text, not for its pictures, and not
@@ -148,11 +170,16 @@
     });
     const { list } = await saved;
     await readable;
-    if (!sites) use(list);
-    new MutationObserver(changed).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    if (isStopped) return;
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    // The window may have looked already, while the page was still coming in.
+    if (sites) lookAtAll(); else use(list);
   }
   if (!isOnce) start();
-  chrome.storage.onChanged.addListener((changes, area) => { if (!isOnce && area === "local" && changes.list) use(changes.list.newValue); });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (isStopped || area !== "local") return;
+    if (changes.everywhere?.newValue === false && !globalThis.ruzzhoundHere) stop(); else if (changes.list) use(changes.list.newValue);
+  });
 
   /** For the window of the extension. */
   async function summary() {

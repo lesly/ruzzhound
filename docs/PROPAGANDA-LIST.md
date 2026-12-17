@@ -31,4 +31,4 @@ Write an [issue on GitHub](https://github.com/lesly/ruzzhound/issues). We take a
 
 ## The newspapers
 
-[`data/publishers.json`](../data/publishers.json) holds real newspapers and their addresses, for the check "Is this really Le Monde?". `shared` marks names that other papers have too, such as The Sun. `word` marks names that are ordinary words, such as Bild. Both need a second sign before Ruzzhound says anything by itself.
+[`data/publishers.json`](../data/publishers.json) holds real newspapers and their addresses, for the check "Is this really Le Monde?". `others` holds addresses that the name can appear on, but that belong to several names or to another paper: there the check says nothing. `shared` marks names that other papers have too, such as The Sun. `word` marks names that are ordinary words, such as Bild. Both need a second sign before Ruzzhound says anything by itself.

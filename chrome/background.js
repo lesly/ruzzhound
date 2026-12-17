@@ -44,6 +44,8 @@ async function apply() {
   } else if (!isOn && registered) {
     await chrome.scripting.unregisterContentScripts({ ids: ["everywhere"] });
   }
+  // Pages that are open see this and stop.
+  await chrome.storage.local.set({ everywhere: isOn });
   const sites = [...new Sites(await currentList()).sites.keys()];
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: [1],
@@ -59,14 +61,14 @@ async function apply() {
 let applying = Promise.resolve();
 const applyEverywhere = () => (applying = applying.then(apply, apply));
 
-/** Until Chrome closes. */
-async function openAnyway(site) {
+/** Only in this tab. Another one gets the page in between again. */
+async function openAnyway(site, tabId) {
   const rules = await chrome.declarativeNetRequest.getSessionRules();
-  if (rules.some((rule) => rule.condition.requestDomains.includes(site))) return;
+  if (rules.some(({ condition }) => condition.requestDomains.includes(site) && condition.tabIds.includes(tabId))) return;
   await chrome.declarativeNetRequest.updateSessionRules({
     addRules: [{
       id: Math.max(0, ...rules.map((rule) => rule.id)) + 1, priority: 2, action: { type: "allow" },
-      condition: { requestDomains: [site], resourceTypes: ["main_frame"] },
+      condition: { requestDomains: [site], tabIds: [tabId], resourceTypes: ["main_frame"] },
     }],
   });
 }
@@ -91,8 +93,8 @@ chrome.runtime.onMessage.addListener((message, sender, answer) => {
     const links = message.count === 1 ? "1 link" : `${message.count} links`;
     chrome.action.setIcon({ path: { 16: `/icons/${name}-16.png`, 32: `/icons/${name}-32.png` }, tabId }).catch(() => {});
     chrome.action.setTitle({ title: message.count ? `Ruzzhound: ${links} to listed sites on this page` : "Ruzzhound", tabId }).catch(() => {});
-  } else if (message.type === "open" && sender.url?.startsWith(chrome.runtime.getURL("warning.html"))) {
-    openAnyway(message.site).then(() => answer(true), () => answer(false));
+  } else if (message.type === "open" && sender.tab && sender.url?.startsWith(chrome.runtime.getURL("warning.html"))) {
+    openAnyway(message.site, sender.tab.id).then(() => answer(true), () => answer(false));
     return true;
   } else if (message.type === "apply" && !sender.tab) {
     applyEverywhere().then(() => answer(true), () => answer(false));

@@ -98,7 +98,7 @@ Run on 2026-12-17 with Chrome 159, without a window, on test pages under the rea
 
 | Test | Result |
 |---|---|
-| Unit tests (`node --test chrome/tests/*.mjs`) | 8 of 8 passed |
+| Unit tests (`node --test chrome/tests/*.mjs`) | 9 of 9 passed |
 | Labels in a chat that adds its text bit by bit. Ukrainska Pravda and AP stay without one | Passed |
 | A click on a label shows the proof and does not open the link | Passed |
 | A text that somebody writes stays as it is | Passed |

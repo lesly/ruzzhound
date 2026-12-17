@@ -168,7 +168,8 @@
     const host = page.host.toLowerCase().replace(/^www\./, "");
     const real = publishers.find((publisher) => within(host, publisher.sites));
     if (real) return { kind: "real", publisher: real.name, site: real.sites[0] };
-    if (CARRIERS.test(host)) return null;
+    // Home of several names, or of another paper with the same one. Nothing to confirm there, and nothing to accuse.
+    if (CARRIERS.test(host) || publishers.some((publisher) => publisher.others && within(host, publisher.others))) return null;
     const names = page.names.map(plain);
     const pieces = page.title.split(/\s+[|\u2013\u2014\u00b7:-]\s+|\s*\|\s*/).map(plain);
     const ends = [pieces[0], pieces.at(-1)];

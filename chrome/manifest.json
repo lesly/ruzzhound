@@ -25,7 +25,7 @@
         "https://www.google.ee/search*", "https://www.google.fi/search*", "https://www.google.se/search*", "https://www.google.com.ua/search*",
         "https://www.google.al/search*", "https://www.google.ca/search*", "https://www.google.com.au/search*"
       ],
-      "js": ["core.js", "ui.js", "labels.js"],
+      "js": ["here.js", "core.js", "ui.js", "labels.js"],
       "run_at": "document_start"
     }
   ],

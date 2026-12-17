@@ -15,7 +15,7 @@ It does not judge if a story is true. No label does not mean that a site is fine
 
 ## Privacy
 
-Everything happens in your browser. The extension reads the addresses of links, and for the newspaper check the title and the name a page gives itself. It stores and sends none of that. Once a day it downloads the list from ruzzhound.com. "Find this story" opens a search at DuckDuckGo with the headline, only when you click it.
+Everything happens in your browser. The extension reads the addresses of links, and for the newspaper check the title and the name a page gives itself. It stores and sends none of that. Once a day it downloads the list from ruzzhound.com. "Find this story" opens a search at DuckDuckGo with the headline, and "This is wrong" a form on GitHub with the name of the website, only when you click them.
 
 ## Try it from the source
 

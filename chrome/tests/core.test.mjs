@@ -74,6 +74,14 @@ test("knows the real newspapers", () => {
   }
 });
 
+test("says nothing where several names live", () => {
+  assert.equal(kind("www.radiofrance.fr", { names: ["France Inter"] }), null);
+  assert.equal(kind("www.radiofrance.fr", { names: ["franceinfo"] }), null);
+  assert.equal(kind("www.abc.net.au", { names: ["triple j"] }), null);
+  assert.equal(kind("www.abc.net.au", { names: ["ABC News"] }), null);
+  assert.equal(kind("www.20min.ch", { names: ["20 Minutes"] }), null);
+});
+
 test("notices a copy", () => {
   assert.equal(kind("lemonde.ltd", { names: ["Le Monde.fr"] }), "other Le Monde");
   assert.equal(kind("actu-direct.info", { names: ["Le Monde"] }), "other Le Monde");

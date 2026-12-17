@@ -34,5 +34,6 @@ button:hover { background: #1e6af1; transform: translateY(-2px); }
 button:active { transform: scale(0.98); }
 #open { padding: 12px 0; font-size: 14px; color: #454b60; background: none; text-decoration: underline; text-underline-offset: 4px; }
 #open:hover { color: #151822; transform: none; }
+#scope { font-size: 13px; line-height: 18px; color: #454b60; }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 520px); gap: 0; } .dog { width: 240px; margin: 0 auto -24px; } section { padding: 28px 24px; border-radius: 28px; } h1 { font-size: 36px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
