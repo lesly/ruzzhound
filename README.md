@@ -31,6 +31,7 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Covers IPv4 and IPv6, TCP and UDP (so also HTTP/3), and ping.
 - Cuts connections that were already open when you turn it on.
 - Recognizes a country in four ways: where an address is registered, where it is used, who runs its network, and the name of the site (such as `.ru`, or one of more than 500 sites of Russian companies). The last one can be turned off.
+- Can also block documented propaganda sites, such as the Pravda network and copies of real newspapers, wherever they are hosted. Off until you turn it on.
 - Updates its lists once a day. If an update fails, the last good lists stay in use.
 - Can install new versions of itself, if you turn that on.
 - Shows which app was blocked, the site it tried to reach, and whether it was sending something. It judges that by the size of the data.
@@ -46,6 +47,13 @@ Ukraine is never blocked.
 ## What it cannot do
 
 Ruzzhound cannot know every Russian service. One that runs on a foreign network, under a name that is not on the list, is not blocked, and traffic that goes through a remote proxy can get past it. The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Against propaganda
+
+- [Ruzzhound for Chrome](chrome/README.md) labels links to documented propaganda sites in Wikipedia, search results and AI chats. Not in the Chrome Web Store yet.
+- The [link checker](https://ruzzhound.com/propaganda.html) finds such links on your own website or in Wikipedia.
+- The same page has the list for uBlock Origin, AdGuard and Pi-hole.
+- Nobody is on the list because of our opinion: [the rules](docs/PROPAGANDA-LIST.md).
 
 ## Privacy
 
@@ -70,4 +78,4 @@ See [docs/BUILDING.md](docs/BUILDING.md). How it works inside: [docs/ARCHITECTUR
 
 ## License
 
-The code is under the [MIT License](LICENSE). The lists come from IPdeny, DB-IP and v2fly and have their own terms: see [NOTICES.md](NOTICES.md). Powered by IPDENY.COM IP database. [IP Geolocation by DB-IP](https://db-ip.com).
+The code is under the [MIT License](LICENSE). The lists come from IPdeny, DB-IP, v2fly and public reports, and have their own terms: see [NOTICES.md](NOTICES.md). Powered by IPDENY.COM IP database. [IP Geolocation by DB-IP](https://db-ip.com).

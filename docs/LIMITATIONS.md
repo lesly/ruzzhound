@@ -10,6 +10,8 @@ Ruzzhound lowers the chance that your Mac talks to a blocked country. It cannot 
 - A browser can use one open connection for several sites of the same company. Ruzzhound sees the name of the first one.
 - A Russian service on a foreign network, under a name that is not on the list of sites, is not blocked. A foreign service on a Russian address is.
 - The list of sites comes from public data. Companies whose ties to Russia are disputed are not on it.
+- **Propaganda sites** are blocked by name only, and only if you turn that on. The Pravda network uses Cloudflare with Encrypted Client Hello, so a browser that uses it can hide those names from Ruzzhound. The Chrome extension sees the address in the browser itself.
+- New propaganda sites appear all the time. The list has what public reports named and somebody checked. No block and no label does not mean that a site is fine.
 - A Russian company can also receive data through someone else, such as Google or Amazon. No list can show that. If you do not trust an app, block the app.
 - The lists can contain mistakes, and they change every day.
 - **Ukraine is never a target.** Some networks in occupied Ukrainian territory are registered as Russian in the internet registries, so the source data lists them under Russia and they are blocked with it. This is how those networks are registered. Ruzzhound does not consider that territory Russian.

@@ -6,7 +6,7 @@ The app was called GeoBlock when these tests were run. The filter code is the sa
 
 ## Unit tests
 
-Run on 2026-12-16: **67 of 67 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), reading site names (including the example packets of RFC 9001 and RFC 9369, and 15,000 damaged ones), blocked apps, the log limits and the protection state.
+Run on 2026-12-17: **75 of 75 passed** (`cd Core && swift test`). They cover IPv4 and IPv6 matching, boundary addresses, overlapping ranges, malformed and dangerous lists, failed downloads, damaged database files, country changes, saved settings, packet parsing (including 20,000 random packets), reading site names (including the example packets of RFC 9001 and RFC 9369, and 15,000 damaged ones), blocked apps, the log limits and the protection state.
 
 ## Build
 
@@ -81,3 +81,35 @@ Run on 2026-12-15 with AdGuard for Mac and Tailscale active. `scripts/probe.sh` 
 - A dropped connection can look open to an app for a moment. In 68 attempts on blocked addresses some reported "connected" after 0.6 to 37 ms, while a real round trip to those servers takes at least 75 ms. No data was exchanged in any of them.
 - The packet filter caught the first packet of some connections before the connection filter had decided. This is why both filters are used.
 - MagicDNS: the full device name was checked against Tailscale's DNS server with protection on and paused. It did not answer in either case, so Ruzzhound is not the cause, but this does not show that MagicDNS works. To be repeated.
+
+## Propaganda sites (1.2)
+
+Run on 2026-12-17.
+
+| Test | Result |
+|---|---|
+| The switch in the app, against the real filter | Not run yet |
+| A browser that hides the name of a Pravda site (Encrypted Client Hello) | Not run yet |
+| The weekly check of every site in the list | Passed: 256 of 256 as approved the same day |
+
+## Chrome extension 1.0.0
+
+Run on 2026-12-17 with Chrome 159, without a window, on test pages under the real addresses.
+
+| Test | Result |
+|---|---|
+| Unit tests (`node --test chrome/tests/*.mjs`) | 8 of 8 passed |
+| Labels in a chat that adds its text bit by bit. Ukrainska Pravda and AP stay without one | Passed |
+| A click on a label shows the proof and does not open the link | Passed |
+| A text that somebody writes stays as it is | Passed |
+| The notice in the plain editor of Wikipedia | Passed on a copy of the page |
+| A copy of a newspaper, the page in between, and "Open it anyway" | Passed, with the permission already given |
+| Chrome's own question for "every website" | Not run: it needs a window |
+| The real Claude, Copilot, You.com, Google, Bing, DuckDuckGo and the visual editor of Wikipedia | Not run yet |
+
+## Link checker
+
+| Test | Result |
+|---|---|
+| A file and a pasted text, also with an address inside a Google link | Passed, 2026-12-17 |
+| The French Wikipedia | Passed, 2026-12-17: 12 links in 11 articles |
