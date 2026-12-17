@@ -43,6 +43,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data/propaganda.json"
 RESOLVERS = ("https://dns.google/resolve", "https://cloudflare-dns.com/dns-query")
+SILENT = object()
 GONE, MOVED, SERVERS = "does not exist any more", "moved to another network", "has other name servers"
 # https://www.cloudflare.com/ips-v4, checked on 2026-12-17. The addresses of sites behind Cloudflare.
 CLOUDFLARE = [ipaddress.ip_network(block) for block in (
@@ -109,12 +110,13 @@ def fingerprint(site, registry):
 
 
 def changes(site, known, strict, resolver):
-    """What one lookup service says is different from the day of approval."""
-    addresses = lookup(site, "A", resolver)
-    if not addresses:
+    """What one lookup service says is different from the day of approval. Each of its answers counts by itself."""
+    addresses, servers = ask(lookup, site, "A", resolver), ask(lookup, site, "NS", resolver)
+    if addresses is not SILENT and not addresses:
         return {GONE}
-    has_moved = "network" in known and not any(address.startswith(known["network"]) for address in addresses)
-    has_other_servers = lookup(site, "NS", resolver) != known["servers"]
+    has_moved = addresses is not SILENT and "network" in known and not any(
+        address.startswith(known["network"]) for address in addresses)
+    has_other_servers = servers is not SILENT and servers != known["servers"]
     if strict:
         return {reason for reason, is_true in ((MOVED, has_moved), (SERVERS, has_other_servers)) if is_true}
     # A well-known outlet may change one of the two. Without a date and a network, its name servers are all there is.
@@ -124,12 +126,12 @@ def changes(site, known, strict, resolver):
 
 
 def ask(question, *values):
-    """None when nobody answers: that says nothing about the site."""
+    """SILENT when nobody answers: that says nothing about the site."""
     try:
         return question(*values)
     except NoAnswer as error:
         print(f"::notice::no answer from {error}")
-        return None
+        return SILENT
 
 
 def problem(site, known, strict, registry, left_out):
@@ -137,17 +139,19 @@ def problem(site, known, strict, registry, left_out):
     earlier = left_out.get(site)
     if earlier and earlier["approved"] == known["approved"]:
         return earlier["reason"]
-    seen = [ask(changes, site, known, strict, resolver) for resolver in RESOLVERS]
-    agreed = (seen[0] or set()) & (seen[1] or set())
+    seen = [changes(site, known, strict, resolver) for resolver in RESOLVERS]
+    agreed = seen[0] & seen[1]
     if agreed:
         return sorted(agreed)[0]
     if "registered" not in known:
         return None
     day = ask(registered, site, registry)
+    if day is SILENT or day is None:
+        return None
     if day and day != known["registered"]:
         return f"was registered again on {day}"
     # The registry does not know the name: that needs a second voice, because the address may still work.
-    return "is not registered any more" if day == "" and any(GONE in (reasons or ()) for reasons in seen) else None
+    return "is not registered any more" if day == "" and any(GONE in reasons for reasons in seen) else None
 
 
 def check(data):
