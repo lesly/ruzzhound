@@ -91,6 +91,7 @@ Run on 2026-12-17.
 | The switch in the app, against the real filter | Not run yet |
 | A browser that hides the name of a Pravda site (Encrypted Client Hello) | Not run yet |
 | The weekly check of every site in the list | Passed: 256 of 256 as approved the same day |
+| What takes a site off (`python3 scripts/test_propaganda.py`) | Passed, 2026-12-17. The first run on GitHub took five good sites off, the rules changed after that |
 
 ## Chrome extension 1.0.0
 
