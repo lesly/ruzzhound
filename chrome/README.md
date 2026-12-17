@@ -4,7 +4,7 @@ Puts a label in front of links to documented Russian propaganda sites, and tells
 
 ## What it does
 
-- **Labels** on Wikipedia, Google, Bing, DuckDuckGo, Claude, Copilot and You.com. Click a label to see who named the site, with a link to the proof.
+- **Labels** on Wikipedia, Google, Bing, DuckDuckGo, Claude, Copilot and You.com. Point at a label to see who named the site, with a link to the proof.
 - **On any other page**, click the dog. It labels the links there, once, and says who published the page as far as it can tell.
 - **Work on every website**, a switch that is off at first. Chrome then asks for your permission. It also shows a page in between before a listed site opens, and speaks up when a page looks like a copy of a newspaper.
 - **In the editor of Wikipedia**, it tells you when the text has a listed source. It never changes the text.
@@ -13,7 +13,7 @@ It does not judge if a story is true. No label does not mean that a site is fine
 
 ## Privacy
 
-Everything happens in your browser. The extension reads the addresses of links, and for the newspaper check the title and the name a page gives itself. It stores and sends none of that. Once a day it downloads the list from ruzzhound.com. "Look for this story there" opens a search at DuckDuckGo with the headline, only when you click it.
+Everything happens in your browser. The extension reads the addresses of links, and for the newspaper check the title and the name a page gives itself. It stores and sends none of that. Once a day it downloads the list from ruzzhound.com. "Find this story" opens a search at DuckDuckGo with the headline, only when you click it.
 
 ## Try it from the source
 

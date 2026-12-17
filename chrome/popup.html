@@ -3,31 +3,41 @@
 <head>
 <meta charset="utf-8">
 <title>Ruzzhound</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="popup.css">
 </head>
-<body class="popup">
-<h1><img src="icons/48.png" alt="" width="28" height="28">Ruzzhound</h1>
+<body>
+<header>
+  <img src="icons/128.png" alt="" width="26" height="26">
+  <strong>Ruzzhound</strong>
+  <a class="icon" href="https://ruzzhound.com/propaganda.html" target="_blank" rel="noopener" title="Check your own website" aria-label="Check your own website">
+    <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg></a>
+  <a class="icon" href="https://ruzzhound.com/propaganda.html#rules" target="_blank" rel="noopener" title="Who decides what is on the list?" aria-label="Who decides what is on the list?">
+    <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M6.3 6.3a1.75 1.75 0 1 1 2.5 1.6c-.5.3-.8.6-.8 1.2M8 11.3v.01"/></svg></a>
+</header>
 
-<section id="page" class="card" aria-live="polite">
-  <h2>Looking at this page</h2>
-  <p></p>
-  <p class="quiet" hidden></p>
-  <div class="row" hidden></div>
+<section id="state" class="card" aria-live="polite">
+  <div id="shield"></div>
+  <div>
+    <h1>Looking at this page</h1>
+    <p id="detail"></p>
+  </div>
+  <div id="actions" hidden></div>
 </section>
 
-<section id="links" class="card count" hidden>
-  <p></p>
-  <b></b>
-</section>
+<a id="proof" class="card source" target="_blank" rel="noreferrer noopener" hidden></a>
+<ul id="networks" class="card" aria-label="Listed links on this page" hidden></ul>
 
-<label class="card switch">
-  <strong>Work on every website</strong>
-  <span class="quiet">Labels links everywhere, and warns you before a listed site opens. Chrome asks for your permission first.</span>
+<label id="switch" class="card">
+  <span><strong>Every website</strong>Labels links everywhere and warns you before a listed site opens. Chrome asks you first.</span>
   <input id="everywhere" type="checkbox" role="switch">
 </label>
 
-<footer><span id="list"></span><a href="https://ruzzhound.com/propaganda.html#extension" target="_blank" rel="noopener">How it works</a></footer>
+<div class="facts">
+  <p class="card"><strong id="count">0</strong>Sites on the list</p>
+  <p class="card"><strong id="age">Not yet</strong>List checked</p>
+</div>
 <script src="core.js"></script>
+<script src="ui.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

@@ -6,22 +6,29 @@
 <meta name="referrer" content="no-referrer">
 <title>Ruzzhound stopped this page</title>
 <link rel="icon" href="icons/32.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="warning.css">
 </head>
-<body class="between">
+<body>
+<div class="sky" aria-hidden="true">
+  <img class="cloud one" src="art/world-cloud-1.webp" alt=""><img class="cloud two" src="art/world-cloud-2.webp" alt="">
+  <img class="bank" src="art/world-cloud-bank.webp" alt="">
+</div>
 <main>
-  <p class="brand"><img src="icons/48.png" alt="" width="32" height="32">Ruzzhound</p>
-  <h1>Ruzzhound stopped this page</h1>
-  <p class="address"></p>
-  <p id="about"></p>
-  <p id="by" class="quiet"></p>
-  <div class="row">
-    <button id="back" class="button" type="button">Go back</button>
-    <a id="proof" target="_blank" rel="noreferrer noopener">See the proof</a>
-    <button id="open" class="plain" type="button">Open it anyway</button>
-  </div>
+  <div class="dog"><img src="art/world-dog-bite.webp" width="900" height="900" alt="The Ruzzhound dog bites through a glowing cable"></div>
+  <section>
+    <h1>Not so fast</h1>
+    <p class="lead">Ruzzhound stopped this page before it opened.</p>
+    <p class="address"></p>
+    <p id="about"></p>
+    <a id="proof" class="source" target="_blank" rel="noreferrer noopener"></a>
+    <div class="actions">
+      <button id="back" type="button">Go back</button>
+      <button id="open" type="button">Open it anyway</button>
+    </div>
+  </section>
 </main>
 <script src="core.js"></script>
+<script src="ui.js"></script>
 <script src="warning.js"></script>
 </body>
 </html>

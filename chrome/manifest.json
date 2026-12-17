@@ -29,5 +29,5 @@
       "run_at": "document_idle"
     }
   ],
-  "web_accessible_resources": [{ "resources": ["warning.html"], "matches": ["<all_urls>"], "use_dynamic_url": false }]
+  "web_accessible_resources": [{ "resources": ["warning.html", "art/bite.webp"], "matches": ["<all_urls>"], "use_dynamic_url": false }]
 }

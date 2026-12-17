@@ -7,14 +7,14 @@ async function start() {
   const found = url && list && new globalThis.Ruzzhound.Sites(list).find(url.hostname);
   if (!found) {
     find("h1").textContent = "Nothing to see here";
-    for (const part of [".address", "#by", "#proof", "#open"]) find(part).hidden = true;
+    for (const part of [".address", ".lead", "#proof", "#open"]) find(part).hidden = true;
     find("#about").textContent = "This address is not on Ruzzhound's list.";
     return;
   }
   find(".address").textContent = url.href;
   find("#about").textContent = `${found.name}. ${found.about}`;
-  find("#by").textContent = `Source for ${found.site}: ${found.by}, ${new Date(found.on).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
   find("#proof").href = found.proof;
+  find("#proof").replaceChildren(...globalThis.ruzzhoundUI.source(found).childNodes);
   find("#open").addEventListener("click", async () => {
     await chrome.runtime.sendMessage({ type: "open", site: found.site });
     location.replace(url.href);
