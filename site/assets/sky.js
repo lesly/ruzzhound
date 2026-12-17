@@ -1,4 +1,4 @@
-// Day or night, like outside the visitor's window. After sunset <html> gets the class "moon", and night.css does the rest.
+// Day or night, like outside the visitor's window. After sunset <html> gets the class "moon" (by day "sun"), and night.css does the rest.
 // Nobody is asked for a location and nothing is sent: the browser knows its time zone, the table below says roughly where that is,
 // and the height of the sun follows from the clock. Loaded in <head> without "defer", so a page never flashes in the wrong light.
 // To look at one of the two: add ?sky=night or ?sky=day to the address.
@@ -43,17 +43,45 @@ function isNight(now = new Date(), zone = Intl.DateTimeFormat().resolvedOptions(
   return sunHeight(now.getTime(), ...here) < -0.833;  // the moment the last edge of the sun is gone
 }
 
-if (typeof document !== "undefined") {
-  const asked = new URLSearchParams(location.search).get("sky");
-  const bar = document.querySelector('meta[name="theme-color"]');
-  const dayBar = bar?.content;
-  const look = () => {
-    const night = asked === "night" || (asked !== "day" && isNight());
-    document.documentElement.classList.toggle("moon", night);
-    if (bar) bar.content = night ? "#070a30" : dayBar;
-  };
-  look();
-  // A page that stays open follows the sun too.
-  setInterval(look, 60000);
-  document.addEventListener("visibilitychange", look);
+// The sun and moon button. A choice is kept in this browser until the visitor clicks back to what the sun says.
+let choice = null;
+try { choice = localStorage.getItem("sky"); } catch { /* storage is blocked: the choice lasts for this page */ }
+
+let asked = new URLSearchParams(location.search).get("sky");
+const bar = document.querySelector('meta[name="theme-color"]');
+const dayBar = bar?.content;
+
+function look() {
+  const wanted = [asked, choice].find((sky) => sky === "night" || sky === "day");
+  const night = wanted ? wanted === "night" : isNight();
+  document.documentElement.classList.toggle("moon", night);
+  document.documentElement.classList.toggle("sun", !night);
+  if (bar) bar.content = night ? "#070a30" : dayBar;
+  document.querySelector(".daylight")?.setAttribute("aria-pressed", night);
 }
+
+function change() {
+  const night = !document.documentElement.classList.contains("moon");
+  asked = null;
+  choice = night === isNight() ? null : night ? "night" : "day";
+  try {
+    if (choice) localStorage.setItem("sky", choice);
+    else localStorage.removeItem("sky");
+  } catch { /* as above */ }
+  look();
+}
+
+look();
+document.addEventListener("DOMContentLoaded", () => {
+  look();
+  document.querySelector(".daylight")?.addEventListener("click", change);
+});
+// A page that stays open follows the sun too.
+setInterval(look, 60000);
+document.addEventListener("visibilitychange", look);
+// A choice in another tab counts here as well.
+addEventListener("storage", (event) => {
+  if (event.key !== "sky" && event.key !== null) return;
+  choice = event.newValue;
+  look();
+});
