@@ -59,7 +59,8 @@ def website(folder):
     icon = Image.open(ROOT / "design/icon.png")
     icon.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.png", optimize=True)  # for phones and search engines
     icon.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.webp", quality=90, method=6)  # on the pages
-    icon.crop((80, 80, 944, 960)).resize((64, 64), Image.LANCZOS).save(ASSETS / "favicon.png", optimize=True)
+    face = Image.open(ROOT / "design/icon-small.png")
+    face.crop((92, 92, 932, 932)).resize((64, 64), Image.LANCZOS).save(ASSETS / "favicon.png", optimize=True)
 
 
 def installer():

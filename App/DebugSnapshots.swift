@@ -25,7 +25,7 @@ enum DebugSnapshots {
             event(2, 126, "Free PDF Tool", .systemOrange, "update.freepdf.example", "198.51.100.7", port: 443),
             event(3, 95, nil, .gray, nil, "203.0.113.9", port: 443, data: true, count: 6),
             event(4, 41, "Weather Bar", .systemBlue, "ads.weatherbar.example", "203.0.113.77", port: 80, count: 14),
-            event(6, 9, "Example Browser", .systemIndigo, "france.news-pravda.com", "203.0.113.5", port: 443, network: "Pravda network"),
+            event(6, 9, "Example Browser", .systemIndigo, "france.pravda.example", "203.0.113.5", port: 443, network: "Pravda network"),
             event(5, 2, "Photo Filters", .systemPurple, "stats.photofilters.example", "203.0.113.21", port: 443, count: 2),
         ]
     }()
@@ -56,6 +56,11 @@ enum DebugSnapshots {
             let model = AppModel(sample: protection)
             try await snapshot(PopoverView().environmentObject(model), "\(folder)/popover-\(name)")
         }
+        for (name, isDownloaded, canCheck) in [("update", false, true), ("update-busy", false, false), ("update-ready", true, false)] {
+            AppUpdater.shared.show(sample: "1.2.1", isDownloaded: isDownloaded, canCheck: canCheck)
+            try await snapshot(PopoverView().environmentObject(AppModel(sample: .active)), "\(folder)/popover-\(name)")
+        }
+        AppUpdater.shared.show(sample: nil)
         let model = AppModel(sample: .active)
         let steps: [(String, SetupGuide.Step)] = [
             ("1-welcome", .welcome), ("4-checking", .checking), ("5-done", .done), ("failed", .failed), ("move", .move),

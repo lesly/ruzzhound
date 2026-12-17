@@ -174,7 +174,7 @@ struct SettingsView: View {
         header("Updates", "Keep Ruzzhound up to date.")
         SettingsGroup("Software updates") {
             row("Installed version", "Ruzzhound \(version)") {
-                Button("Check now") { AppUpdater.shared.checkNow() }.buttonStyle(SmallButtonStyle())
+                Button("Check now") { AppUpdater.shared.checkNow() }.buttonStyle(SmallButtonStyle()).disabled(!updater.canCheck)
             }
             line
             switchRow(
