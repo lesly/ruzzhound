@@ -70,18 +70,48 @@ def body(markdown):
             slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
             out.append(f'<h{level} id="{slug}">{inline(text)}</h{level}>')
             i += 1
+        elif line.startswith("#"):
+            raise SystemExit(f"only ## and ### headings: {line}")
         else:
             block = []
-            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("## ", "### ", "```")):
+            while i < len(lines) and lines[i].strip() and not lines[i].startswith(("#", "```")):
                 block.append(lines[i])
                 i += 1
-            if all(row.startswith("- ") for row in block):
-                out.append("<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>")
-            elif all(row.startswith(">") for row in block):
-                out.append(f"<blockquote><p>{inline(' '.join(row.lstrip('> ').strip() for row in block))}</p></blockquote>")
-            else:
-                out.append(f"<p>{inline(' '.join(row.strip() for row in block))}</p>")
+            out.append(paragraph_block(block))
     return "\n".join(out)
+
+
+NUMBERED = re.compile(r"\d+\. ")
+RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+
+
+def cells(row):
+    return [cell.strip() for cell in row.strip().strip("|").split("|")]
+
+
+def paragraph_block(block):
+    """One block of lines without a blank line: a list, a table, a quote or a paragraph."""
+    for row in block:
+        if row.lstrip().startswith(("![", "<")):
+            raise SystemExit(f"no pictures or HTML in a post: {row}")
+    if all(row.startswith("- ") for row in block):
+        return "<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>"
+    if all(NUMBERED.match(row) for row in block):
+        return "<ol>\n" + "\n".join(f"  <li>{inline(NUMBERED.sub('', row, 1))}</li>" for row in block) + "\n</ol>"
+    if all(row.startswith(">") for row in block):
+        return f"<blockquote><p>{inline(' '.join(row.lstrip('> ').strip() for row in block))}</p></blockquote>"
+    if all(row.startswith("|") for row in block):
+        if len(block) < 3 or not RULE.match(block[1]):
+            raise SystemExit(f"a table needs a header row, a |---| line and at least one row: {block[0]}")
+        head, rows = cells(block[0]), [cells(row) for row in block[2:]]
+        if any(len(row) != len(head) for row in rows):
+            raise SystemExit(f"every table row needs {len(head)} cells: {block[0]}")
+        th = "".join(f"<th>{inline(cell)}</th>" for cell in head)
+        trs = "\n".join("    <tr>" + "".join(f"<td>{inline(cell)}</td>" for cell in row) + "</tr>" for row in rows)
+        return f'<div class="table"><table>\n  <thead><tr>{th}</tr></thead>\n  <tbody>\n{trs}\n  </tbody>\n</table></div>'
+    if any(row.startswith(("- ", "|", ">")) or NUMBERED.match(row) for row in block):
+        raise SystemExit(f"a list, table or quote needs a blank line before and after it: {block[0]}")
+    return f"<p>{inline(' '.join(row.strip() for row in block))}</p>"
 
 
 def read(path):
@@ -260,27 +290,32 @@ def card(post, heading="h2"):
       </a>"""
 
 
-posts = sorted(filter(None, (read(path) for path in POSTS.glob("*.md"))), key=lambda post: post["day"], reverse=True)
-assert posts, "no posts"
-OUT.mkdir(exist_ok=True)
-for old in OUT.glob("*.html"):
-    old.unlink()
-cards = "\n".join(card(post) for post in posts)
-index = f"""  <section class="page wider blog-index">
+def main():
+    posts = sorted(filter(None, (read(path) for path in POSTS.glob("*.md"))), key=lambda post: post["day"], reverse=True)
+    assert posts, "no posts"
+    OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("*.html"):
+        old.unlink()
+    cards = "\n".join(card(post) for post in posts)
+    index = f"""  <section class="page wider blog-index">
     <h1>Blog</h1>
     <p>Notes from building Ruzzhound: what the dog finds, how it works, and what comes next.</p>
     <div class="posts">
 {cards}
     </div>
   </section>"""
-(OUT / "index.html").write_text(page("Ruzzhound blog", "Notes from building Ruzzhound, the free Mac app that blocks connections to Russia: what it finds, how it works, and what comes next.",
-                                     f"{URL}/blog/", index, sky='\n  <img class="digger" src="../assets/world-dog-dig.webp" width="900" height="622" alt="">'), encoding="utf-8")
-for post in posts:
-    (OUT / f"{post['slug']}.html").write_text(post_page(post, [other for other in posts if other is not post]), encoding="utf-8")
+    (OUT / "index.html").write_text(page("Ruzzhound blog", "Notes from building Ruzzhound, the free Mac app that blocks connections to Russia: what it finds, how it works, and what comes next.",
+                                         f"{URL}/blog/", index, sky='\n  <img class="digger" src="../assets/world-dog-dig.webp" width="900" height="622" alt="">'), encoding="utf-8")
+    for post in posts:
+        (OUT / f"{post['slug']}.html").write_text(post_page(post, [other for other in posts if other is not post]), encoding="utf-8")
 
-START, END = "  <!-- blog -->\n", "  <!-- end of blog -->\n"
-sitemap = SITEMAP.read_text(encoding="utf-8")
-before, rest = sitemap.split(START)
-urls = [f"  <url><loc>{URL}/blog/</loc></url>\n"] + [f"  <url><loc>{URL}/blog/{post['slug']}.html</loc><lastmod>{post['date']}</lastmod></url>\n" for post in posts]
-SITEMAP.write_text(before + START + "".join(urls) + END + rest.split(END)[1], encoding="utf-8")
-print(f"{len(posts)} posts, newest {posts[0]['slug']}")
+    START, END = "  <!-- blog -->\n", "  <!-- end of blog -->\n"
+    sitemap = SITEMAP.read_text(encoding="utf-8")
+    before, rest = sitemap.split(START)
+    urls = [f"  <url><loc>{URL}/blog/</loc></url>\n"] + [f"  <url><loc>{URL}/blog/{post['slug']}.html</loc><lastmod>{post['date']}</lastmod></url>\n" for post in posts]
+    SITEMAP.write_text(before + START + "".join(urls) + END + rest.split(END)[1], encoding="utf-8")
+    print(f"{len(posts)} posts, newest {posts[0]['slug']}")
+
+
+if __name__ == "__main__":
+    main()
