@@ -32,7 +32,7 @@ Only the maintainer can do this, because it needs the project's signing identity
 1. Run `scripts/refresh-lists.sh`, write `release-notes/<version>.md`, and commit. If a screen changed, make the pictures again with `scripts/make-pictures.py`.
 2. Run `scripts/build-release.sh <version>`. It tests, builds, signs, notarizes, and makes `Ruzzhound.dmg` and the signed update feed.
 3. Install that DMG and try it.
-4. Push the commit, then run `scripts/build-release.sh <version> --publish`.
+4. Push the commit, then run `scripts/build-release.sh <version> --publish`. It first scans the DMG with the antivirus engines of VirusTotal (`scripts/virus-scan.sh`) and stops if one raises an alert. A published release is locked: its files cannot be changed or deleted.
 
 The script's first lines list the keychain, key and profiles it expects. `scripts/release-setup.sh` creates a keychain for a new maintainer. If you fork Ruzzhound, also change `extraURL` in `DatabaseUpdater.swift`, and the update address and key in `Config/App-Info.plist`.
 

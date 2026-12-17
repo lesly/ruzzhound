@@ -2,13 +2,14 @@
 # Builds and publishes Ruzzhound for everyone: universal, Developer ID, hardened runtime, notarized, stapled.
 #
 #   scripts/build-release.sh <x.y.z>            Build into .build/release/<x.y.z>/. Only Apple's notary gets a copy.
-#   scripts/build-release.sh <x.y.z> --publish  Check that build again and put it on GitHub Releases. Installed copies
-#                                               see the update within a day.
+#   scripts/build-release.sh <x.y.z> --publish  Check that build again, scan it on VirusTotal and put it on GitHub
+#                                               Releases. Installed copies see the update within a day.
 #
 # Needs a clean commit, release-notes/<x.y.z>.md with a title, an intro and "- " lines, and on this Mac:
 #   - a keychain with the Developer ID identity and the notary login (RUZZHOUND_KEYCHAIN, RUZZHOUND_NOTARY)
 #   - the update key in ~/Library/Keychains/.ruzzhound-sparkle-key
 #   - signing/app.provisionprofile and signing/filter.provisionprofile (Developer ID, Network Extensions)
+#   - a free VirusTotal key, see scripts/virus-scan.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -53,6 +54,12 @@ if [[ "${2:-}" == --publish ]]; then
   commit="$(cat "$out/commit")"
   gh api "repos/$repo/commits/$commit" --silent || fail "push commit $commit first"
   gh release view "v$version" --repo $repo >/dev/null 2>&1 && fail "v$version is already published"
+  # Before publishing, because GitHub locks a published release: its files cannot be changed or deleted any more.
+  if [[ "${RUZZHOUND_ALERTS_OK:-}" == "$version" ]]; then
+    scripts/virus-scan.sh "$dmg" || echo "release: publishing anyway, RUZZHOUND_ALERTS_OK is set" >&2
+  else
+    scripts/virus-scan.sh "$dmg" || fail "not published. Only if it is a false alarm: RUZZHOUND_ALERTS_OK=$version"
+  fi
   gh release create "v$version" "$dmg" "$out/Ruzzhound.dmg.sha256" "$out/appcast.xml" --repo $repo --target "$commit" \
     --title "Ruzzhound $version" --notes-file "$notes"
   gh workflow run pages.yml --repo $repo || echo "release: start the Website workflow by hand, or the changelog misses $version" >&2
