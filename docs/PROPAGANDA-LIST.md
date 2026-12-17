@@ -15,7 +15,7 @@ EU law names outlets, not addresses. We add the outlet's own address. RT has doz
 
 ## Every Monday
 
-An address can change hands. `scripts/make-propaganda.py` compares each site with the day somebody approved it: the date it was registered, its name servers, or for names without a public date the start of its internet address. If that changed, or the site is gone, it stays out of the published lists until somebody looks again. The run on GitHub shows a warning for each one. A main outlet from the EU's list may change its servers, so only its registration counts.
+An address can change hands. `scripts/make-propaganda.py` compares each site with the day somebody approved it: the date it was registered, its name servers, or for names without a public date the start of its internet address. If that changed, or the site is gone, it stays out of the published lists until somebody looks again. The run on GitHub shows a warning for each one. The published list remembers what was taken off, so a site never comes back by itself. A main outlet from the EU's list may change its servers: there the registration counts, or a change of both its servers and its network.
 
 ## Adding a site
 

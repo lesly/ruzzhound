@@ -1,9 +1,10 @@
 {
  "version": 1,
- "updated": 1797495702,
+ "updated": 1797496911,
  "groups": {
   "pravda": {
    "name": "Pravda network",
+   "code": "FR",
    "about": "A network of sites in dozens of languages that republish Russian state media and pro-Kremlin Telegram channels.",
    "by": "VIGINUM, an agency of the French government",
    "on": "2024-12-27",
@@ -153,6 +154,7 @@
   },
   "doppelganger": {
    "name": "Doppelganger campaign",
+   "code": "FR",
    "about": "Copies of real newspapers and invented news sites, made for a Russian campaign against support for Ukraine.",
    "by": "VIGINUM, an agency of the French government",
    "on": "2025-09-15",
@@ -183,6 +185,7 @@
   },
   "meta": {
    "name": "Russian campaign site",
+   "code": "META",
    "about": "A site used by a Russian influence campaign that Meta removed from Facebook and Instagram.",
    "by": "Meta",
    "on": "2026-08-27",
@@ -196,6 +199,7 @@
   },
   "eu": {
    "name": "Outlet banned in the EU",
+   "code": "EU",
    "about": "The EU does not allow anybody to broadcast this outlet, because it is part of Russia's propaganda against Ukraine and its allies.",
    "by": "the Council of the European Union",
    "on": "2026-11-27",
@@ -230,6 +234,7 @@
   },
   "rt": {
    "name": "RT under another address",
+   "code": "EU",
    "about": "Runs on the servers of RT, which is banned in the EU. Since April 2026 the ban also covers copies.",
    "by": "the Council of the European Union. The address comes from the public list of v2fly",
    "on": "2026-11-27",
@@ -303,5 +308,6 @@
     "swentr.site"
    ]
   }
- }
+ },
+ "left_out": {}
 }

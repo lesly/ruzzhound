@@ -114,7 +114,6 @@ wikipedia.querySelector("form").addEventListener("submit", async (event) => {
     const { groups } = await list;
     // RT and the other banned outlets have thousands of old links. The network is what hides behind other names.
     const wanted = ["pravda", "doppelganger", "meta"].flatMap((key) => (groups[key]?.sites ?? []).map((site) => ({ site, group: groups[key] })))
-      .filter(({ site }) => !site.endsWith(".ru"))
       .sort((a, b) => b.site.includes("pravda") - a.site.includes("pravda"));
     const hits = [];
     for (const [index, { site, group }] of wanted.entries()) {

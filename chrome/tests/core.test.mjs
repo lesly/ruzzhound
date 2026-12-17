@@ -39,6 +39,10 @@ test("finds addresses in a text with their line", () => {
   assert.deepEqual(found.map((item) => [item.line, item.address]), [[2, "francais.news-pravda.com/x/1.html"], [4, "rt.com/"]]);
   const hidden = "https://www.google.com/url?q=https%3A%2F%2Fwww.rt.com%2Fnews https://web.archive.org/web/2025/http://rt.com/a https:\\/\\/rt.com\\/b";
   assert.deepEqual(sites.findInText(hidden).map((item) => item.address), ["www.rt.com%2Fnews", "rt.com/a", "rt.com"]);
+  const addresses = (text) => sites.findInText(text).map((item) => item.address);
+  assert.deepEqual(addresses('<a href="https://rt.com/story">rt.com</a>, <a href="https://rt.com/b">https://rt.com/b</a> <a href="//rt.com/c">c</a>'), ["rt.com/story", "rt.com/b", "rt.com/c"]);
+  assert.deepEqual(addresses("https://www.google.com/search?q=rt.com and rt.com is banned"), []);
+  assert.deepEqual(addresses("news-pravda.com\n  rt.com/a  \r\nexample.org"), ["news-pravda.com", "rt.com/a"]);
   assert.equal(sites.findInText("x".repeat(200_000) + ".").length, 0);
   assert.equal(sites.findInText(("a.b.example.com/rt-x " + "\n").repeat(20_000)).length, 0);
 });

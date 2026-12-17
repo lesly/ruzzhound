@@ -12,9 +12,13 @@ each site is stored with a fingerprint from the day it was approved, and the web
 - "registered": the day the name was registered. A later day means a new owner.
 - "servers": its name servers. A change often means a new owner, so somebody has to look again.
 - "network": for names without a public registration date, the start of its address.
+- "approved": the day somebody looked at it.
 
-A site that no longer matches, or no longer exists, stays out of the lists until somebody approves it again. When a
-check gets no answer the site stays in. --approve writes today's fingerprint. Look at the site first. --from writes the
+Groups that are not "strict" hold well-known outlets, which may change their servers. Without a registration date, such a
+site goes when its servers and its network both changed.
+
+A site that no longer matches, or no longer exists, stays out of the lists until somebody approves it again: the published
+propaganda.json remembers it under "left_out". When a check gets no answer, a site that was in stays in. --approve writes today's fingerprint. Look at the site first. --from writes the
 files of an earlier list again, without a check.
 
 Only Python's standard library is needed.
@@ -82,22 +86,26 @@ def registered(site, registry):
 def fingerprint(site, registry):
     addresses, servers = lookup(site, "A"), lookup(site, "NS")
     day = registered(site, registry)
-    found = {"registered": day, "servers": servers} if day else {"servers": servers}
+    found = {"approved": time.strftime("%Y-%m-%d", time.gmtime())} | ({"registered": day} if day else {}) | {"servers": servers}
     if not day and addresses:
         found["network"] = ".".join(addresses[0].split(".")[:2]) + "."
     return found
 
 
-def problem(site, known, strict, registry):
+def problem(site, known, strict, registry, left_out):
     """Why the site has to stay out, or None."""
+    earlier = left_out.get(site)
+    if earlier and earlier["approved"] == known["approved"]:
+        return earlier["reason"]
     try:
         addresses = lookup(site, "A")
         if not addresses:
             return "does not exist any more"
-        if strict and "servers" in known and lookup(site, "NS") != known["servers"]:
-            return "has other name servers"
-        if strict and "network" in known and not any(address.startswith(known["network"]) for address in addresses):
+        has_moved = "network" in known and not any(address.startswith(known["network"]) for address in addresses)
+        if strict and has_moved:
             return "moved to another network"
+        if (strict or has_moved) and lookup(site, "NS") != known["servers"]:
+            return "has other name servers"
         if "registered" in known:
             day = registered(site, registry)
             if day is not None and day != known["registered"]:
@@ -110,7 +118,7 @@ def problem(site, known, strict, registry):
 def check(data):
     """The shape of the file, and the promises in docs/PROPAGANDA-LIST.md."""
     for key, group in data["groups"].items():
-        for field in ("name", "about", "by", "on", "proof", "strict", "sites"):
+        for field in ("name", "code", "about", "by", "on", "proof", "strict", "sites"):
             if field not in group:
                 raise SystemExit(f"{key} has no {field}")
         if not group["proof"].startswith("https://") or not re.fullmatch(r"\d{4}-\d\d-\d\d", group["on"]):
@@ -128,32 +136,33 @@ def build(folder, previous=None):
     data = json.loads(DATA.read_text())
     check(data)
     registry = registries()
-    groups, out = {}, 0
+    earlier = json.loads(pathlib.Path(previous).read_text()) if previous else {"groups": {}}
+    groups, left_out = {}, {}
     for key, group in data["groups"].items():
         with ThreadPoolExecutor(8) as pool:
-            problems = list(pool.map(lambda item: problem(item[0], item[1], group["strict"], registry), group["sites"].items()))
+            problems = list(pool.map(lambda item: problem(*item, group["strict"], registry, earlier.get("left_out", {})), group["sites"].items()))
         good = sorted(site for site, reason in zip(group["sites"], problems) if not reason)
         for site, reason in zip(group["sites"], problems):
             if reason:
-                out += 1
+                left_out[site] = {"reason": reason, "approved": group["sites"][site]["approved"]}
                 print(f"::warning::{site} {reason}, left out")
         if good:
-            groups[key] = {field: group[field] for field in ("name", "about", "by", "on", "proof")} | {"sites": good}
+            groups[key] = {field: group[field] for field in ("name", "code", "about", "by", "on", "proof")} | {"sites": good}
         print(f"{group['name']}: {len(good)} of {len(group['sites'])} sites")
     total = sum(len(group["sites"]) for group in groups.values())
-    before = sum(len(group["sites"]) for group in json.loads(pathlib.Path(previous).read_text())["groups"].values()) if previous else 0
+    before = sum(len(group["sites"]) for group in earlier["groups"].values())
     if total < 20 or total * 2 < before:
-        raise SystemExit(f"{total} sites, {before} before, {out} left out: look at it before it goes online")
-    write(pathlib.Path(folder), groups, int(time.time()))
+        raise SystemExit(f"{total} sites, {before} before, {len(left_out)} left out: look at it before it goes online")
+    write(pathlib.Path(folder), groups, left_out, int(time.time()))
 
 
-def write(folder, groups, now):
+def write(folder, groups, left_out, now):
     folder.mkdir(parents=True, exist_ok=True)
     sites = sorted({site for group in groups.values() for site in group["sites"]})
     day = time.strftime("%Y-%m-%d", time.gmtime(now))
     credit = sorted({f"{group['by']}, {group['on']}: {group['proof']}" for group in groups.values()})
     # The extension and the link checker.
-    (folder / "propaganda.json").write_text(json.dumps({"version": 1, "updated": now, "groups": groups}, ensure_ascii=False, indent=1) + "\n")
+    (folder / "propaganda.json").write_text(json.dumps({"version": 1, "updated": now, "groups": groups, "left_out": left_out}, ensure_ascii=False, indent=1) + "\n")
     # The app, see Core/Sources/RuzzhoundCore/PropagandaSites.swift.
     lines = [f"ruzzhound-propaganda 1 {now}", *(f"# {line}" for line in credit)]
     for group in groups.values():
@@ -181,7 +190,7 @@ def approve(key, sites):
     check(data)
     text = json.dumps(data, ensure_ascii=False, indent=1)
     # One site on a line, so a change is easy to read.
-    text = re.sub(r'\{\s*("(?:registered|servers|network)"[^{}]*)\}', lambda m: "{" + re.sub(r"\s+", " ", m[1]).strip() + "}", text)
+    text = re.sub(r'\{\s*("(?:approved|registered|servers|network)"[^{}]*)\}', lambda m: "{" + re.sub(r"\s+", " ", m[1]).strip() + "}", text)
     text = text.replace('[ "', '["').replace('" ]', '"]')
     DATA.write_text(text + "\n")
 
@@ -191,6 +200,6 @@ if __name__ == "__main__":
         approve(sys.argv[2], sys.argv[3:])
     elif sys.argv[1] == "--from":
         earlier = json.loads(pathlib.Path(sys.argv[2]).read_text())
-        write(pathlib.Path(sys.argv[3]), earlier["groups"], earlier["updated"])
+        write(pathlib.Path(sys.argv[3]), earlier["groups"], earlier.get("left_out", {}), earlier["updated"])
     else:
         build(*sys.argv[1:])

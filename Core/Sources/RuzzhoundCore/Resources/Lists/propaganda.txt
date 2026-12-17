@@ -1,4 +1,4 @@
-ruzzhound-propaganda 1 1797495702
+ruzzhound-propaganda 1 1797496911
 # Meta, 2026-08-27: https://github.com/meta/threat-research/blob/main/indicators/meta-h2-2026-russia-cib-based-network-4.md
 # VIGINUM, an agency of the French government, 2024-12-27: https://github.com/VIGINUM-FR/Rapports-Techniques/tree/main/202402%20-%20Portal%20Kombat
 # VIGINUM, an agency of the French government, 2025-09-15: https://github.com/VIGINUM-FR/Rapports-Techniques/tree/main/202306%20-%20RRN

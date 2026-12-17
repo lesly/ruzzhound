@@ -57,7 +57,7 @@
   function isList(list) {
     const groups = list?.version === 1 && Number.isInteger(list.updated) && list.groups && Object.values(list.groups);
     return !!groups?.length && groups.every((group) =>
-      ["name", "about", "by", "on", "proof"].every((field) => typeof group[field] === "string" && group[field].length < 400)
+      ["name", "code", "about", "by", "on", "proof"].every((field) => typeof group[field] === "string" && group[field].length < 400)
         && group.proof.startsWith("https://") && Array.isArray(group.sites) && group.sites.length
         && group.sites.every((site) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site) && !site.endsWith(".ua")));
   }
@@ -83,16 +83,28 @@
       return found ? { ...found, url: url.href } : null;
     }
 
-    /** Every listed address in a text, with its line. For whole exports, so it reads the text once. */
+    /**
+     * Every link to a listed site in a text, with its line. For whole exports, so it reads the text once. A site that is only
+     * mentioned is no link: an address counts after "//", or when it stands alone on its line.
+     */
     findInText(text) {
       const found = [];
       // The rest of the address is only looked at, because another address can hide in it: google.com/url?q=https%3A%2F%2Frt.com
       const pattern = /(?:(?<![\w@.%-])|(?<=%2F))((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,61})(?![\w-])(?=(?::\d+)?((?:\/|%2F)[^\s"'<>\])}|\\]*)?)/gi;
-      let line = 1, seen = 0;
+      let line = 1, seen = 0, last = null;
       for (const match of text.matchAll(pattern)) {
         const group = this.find(match[1]);
         if (!group) continue;
-        for (; seen < match.index; seen++) if (text.charCodeAt(seen) === 10) line++;
+        const start = match.index, end = start + match[0].length + (match[2]?.length ?? 0);
+        if (!/(?:\/\/|\\\/\\\/|%2F%2F)$/i.test(text.slice(Math.max(0, start - 6), start))) {
+          const isAlone = /(?:^|\n)[ \t]*$/.test(text.slice(Math.max(0, start - 80), start)) && /^[ \t]*(?:\r?\n|$)/.test(text.slice(end, end + 80));
+          if (!isAlone) continue;
+        }
+        // <a href="https://rt.com/a">https://rt.com/a</a> is one link.
+        const between = last?.site === group.site ? text.slice(last.end, start) : "";
+        last = { site: group.site, end };
+        if (between.length < 400 && between.includes(">") && !between.includes("<")) continue;
+        for (; seen < start; seen++) if (text.charCodeAt(seen) === 10) line++;
         found.push({ ...group, line, address: match[1].toLowerCase() + (match[2] ?? "") });
       }
       return found;

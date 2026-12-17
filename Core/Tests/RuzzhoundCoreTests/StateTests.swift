@@ -248,5 +248,10 @@ import Testing
         #expect(isProblem(state({ $0?.policy.countries = [] })))
         #expect(isProblem(state({ $0?.databaseUpdated = nil })))
         #expect(state({ $0?.databaseUpdated = now - 15 * 86_400 }) == .problem(Protection.oldLists))
+        #expect(state({ $0?.policy = Policy(countries: []) }) == .problem("No country is selected, so nothing is blocked."))
+        #expect(state({ $0?.policy = Policy(countries: [], blocksPropaganda: true) })
+            == .problem("No country is selected. Only propaganda sites are stopped."))
+        #expect(state({ $0?.policy = Policy(countries: [], blocksPropaganda: true, blockedApps: [BlockedApp(key: "a", name: "A")]) })
+            == .problem("No country is selected. Only propaganda sites and the apps that you blocked are stopped."))
     }
 }
