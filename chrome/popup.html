@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ruzzhound</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="popup">
+<h1><img src="icons/48.png" alt="" width="28" height="28">Ruzzhound</h1>
+
+<section id="page" class="card" aria-live="polite">
+  <h2>Looking at this page</h2>
+  <p></p>
+  <p class="quiet" hidden></p>
+  <div class="row" hidden></div>
+</section>
+
+<section id="links" class="card count" hidden>
+  <p></p>
+  <b></b>
+</section>
+
+<label class="card switch">
+  <strong>Work on every website</strong>
+  <span class="quiet">Labels links everywhere, and warns you before a listed site opens. Chrome asks for your permission first.</span>
+  <input id="everywhere" type="checkbox" role="switch">
+</label>
+
+<footer><span id="list"></span><a href="https://ruzzhound.com/propaganda.html#extension" target="_blank" rel="noopener">How it works</a></footer>
+<script src="core.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

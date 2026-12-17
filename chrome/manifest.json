@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Ruzzhound: spot Russian propaganda links",
+  "short_name": "Ruzzhound",
+  "version": "1.0.0",
+  "description": "Labels links to documented Russian propaganda sites, with the proof. Checks if a page really comes from the newspaper it names.",
+  "homepage_url": "https://ruzzhound.com",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Ruzzhound" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "alarms", "declarativeNetRequestWithHostAccess", "scripting", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.wikipedia.org/*",
+        "https://claude.ai/*", "https://copilot.microsoft.com/*", "https://you.com/*",
+        "https://www.bing.com/*", "https://duckduckgo.com/*",
+        "https://www.google.com/search*",
+        "https://www.google.co.uk/search*", "https://www.google.fr/search*", "https://www.google.de/search*", "https://www.google.it/search*",
+        "https://www.google.es/search*", "https://www.google.pl/search*", "https://www.google.nl/search*", "https://www.google.be/search*",
+        "https://www.google.at/search*", "https://www.google.ch/search*", "https://www.google.cz/search*", "https://www.google.sk/search*",
+        "https://www.google.ro/search*", "https://www.google.md/search*", "https://www.google.lt/search*", "https://www.google.lv/search*",
+        "https://www.google.ee/search*", "https://www.google.fi/search*", "https://www.google.se/search*", "https://www.google.com.ua/search*",
+        "https://www.google.al/search*", "https://www.google.ca/search*", "https://www.google.com.au/search*"
+      ],
+      "js": ["core.js", "ui.js", "labels.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["warning.html"], "matches": ["<all_urls>"], "use_dynamic_url": false }]
+}
