@@ -41,7 +41,7 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Lets you report a blocked app, if you want to. You see what is sent first, and nothing is ever sent by itself. Apps that we could confirm go on the [app list](https://ruzzhound.com/apps.html).
 - Says "Protection active" only after the filter has proved that it sees your connections.
 
-Ukraine is never blocked.
+Ukraine is never a target. Some networks in its occupied part are registered as Russian, so those are blocked too.
 
 ## What it cannot do
 
