@@ -222,6 +222,7 @@ final class AppModel: ObservableObject {
     }
 
     func setSiteNames(_ on: Bool) async { await change { $0.usesSiteNames = on } }
+    func setPropaganda(_ on: Bool) async { await change { $0.blocksPropaganda = on } }
 
     func isUnblocked(_ event: BlockedEvent) -> Bool { status?.policy.isUnblocked(event) == true }
     func setUnblocked(_ event: BlockedEvent, _ on: Bool) async { await change { $0.setUnblocked(event, on) } }

@@ -61,6 +61,20 @@ public struct DatabaseUpdater: Sendable {
         }
     }
 
+    /// Made from data/propaganda.json every week by scripts/make-propaganda.py.
+    public static let propagandaURL = URL(string: "https://ruzzhound.com/lists/propaganda.txt")!
+
+    public func updatePropaganda(from current: PropagandaSites?) async throws -> (sites: PropagandaSites, text: String) {
+        guard let text = try await fetch(Self.propagandaURL) else { throw Failure("the list was not found") }
+        do {
+            let new = try PropagandaSites(text: text)
+            try new.checkShrink(from: current)
+            return (new, text)
+        } catch {
+            throw Failure(String(describing: error))
+        }
+    }
+
     public struct Update: Sendable {
         public var database: CountryDatabase
         /// The countries that kept their old list, and why.

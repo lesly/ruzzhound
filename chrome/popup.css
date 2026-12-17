@@ -1,0 +1,78 @@
+/* The window of the extension is the menu of the Mac app: sizes and colours follow App/PopoverView.swift and App/Design.swift. */
+:root {
+  color-scheme: light dark;
+  --canvas: #f7f7f8; --surface: #fff; --ink: #18181b; --muted: #535358; --line: #e7e7ea; --fill: #f0f0f2; --track: #d4d4d8; --link: #1a5fdb;
+  --brand: #1e6af1; --state: var(--brand);
+  --curve: cubic-bezier(0.22, 1, 0.36, 1); --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+:root[data-state="good"] { --state: #12a150; }
+:root[data-state="warn"] { --state: #c27803; }
+:root[data-state="bad"] { --state: #e5484d; }
+:root[data-state="none"] { --state: #85858c; }
+@media (prefers-color-scheme: dark) {
+  :root { --canvas: #1a1a1a; --surface: #292929; --ink: #ededed; --muted: #aaaaaf; --line: #363636; --fill: #363636; --track: #484848; --link: #7aabff; --brand: #216ef4; }
+  :root[data-state="good"] { --state: #2fbf71; }
+  :root[data-state="warn"] { --state: #e0a020; }
+  :root[data-state="bad"] { --state: #f06464; }
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { display: grid; gap: 10px; width: 320px; padding: 12px; font: 12px/16px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; color: var(--muted); background: var(--canvas); user-select: none; }
+strong, h1 { color: var(--ink); }
+svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+header { display: flex; align-items: center; gap: 8px; height: 28px; }
+header strong { flex: 1; font-size: 14px; font-weight: 600; }
+.icon { display: grid; place-items: center; width: 28px; height: 28px; color: var(--muted); border-radius: 50%; transition: background-color 150ms, color 150ms; }
+.icon:hover { color: var(--ink); background: var(--fill); }
+.icon svg { width: 16px; height: 16px; stroke-width: 1.5; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1.5px 3px rgb(0 0 0 / 0.05); }
+
+#state { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 12px 14px; min-height: 84px; padding: 14px; background: color-mix(in srgb, var(--state) 9%, var(--surface)); transition: background-color 200ms; }
+#state h1 { margin-bottom: 2px; font-size: 15px; line-height: 19px; font-weight: 600; overflow-wrap: anywhere; }
+#detail { overflow-wrap: anywhere; user-select: text; }
+#actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+#actions a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; text-decoration: none; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); transition: transform 250ms var(--curve); }
+#actions a:first-child { color: var(--canvas); background: var(--ink); border-color: var(--ink); }
+#actions a:active { transform: scale(0.97); }
+
+/* The shield turns in and draws its mark, and one ring spreads out, as in the app */
+#shield { position: relative; width: 42px; height: 48px; }
+#shield svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: none; }
+#shield .ring path { fill: none; stroke: var(--state); stroke-width: 22; }
+#shield .ring { opacity: 0; animation: ring 900ms var(--curve); }
+#shield .body { fill: var(--state); filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--state) 35%, transparent)); animation: turn 450ms var(--spring); }
+#shield .mark { fill: none; stroke: #fff; stroke-width: 47; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: mark 300ms 120ms var(--curve) backwards; }
+@keyframes ring { from { opacity: 0.5; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes turn { from { opacity: 0; transform: scale(0.55) rotate(-50deg); } }
+@keyframes mark { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.source, #networks button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; font: inherit; text-align: left; color: var(--muted); text-decoration: none; }
+.source span, #networks span { flex: 1; min-width: 0; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.source span { font-size: 12px; font-weight: 500; }
+.source small { display: block; font-size: 11px; line-height: 15px; font-weight: 400; color: var(--muted); }
+.source:hover, #networks button:hover { background: color-mix(in srgb, var(--fill) 50%, var(--surface)); }
+#networks { padding: 0; overflow: hidden; list-style: none; }
+#networks li + li { border-top: 1px solid var(--line); }
+#networks button { height: 40px; padding: 0 12px; background: none; border: 0; cursor: pointer; }
+#networks :focus-visible { outline-offset: -2px; border-radius: 13px; }
+#networks b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.pill { display: grid; place-items: center; flex: none; min-width: 30px; height: 20px; padding: 0 7px; font: 600 11px/1 ui-monospace, Menlo, monospace; color: #fff; background: var(--brand); border-radius: 10px; }
+.chevron { flex: none; width: 6px; height: 10px; stroke-width: 1.8; }
+
+#switch { display: flex; align-items: center; gap: 14px; padding: 12px; cursor: pointer; }
+#switch span { flex: 1; }
+#switch strong { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; }
+#everywhere { flex: none; appearance: none; width: 46px; height: 26px; margin: 0; padding: 2px; background: var(--track); border-radius: 13px; cursor: pointer; transition: background-color 250ms; }
+#everywhere::after { content: ""; display: block; width: 22px; height: 22px; background: #fff; border-radius: 11px; box-shadow: 0 1px 1.5px rgb(0 0 0 / 0.18); transition: transform 350ms var(--spring), width 200ms; }
+#everywhere:checked { background: #12a150; }
+#everywhere:checked::after { transform: translateX(20px); }
+#switch:active #everywhere::after { width: 26px; }
+#switch:active #everywhere:checked::after { transform: translateX(16px); }
+
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.facts p { padding: 12px; }
+.facts strong { display: block; margin-bottom: 2px; font-size: 20px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

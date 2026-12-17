@@ -81,8 +81,8 @@ struct LogView: View {
             switch filter.tab {
             case .all: break
             case .blocked:
-                // Without a country the app itself was blocked, so it counts if it still is.
-                let isLetThrough = event.country == nil
+                // When the app itself was blocked, the row counts if it still is.
+                let isLetThrough = event.isAppBlock
                     ? event.appPath.map { !model.isBlocked(appAt: $0) } ?? false : model.isUnblocked(event)
                 if isLetThrough { return false }
             case .reported:
@@ -91,7 +91,7 @@ struct LogView: View {
                 isReported[path] = known
                 if !known { return false }
             }
-            return search.isEmpty || [event.app, event.destination, event.address, event.country?.name, event.purpose]
+            return search.isEmpty || [event.app, event.destination, event.address, event.country?.name, event.network, event.purpose]
                 .contains { $0?.localizedCaseInsensitiveContains(search) == true }
         }
     }
@@ -165,7 +165,7 @@ private struct LogHeader: View {
             title("Time").frame(width: LogColumn.time, alignment: .leading)
             title("App").frame(width: LogColumn.app, alignment: .leading)
             title("Destination").frame(maxWidth: .infinity, alignment: .leading)
-            title("Country").frame(width: LogColumn.country, alignment: .leading)
+            title("Reason").frame(width: LogColumn.country, alignment: .leading)
             title("Type").frame(width: LogColumn.type, alignment: .leading)
             title("Status").frame(width: LogColumn.status, alignment: .leading)
             title("Actions").frame(width: LogColumn.actions, alignment: .leading)
@@ -228,8 +228,8 @@ private struct LogRow: View {
         HStack(spacing: 8) {
             if let country = event.country { Text(country.flag).font(.system(size: 17)).accessibilityHidden(true) }
             VStack(alignment: .leading, spacing: 0) {
-                Text(event.country?.name ?? "Any").lineLimit(1)
-                if event.isByName == true { Text("by name").font(.system(size: 11)).foregroundStyle(Color.inkMuted) }
+                Text(event.country?.name ?? event.network ?? "Any").lineLimit(event.network == nil ? 1 : 2).help(event.network ?? "")
+                if event.isByName == true, event.network == nil { Text("by name").font(.system(size: 11)).foregroundStyle(Color.inkMuted) }
             }
         }
     }
@@ -248,7 +248,7 @@ private struct LogRow: View {
     private var title: String {
         let times = event.count > 1 ? " \(event.count) times" : ""
         if event.kind == .packet { return "Cut off" }
-        return (event.country == nil ? "App blocked" : "Blocked") + times
+        return (event.isAppBlock ? "App blocked" : "Blocked") + times
     }
 
     private var detail: String {
@@ -266,7 +266,7 @@ private struct LogRow: View {
             if isAppBlocked, let path = event.appPath {
                 Button("Allow app") { Task { await model.setBlocked(appAt: path, false) } }
                     .buttonStyle(SmallButtonStyle(isTinted: true)).help("Let \(event.app ?? "this app") connect again")
-            } else if event.country != nil {
+            } else if !event.isAppBlock {
                 if model.isUnblocked(event) {
                     Button("Block again") { Task { await model.setUnblocked(event, false) } }
                         .buttonStyle(SmallButtonStyle(isDanger: true)).help("Block \(event.destination) again")

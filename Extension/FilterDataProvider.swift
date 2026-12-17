@@ -39,7 +39,7 @@ final class FilterDataProvider: NEFilterDataProvider {
         engine.connectionSeen()
         let name = siteName(of: flow, endpoint)
         if isBlocked(flow, endpoint, name: name) { return .drop() }
-        return name == nil && engine.usesSiteNames && mayGiveName(flow, endpoint) ? Self.lookAtStart : .allow()
+        return name == nil && engine.needsNames && mayGiveName(flow, endpoint) ? Self.lookAtStart : .allow()
     }
 
     /// The start of a connection that gave no site name, or no address. macOS holds it back until the answer.
@@ -48,7 +48,7 @@ final class FilterDataProvider: NEFilterDataProvider {
     ) -> NEFilterDataVerdict {
         guard let flow = flow as? NEFilterSocketFlow, let endpoint = flow.remoteEndpoint as? NWHostEndpoint else { return .allow() }
         if isBlocked(flow, endpoint, name: nil) { return .drop() }
-        guard engine.usesSiteNames, mayGiveName(flow, endpoint),
+        guard engine.needsNames, mayGiveName(flow, endpoint),
               let start = starts.withLock({ $0.add(readBytes, at: offset, of: flow.identifier) })
         else {
             starts.withLock { $0.forget(flow.identifier) }
@@ -93,20 +93,20 @@ final class FilterDataProvider: NEFilterDataProvider {
         // macOS also puts the site name on its own name lookups. Dropping those would make it think that the DNS server is
         // broken, and slow down everything else. The connection that follows is the one to stop.
         let isLookup = endpoint.port == "53"
-        guard let found = engine.country(of: address, site: isLookup ? nil : name) else { return false }
+        guard let found = engine.reason(toBlock: address, site: isLookup ? nil : name) else { return false }
         record(
-            flow, endpoint, name: name, country: found.country, isByName: found.isByName, app: tokens.first.flatMap(sourceApp),
-            token: tokens.first)
+            flow, endpoint, name: name, country: found.country, network: found.network, isByName: found.isByName,
+            app: tokens.first.flatMap(sourceApp), token: tokens.first)
         return true
     }
 
     private func record(
-        _ flow: NEFilterSocketFlow, _ endpoint: NWHostEndpoint, name: String?, country: Country?, isByName: Bool?,
+        _ flow: NEFilterSocketFlow, _ endpoint: NWHostEndpoint, name: String?, country: Country?, network: String? = nil, isByName: Bool?,
         app: (name: String, path: String)?, token: audit_token_t?
     ) {
         engine.record(BlockedEvent(
             kind: .connection, app: app?.name, appPath: app?.path, host: name, address: endpoint.hostname,
-            country: country, transport: UInt8(truncatingIfNeeded: flow.socketProtocol), port: UInt16(endpoint.port),
+            country: country, network: network, transport: UInt8(truncatingIfNeeded: flow.socketProtocol), port: UInt16(endpoint.port),
             isByName: isByName, user: token.map(audit_token_to_euid)))
     }
 }

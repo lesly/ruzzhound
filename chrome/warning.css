@@ -1,0 +1,39 @@
+/* The page in between, in the world of ruzzhound.com */
+@font-face { font-family: Manrope; src: url(fonts/manrope.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: Title; src: url(fonts/title.woff2) format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { display: grid; align-items: center; min-height: 100vh; overflow-x: hidden; font: 400 16px/24px Manrope, system-ui, sans-serif; color: #151822; background: #cfe0ff; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid #1e6af1; outline-offset: 4px; border-radius: 4px; }
+.sky { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#9dbffc, #dfeaff 80%); }
+.cloud { position: absolute; width: 240px; animation: drift 14s ease-in-out infinite alternate; }
+.one { left: -40px; top: 12%; }
+.two { right: 6%; top: 8%; animation-direction: alternate-reverse; }
+.bank { position: absolute; left: 50%; bottom: -8%; width: max(100%, 1200px); transform: translateX(-50%); }
+@keyframes drift { to { transform: translateX(32px); } }
+main { position: relative; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 520px); align-items: center; justify-content: center; gap: 24px; padding: 40px 24px; }
+.dog { position: relative; filter: drop-shadow(0 20px 20px rgb(47 62 130 / 0.24)); animation: arrive 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* Its cable goes on to the edge of the window, as on the website */
+.dog::before { content: ""; position: absolute; right: calc(100% - 2px); top: 82.7%; width: 100vw; height: 5.1%; background: linear-gradient(#047dcd, #02a8e1 25%, #0ddef3 38%, #9dfcfe 50%, #8afcfc 62%, #09c1ec 75%, #0470b0); }
+.dog img { display: block; width: 100%; height: auto; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-48px); } }
+section { display: grid; gap: 16px; padding: 40px; background: #fff; border-radius: 32px; box-shadow: 0 24px 64px rgb(47 62 130 / 0.16); }
+h1 { font: 400 48px/1.04 Title, Manrope, sans-serif; }
+.lead { margin-top: -8px; font-size: 18px; line-height: 28px; color: #454b60; }
+.address { padding: 10px 14px; font: 500 14px/20px ui-monospace, Menlo, monospace; background: #f3f6ff; border-radius: 12px; overflow-wrap: anywhere; }
+.source { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 14px; line-height: 20px; color: inherit; text-decoration: none; border: 1px solid #dbe2f5; border-radius: 16px; transition: background-color 200ms; }
+.source:hover { background: #f3f6ff; }
+.source span { flex: 1; }
+.source b { display: block; font-weight: 700; }
+.source small { display: block; font-size: 13px; line-height: 18px; color: #454b60; }
+.pill { display: grid; place-items: center; min-width: 36px; height: 24px; padding: 0 8px; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #fff; background: #1e6af1; border-radius: 12px; }
+.chevron { width: 7px; height: 12px; fill: none; stroke: #454b60; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; }
+button { padding: 12px 24px; font: 600 16px/24px Manrope, system-ui, sans-serif; color: #fff; background: #151822; border: 0; border-radius: 99px; cursor: pointer; transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms; }
+button:hover { background: #1e6af1; transform: translateY(-2px); }
+button:active { transform: scale(0.98); }
+#open { padding: 12px 0; font-size: 14px; color: #454b60; background: none; text-decoration: underline; text-underline-offset: 4px; }
+#open:hover { color: #151822; transform: none; }
+#scope { font-size: 13px; line-height: 18px; color: #454b60; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 520px); gap: 0; } .dog { width: 240px; margin: 0 auto -24px; } section { padding: 28px 24px; border-radius: 28px; } h1 { font-size: 36px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

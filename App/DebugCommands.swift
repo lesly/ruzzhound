@@ -62,12 +62,17 @@ enum DebugCommands {
             policy.countries = Set(codes)
             try await FilterClient.set(policy)
             print("Blocking: \(codes.map(\.rawValue))")
+        case "--debug-propaganda":
+            var policy = try await FilterClient.status().policy
+            policy.blocksPropaganda = arguments.first == "on"
+            try await FilterClient.set(policy)
+            print("Propaganda sites blocked:", policy.blocksPropaganda)
         case "--debug-update": try await FilterClient.updateDatabase(); print("Lists updated")
         case "--debug-clear": try await FilterClient.clearLog(); print("Log cleared")
         case "--debug-log":
             for event in try await FilterClient.events() {
                 print(event.date.formatted(.iso8601), event.kind.rawValue, event.app ?? "-", event.destination, event.address,
-                      event.country?.rawValue ?? "app", event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
+                      event.country?.rawValue ?? event.network ?? "app", event.transportName, event.port.map(String.init) ?? "-", "|", event.purpose, "|", event.outcome, "x\(event.count)")
             }
         case "--debug-snapshots": try await DebugSnapshots.write(to: arguments.first ?? "snapshots")
         case "--debug-check":

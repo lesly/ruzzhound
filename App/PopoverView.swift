@@ -182,7 +182,7 @@ private struct LatestEvent: View {
         HStack(spacing: 10) {
             BlockedAppIcon(event: event, size: 30, showsBadge: true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(event.country.map { "\(event.app ?? "Packet") to \($0.name)" } ?? "\(event.app ?? "App"), blocked by you").font(.system(size: 12, weight: .medium)).lineLimit(1)
+                Text((event.country?.name ?? event.network).map { "\(event.app ?? "Packet") to \($0)" } ?? "\(event.app ?? "App"), blocked by you").font(.system(size: 12, weight: .medium)).lineLimit(1)
                 Text(event.destination).font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.inkMuted)
                     .lineLimit(1).truncationMode(.middle)
                 Text(event.outcome).font(.system(size: 11)).foregroundStyle(Color.inkMuted).lineLimit(1)

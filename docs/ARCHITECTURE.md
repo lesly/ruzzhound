@@ -51,6 +51,12 @@ When the address is not in a list, the connection filter looks at the name of th
 
 The packet filter sees no names. The user can turn this off in Settings.
 
+## Propaganda sites
+
+Off until the user turns it on. `PropagandaSites.swift` reads `propaganda.txt`, which has the same strict format as `sites.txt`, with the name of a network instead of a country. A connection that no country stops is compared with it, by name only. The log then shows the network. The file is made from `data/propaganda.json`, which people review: [PROPAGANDA-LIST.md](PROPAGANDA-LIST.md).
+
+The Chrome extension in [`chrome/`](../chrome/README.md) and the link checker on the website use the same list. They share `chrome/core.js`, and neither talks to the app.
+
 ## Blocked apps
 
 The user can block an app as a whole, from the log or from Check my Mac. The choice is stored with the countries. An app is recognized by its maker's team and its identifier, or by its path when it is not signed. New connections to anything but the Mac itself are dropped. One that was already open can finish, because the packet filter knows no apps. Parts of macOS and Ruzzhound itself cannot be blocked.

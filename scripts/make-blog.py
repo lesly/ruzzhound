@@ -193,6 +193,7 @@ def page(title, description, address, main, kind="website", extra="", sky=""):
         <h2>The list</h2>
         <a href="../apps.html">Apps that call Russia</a>
         <a href="../apps.html#meaning">What it means</a>
+        <a href="../propaganda.html">Propaganda links</a>
         <a href="../privacy.html">Privacy</a>
       </div>
       <div>

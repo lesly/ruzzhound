@@ -125,8 +125,15 @@ struct SettingsView: View {
                 isOn: Binding(
                     get: { (model.status?.policy ?? Policy()).usesSiteNames }, set: { on in Task { await model.setSiteNames(on) } }))
                 .disabled(model.needsSetup)
+            line
+            switchRow(
+                "Also block propaganda sites",
+                "Such as the Pravda network, copies of real newspapers, and outlets banned in the EU, wherever they are hosted. Only sites that a government, the EU or a known research team named in public.",
+                isOn: Binding(
+                    get: { (model.status?.policy ?? Policy()).blocksPropaganda }, set: { on in Task { await model.setPropaganda(on) } }))
+                .disabled(model.needsSetup)
         } note: {
-            "Some services hosted outside the selected countries, and traffic inside some VPNs or proxies, can still get through."
+            "Browsers can hide site names from Ruzzhound. Some services hosted outside the selected countries, and traffic inside some VPNs or proxies, can still get through."
         }
         SettingsGroup("Apps") {
             row("Check my Mac", "Look in your apps for Russian makers and Russian tracking code.") {
