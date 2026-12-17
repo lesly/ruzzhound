@@ -43,6 +43,9 @@ DOWNLOAD = "https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhoun
 
 
 def inline(text):
+    prose = re.sub(r"`[^`]*`", "", text)
+    if "![" in prose or re.search(r"<[A-Za-z/!]", prose):
+        raise SystemExit(f"no pictures or HTML in a post: {text}")
     # Escaped once, here: a link's address is then already safe, apart from quotes.
     text = html.escape(text, quote=False)
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{m[2].replace(chr(34), "&quot;")}">{m[1]}</a>', text)
@@ -95,12 +98,14 @@ def cells(row):
 def paragraph_block(block):
     """One block of lines without a blank line: a list, a table, a quote or a paragraph."""
     for row in block:
-        if row.lstrip().startswith(("![", "<")):
-            raise SystemExit(f"no pictures or HTML in a post: {row}")
+        if row.startswith(("* ", "+ ")):
+            raise SystemExit(f"lists start with '- ' (or '1. '): {row}")
     if all(row.startswith("- ") for row in block):
         return "<ul>\n" + "\n".join(f"  <li>{inline(row[2:])}</li>" for row in block) + "\n</ul>"
     if all(NUMBERED.match(row) for row in block):
-        return "<ol>\n" + "\n".join(f"  <li>{inline(NUMBERED.sub('', row, 1))}</li>" for row in block) + "\n</ol>"
+        first = int(block[0].split(".")[0])
+        start = f' start="{first}"' if first != 1 else ""
+        return f"<ol{start}>\n" + "\n".join(f"  <li>{inline(NUMBERED.sub('', row, 1))}</li>" for row in block) + "\n</ol>"
     if all(row.startswith(">") for row in block):
         return f"<blockquote><p>{inline(' '.join(row.lstrip('> ').strip() for row in block))}</p></blockquote>"
     if all(row.startswith("|") for row in block):
@@ -121,6 +126,7 @@ def read(path):
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         return None
+    assert path.stem != "index", "a post cannot be called index: that is the blog page"
     head, markdown = text[4:].split("\n---\n", 1)
     post = dict(line.split(": ", 1) for line in head.strip().splitlines())
     for key in ("title", "description", "date", "scene", "character"):

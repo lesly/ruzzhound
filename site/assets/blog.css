@@ -80,8 +80,8 @@
 .prose code { padding: 2px 6px; font-size: 0.9em; background: #f0f3fc; border-radius: 6px; }
 .prose ul { display: grid; gap: 8px; padding-left: 22px; }
 .prose li::marker { color: var(--blue); }
-.prose ol { display: grid; gap: 8px; padding-left: 24px; }
-.prose ol li::marker { font-weight: 700; }
+.prose ol:not(.steps) { display: grid; gap: 8px; padding-left: 24px; }
+.prose ol:not(.steps) li::marker { font-weight: 700; }
 /* Tables scroll sideways on a phone instead of squeezing */
 .prose .table { margin-top: 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 24px; }
