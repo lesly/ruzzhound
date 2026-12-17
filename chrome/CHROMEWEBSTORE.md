@@ -1,6 +1,6 @@
 # Chrome Web Store: Ruzzhound
 
-Last updated: 2026-12-17. Everything the developer dashboard asks for, ready to copy. Status: draft saved in the dashboard, not submitted. Item ID: `bjggecedohlbinmpcakgfkicadkcplng`.
+Last updated: 2026-12-17. Everything the developer dashboard asks for, ready to copy. Status: submitted for review on 2026-12-17. It does not publish itself after approval. Item ID: `bjggecedohlbinmpcakgfkicadkcplng`.
 
 Change this file whenever the manifest, the look or the privacy text changes. `scripts/pack-extension.sh` makes the upload and leaves this file out.
 
@@ -122,4 +122,4 @@ No account is needed.
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
-| 1.0.0 | 2026-12-17 | First version | Draft |
+| 1.0.0 | 2026-12-17 | First version | In review |
