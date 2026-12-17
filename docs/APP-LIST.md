@@ -1,6 +1,6 @@
 # How an app gets on the list
 
-The [app list](https://lesly.github.io/ruzzhound/apps.html) names real apps made by real people, so every entry is checked by a person. Anyone can send a report, also a false one. Reports only tell us where to look.
+The [app list](https://ruzzhound.com/apps.html) names real apps made by real people, so every entry is checked by a person. Anyone can send a report, also a false one. Reports only tell us where to look.
 
 1. `scripts/reports.sh` prints the totals.
 2. Install the app from its maker or the Mac App Store. Check that the identifier and the team match the report.

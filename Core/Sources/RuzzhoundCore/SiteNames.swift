@@ -90,7 +90,7 @@ public struct SiteNames: Equatable, Sendable {
     private static let protected = [
         "akamai.net", "amazon.com", "amazonaws.com", "apple.com", "azure.com", "cloudflare.com", "cloudfront.net", "facebook.com",
         "fastly.net", "github.com", "github.io", "google.com", "googleapis.com", "gstatic.com", "icloud.com", "instagram.com",
-        "ipdeny.com", "leslyg.com", "microsoft.com", "mozilla.org", "signal.org", "telegram.org", "whatsapp.com", "whatsapp.net",
+        "ipdeny.com", "leslyg.com", "ruzzhound.com", "microsoft.com", "mozilla.org", "signal.org", "telegram.org", "whatsapp.com", "whatsapp.net",
         "wikipedia.org", "windows.net", "youtube.com",
     ]
 }
