@@ -1,6 +1,6 @@
 # Chrome Web Store: Ruzzhound
 
-Last updated: 2026-12-17. Everything the developer dashboard asks for, ready to copy. Status: draft, not submitted.
+Last updated: 2026-12-17. Everything the developer dashboard asks for, ready to copy. Status: draft saved in the dashboard, not submitted. Item ID: `bjggecedohlbinmpcakgfkicadkcplng`.
 
 Change this file whenever the manifest, the look or the privacy text changes. `scripts/pack-extension.sh` makes the upload and leaves this file out.
 
@@ -80,7 +80,7 @@ Shows the user which links and pages belong to documented Russian propaganda sit
 | storage | Keeps the list, the names and addresses of well-known newspapers, and whether "Every website" is on. Nothing about the user or the pages they visit is stored. |
 | Host permissions | The extension works by itself on Wikipedia, some search engines and AI chats, because links to these sites are often cited there without a warning. It reads the addresses of the links, to label those on the list, and in Wikipedia's editor the text, to tell the editor about a listed source. Access to all websites is optional, off at first, and asked for only when the user turns on "Every website". It is needed to label links and warn on any page, because such links can be anywhere. |
 
-**Remote code**: No, I am not using remote code. The daily download is a list of names (JSON), never code.
+**Remote code** (the dashboard did not ask this on 2026-12-17): No, I am not using remote code. The daily download is a list of names (JSON), never code.
 
 **Data usage**
 
@@ -99,6 +99,8 @@ All three statements are true and can be ticked: data is not sold or passed on o
 ## Distribution
 
 Free, public, all regions. No payments inside.
+
+**Official URL**: ruzzhound.com
 
 **Homepage**: https://ruzzhound.com/propaganda.html
 
