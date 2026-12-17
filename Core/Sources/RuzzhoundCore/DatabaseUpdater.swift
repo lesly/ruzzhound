@@ -29,7 +29,7 @@ public struct DatabaseUpdater: Sendable {
     }
 
     /// Made from DB-IP Lite every week by scripts/make-extra-lists.py.
-    public static let extraURL = URL(string: "https://lesly.github.io/ruzzhound/lists/db-ip.txt")!
+    public static let extraURL = URL(string: "https://ruzzhound.com/lists/db-ip.txt")!
 
     public func updateExtra(from current: CountryDatabase?) async throws -> CountryDatabase {
         guard let text = try await fetch(Self.extraURL) else { throw Failure("the list was not found") }
@@ -47,7 +47,7 @@ public struct DatabaseUpdater: Sendable {
     }
 
     /// Sites under endings that belong to no country. Kept by hand in this repository, in Resources/Lists/sites.txt.
-    public static let sitesURL = URL(string: "https://lesly.github.io/ruzzhound/lists/sites.txt")!
+    public static let sitesURL = URL(string: "https://ruzzhound.com/lists/sites.txt")!
 
     /// Returns the file's text too, because that is what gets saved.
     public func updateSites(from current: SiteNames?) async throws -> (names: SiteNames, text: String) {

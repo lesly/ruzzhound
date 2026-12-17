@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/lesly/ruzzhound/releases/latest/download/Ruzzhound.dmg"><b>Download for Mac</b></a> ·
-  <a href="https://lesly.github.io/ruzzhound/">Website</a> ·
+  <a href="https://ruzzhound.com/">Website</a> ·
   <a href="docs/TESTING.md">What was tested</a>
 </p>
 
@@ -38,7 +38,7 @@ Belarus is blocked from the start too. Iran and North Korea are optional. Ruzzho
 - Can check your installed apps for Russian makers and Russian tracking code, on your Mac only.
 - Can notify you when an app is blocked, at most once an hour for each app.
 - Keeps a log of what it blocked, on your Mac only, for 7 days. Click an app there to find it in Finder, or unblock a site you need.
-- Lets you report a blocked app, if you want to. You see what is sent first, and nothing is ever sent by itself. Apps that we could confirm go on the [app list](https://lesly.github.io/ruzzhound/apps.html).
+- Lets you report a blocked app, if you want to. You see what is sent first, and nothing is ever sent by itself. Apps that we could confirm go on the [app list](https://ruzzhound.com/apps.html).
 - Says "Protection active" only after the filter has proved that it sees your connections.
 
 Ukraine is never blocked.
@@ -49,7 +49,7 @@ Ruzzhound cannot know every Russian service. One that runs on a foreign network,
 
 ## Privacy
 
-No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `lesly.github.io` for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it.
+No account, no analytics, no tracking. Ruzzhound contacts three servers, each once a day: `www.ipdeny.com` and `ruzzhound.com` (version 1.1.0 and older: `lesly.github.io`, which sends them on there) for the country lists, and `github.com` to see if there is a new version. They see your IP address, as any website does. A fourth server gets a message only when you report an app. Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it.
 
 ## Install
 

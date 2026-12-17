@@ -6,7 +6,7 @@
 <title>Privacy | Ruzzhound</title>
 <meta name="description" content="What Ruzzhound records on your Mac, how long it stays there, which servers the app contacts, and what is sent when you report an app.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="canonical" href="https://lesly.github.io/ruzzhound/privacy.html">
+<link rel="canonical" href="https://ruzzhound.com/privacy.html">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/title.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +43,7 @@
     <p>Ruzzhound looks only for the site name at the start of a connection, and keeps nothing else of it. In an encrypted connection the name stands in the open part before the encryption begins. In a web request without encryption it is one line near the top: Ruzzhound goes through the lines until it finds that one. It compares the name with a list on your Mac and forgets it, unless the connection is blocked. For a site that you unblocked, it remembers the address until the filter restarts. It does not record connections that it allows.</p>
     <p>Check my Mac looks inside your installed apps for Russian makers and tracking code. That happens on your Mac, and the result is not stored or sent.</p>
     <h2>Which servers the app contacts</h2>
-    <p>Once a day, www.ipdeny.com and lesly.github.io for the country lists, and github.com for new versions of Ruzzhound. The last two belong to GitHub. Like every server, they see your IP address. Ruzzhound sends them nothing else about you or your Mac beyond what any download needs. No other server is contacted, unless you report an app.</p>
+    <p>Once a day, www.ipdeny.com and ruzzhound.com for the country lists, and github.com for new versions of Ruzzhound. ruzzhound.com is this website, and GitHub runs it, as it runs github.com. Version 1.1.0 and older ask lesly.github.io first, which sends them on to ruzzhound.com. Like every server, they see your IP address. Ruzzhound sends them nothing else about you or your Mac beyond what any download needs. No other server is contacted, unless you report an app.</p>
     <h2>When you report an app</h2>
     <p>You can report a blocked app to us. This only happens when you click Report and then Send report, for one app at a time. We receive the name of the app, its identifier, its developer with the team number, and the country it was blocked for. For an app from the Mac App Store there is only the team number, because Apple signs those apps itself. Not the site, not the time, and nothing about you or your Mac.</p>
     <p>The report goes to ruzzhound.leslyg.com, a server we run ourselves. It only keeps how often an app was reported in a month, for at most 12 months, and it does not save your IP address. Cloudflare passes the report on to our server. Like any such service it sees your IP address, and it keeps its own logs. Ruzzhound remembers on your Mac which apps you reported, until you uninstall it.</p>

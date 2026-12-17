@@ -9,7 +9,7 @@ enum AppReporter {
         init(_ reason: String) { errorDescription = reason }
     }
 
-    static let listURL = URL(string: "https://lesly.github.io/ruzzhound/apps.html")!
+    static let listURL = URL(string: "https://ruzzhound.com/apps.html")!
     private static let address = URL(string: "https://ruzzhound.leslyg.com/report")!
     private static let reportedKey = "reportedApps"
 
