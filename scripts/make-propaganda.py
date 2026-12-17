@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Checks the reviewed propaganda sites and builds the lists that the app, the extension and other blockers use.
+
+    scripts/make-propaganda.py <output folder> [<previous propaganda.json>]
+    scripts/make-propaganda.py --from <propaganda.json> <output folder>
+    scripts/make-propaganda.py --approve <group> <site> [<site> ...]
+
+data/propaganda.json holds every site that a person looked at, with who named it in public. Nothing gets in by itself.
+An address can change hands: somebody may buy a name that a campaign gave up, or the real newspaper may win it back. So
+each site is stored with a fingerprint from the day it was approved, and the website workflow compares it every Monday:
+
+- "registered": the day the name was registered. A later day means a new owner.
+- "servers": its name servers. A change often means a new owner, so somebody has to look again.
+- "network": for names without a public registration date, the start of its address.
+
+A site that no longer matches, or no longer exists, stays out of the lists until somebody approves it again. When a
+check gets no answer the site stays in. --approve writes today's fingerprint. Look at the site first. --from writes the
+files of an earlier list again, without a check.
+
+Only Python's standard library is needed.
+"""
+import json
+import pathlib
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "data/propaganda.json"
+SITE = re.compile(r"(?=.{4,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+")
+AGENT = {"User-Agent": "Ruzzhound list builder"}
+
+
+class NoAnswer(Exception):
+    pass
+
+
+def get(url, accept="application/json"):
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={**AGENT, "Accept": accept}), timeout=20) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+        except (OSError, ValueError):
+            pass
+        time.sleep(3 * (attempt + 1))
+    raise NoAnswer(url)
+
+
+def lookup(site, kind):
+    """The answers, or None when the name does not exist."""
+    answer = get(f"https://dns.google/resolve?name={site}&type={kind}")
+    if answer is None or answer["Status"] not in (0, 3):
+        raise NoAnswer(site)
+    if answer["Status"] == 3:
+        return None
+    number = {"A": 1, "NS": 2}[kind]
+    return sorted(row["data"].rstrip(".").lower() for row in answer.get("Answer", []) if row["type"] == number)
+
+
+def registries():
+    services = get("https://data.iana.org/rdap/dns.json")["services"]
+    return {ending: urls[0].rstrip("/") for endings, urls in services for ending in endings}
+
+
+def registered(site, registry):
+    """The day of registration. None when the registry does not publish it, "" when nobody has the name now."""
+    server = registry.get(site.rsplit(".", 1)[1])
+    if not server:
+        return None
+    answer = get(f"{server}/domain/{site}", "application/rdap+json")
+    if answer is None:
+        return ""
+    return next((event["eventDate"][:10] for event in answer.get("events", []) if event["eventAction"] == "registration"), None)
+
+
+def fingerprint(site, registry):
+    addresses, servers = lookup(site, "A"), lookup(site, "NS")
+    day = registered(site, registry)
+    found = {"registered": day, "servers": servers} if day else {"servers": servers}
+    if not day and addresses:
+        found["network"] = ".".join(addresses[0].split(".")[:2]) + "."
+    return found
+
+
+def problem(site, known, strict, registry):
+    """Why the site has to stay out, or None."""
+    try:
+        addresses = lookup(site, "A")
+        if not addresses:
+            return "does not exist any more"
+        if strict and "servers" in known and lookup(site, "NS") != known["servers"]:
+            return "has other name servers"
+        if strict and "network" in known and not any(address.startswith(known["network"]) for address in addresses):
+            return "moved to another network"
+        if "registered" in known:
+            day = registered(site, registry)
+            if day is not None and day != known["registered"]:
+                return f"was registered again on {day}" if day else "is not registered any more"
+    except NoAnswer as error:
+        print(f"::notice::{site}: no answer from {error}, kept")
+    return None
+
+
+def check(data):
+    """The shape of the file, and the promises in docs/PROPAGANDA-LIST.md."""
+    for key, group in data["groups"].items():
+        for field in ("name", "about", "by", "on", "proof", "strict", "sites"):
+            if field not in group:
+                raise SystemExit(f"{key} has no {field}")
+        if not group["proof"].startswith("https://") or not re.fullmatch(r"\d{4}-\d\d-\d\d", group["on"]):
+            raise SystemExit(f"{key}: the proof or its date is wrong")
+        for site in group["sites"]:
+            # Ukraine is never a target.
+            if not SITE.fullmatch(site) or site.endswith(".ua") or site in data["never"]:
+                raise SystemExit(f"{site} must not be on the list")
+    sites = [site for group in data["groups"].values() for site in group["sites"]]
+    if len(sites) != len(set(sites)):
+        raise SystemExit("a site is in two groups")
+
+
+def build(folder, previous=None):
+    data = json.loads(DATA.read_text())
+    check(data)
+    registry = registries()
+    groups, out = {}, 0
+    for key, group in data["groups"].items():
+        with ThreadPoolExecutor(8) as pool:
+            problems = list(pool.map(lambda item: problem(item[0], item[1], group["strict"], registry), group["sites"].items()))
+        good = sorted(site for site, reason in zip(group["sites"], problems) if not reason)
+        for site, reason in zip(group["sites"], problems):
+            if reason:
+                out += 1
+                print(f"::warning::{site} {reason}, left out")
+        if good:
+            groups[key] = {field: group[field] for field in ("name", "about", "by", "on", "proof")} | {"sites": good}
+        print(f"{group['name']}: {len(good)} of {len(group['sites'])} sites")
+    total = sum(len(group["sites"]) for group in groups.values())
+    before = sum(len(group["sites"]) for group in json.loads(pathlib.Path(previous).read_text())["groups"].values()) if previous else 0
+    if total < 20 or total * 2 < before:
+        raise SystemExit(f"{total} sites, {before} before, {out} left out: look at it before it goes online")
+    write(pathlib.Path(folder), groups, int(time.time()))
+
+
+def write(folder, groups, now):
+    folder.mkdir(parents=True, exist_ok=True)
+    sites = sorted({site for group in groups.values() for site in group["sites"]})
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    credit = sorted({f"{group['by']}, {group['on']}: {group['proof']}" for group in groups.values()})
+    # The extension and the link checker.
+    (folder / "propaganda.json").write_text(json.dumps({"version": 1, "updated": now, "groups": groups}, ensure_ascii=False, indent=1) + "\n")
+    # The app, see Core/Sources/RuzzhoundCore/PropagandaSites.swift.
+    lines = [f"ruzzhound-propaganda 1 {now}", *(f"# {line}" for line in credit)]
+    for group in groups.values():
+        lines += [f"[{group['name']}]", *group["sites"]]
+    (folder / "propaganda.txt").write_text("\n".join([*lines, "end"]) + "\n")
+    # uBlock Origin, AdGuard, AdGuard Home and Pi-hole read this one.
+    lines = [
+        "! Title: Ruzzhound: Russian propaganda sites", f"! Last modified: {day}", "! Expires: 2 days",
+        "! Homepage: https://ruzzhound.com/propaganda.html",
+        "! Only sites that a government, the EU or a known research team named in public. Sources:", *(f"! {line}" for line in credit),
+        *(f"||{site}^" for site in sites),
+    ]
+    (folder / "propaganda-adblock.txt").write_text("\n".join(lines) + "\n")
+    # One name on a line, for everything else.
+    (folder / "propaganda-domains.txt").write_text("\n".join([f"# Ruzzhound, {day}", *(f"# {line}" for line in credit), *sites]) + "\n")
+
+
+def approve(key, sites):
+    data = json.loads(DATA.read_text())
+    registry = registries()
+    for site in sites:
+        data["groups"][key]["sites"][site] = fingerprint(site, registry)
+    group = data["groups"][key]
+    group["sites"] = dict(sorted(group["sites"].items()))
+    check(data)
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    # One site on a line, so a change is easy to read.
+    text = re.sub(r'\{\s*("(?:registered|servers|network)"[^{}]*)\}', lambda m: "{" + re.sub(r"\s+", " ", m[1]).strip() + "}", text)
+    text = text.replace('[ "', '["').replace('" ]', '"]')
+    DATA.write_text(text + "\n")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "--approve":
+        approve(sys.argv[2], sys.argv[3:])
+    elif sys.argv[1] == "--from":
+        earlier = json.loads(pathlib.Path(sys.argv[2]).read_text())
+        write(pathlib.Path(sys.argv[3]), earlier["groups"], earlier["updated"])
+    else:
+        build(*sys.argv[1:])

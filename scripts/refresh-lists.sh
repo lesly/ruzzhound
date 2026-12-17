@@ -15,6 +15,11 @@ done
 curl -fsS -o "$fresh/Copyrights.txt" https://www.ipdeny.com/ipblocks/data/aggregated/Copyrights.txt
 scripts/make-extra-lists.py "$fresh/db-ip.txt"
 scripts/make-sites.py "$fresh/sites.txt" $lists/sites.txt
+# The app needs one of the propaganda files, the extension another.
+scripts/make-propaganda.py "$fresh/propaganda" chrome/lists/propaganda.json
+mv "$fresh/propaganda/propaganda.txt" "$fresh/"
+cp "$fresh/propaganda/propaganda.json" data/publishers.json chrome/lists/
+rm -r "$fresh/propaganda"
 cp "$fresh"/* $lists/
 sed -i '' -E "s|timeIntervalSince1970: [0-9_]+\).*|timeIntervalSince1970: $(date +%s))  // $(date +%F)|" \
   Core/Sources/RuzzhoundCore/BuiltInLists.swift

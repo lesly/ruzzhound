@@ -2,9 +2,9 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [site/**, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
+    paths: [site/**, data/**, chrome/core.js, release-notes/**, scripts/make-*.py, .github/workflows/pages.yml]
   schedule:
-    - cron: "17 5 * * 1"  # the second address list and the site names, every Monday
+    - cron: "17 5 * * 1"  # the second address list, the site names and the propaganda sites, every Monday
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,15 @@ jobs:
             cp Core/Sources/RuzzhoundCore/Resources/Lists/sites.txt "$RUNNER_TEMP/sites.txt"
           python3 scripts/make-sites.py site/lists/sites.txt "$RUNNER_TEMP/sites.txt" ||
             cp "$RUNNER_TEMP/sites.txt" site/lists/sites.txt
+      # The propaganda sites, for the app, the Chrome extension, the link checker and other blockers. A site that may have a new
+      # owner is left out, with a warning on the page of this run.
+      - run: |
+          curl -fsS -o "$RUNNER_TEMP/propaganda.json" https://ruzzhound.com/lists/propaganda.json ||
+            cp chrome/lists/propaganda.json "$RUNNER_TEMP/propaganda.json"
+          if ! python3 scripts/make-propaganda.py site/lists "$RUNNER_TEMP/propaganda.json"; then
+            echo "::warning::The propaganda list was not checked, the last good one stays"
+            python3 scripts/make-propaganda.py --from "$RUNNER_TEMP/propaganda.json" site/lists
+          fi
       # The versions on the changelog: only published ones. scripts/build-release.sh starts this run again after publishing.
       - env:
           GH_TOKEN: ${{ github.token }}

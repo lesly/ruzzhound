@@ -13,4 +13,5 @@ signing/
 /BRIEF.md
 /AGENTS.md
 site/lists/db-ip.txt
+site/lists/propaganda*
 __pycache__/
