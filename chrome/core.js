@@ -15,6 +15,10 @@
   ];
   const ARCHIVE = /^\/(?:web\/)?\d{4,14}(?:[a-z]{2}_)?\/(.+)/;
 
+  const ARCHIVES = /(^|\.)archive\.(org|ph|today|is|li|md|vn|fo)$/;
+  /** Hosts whose links can lead somewhere else. */
+  const CARRIES = new RegExp([ARCHIVES, ...REDIRECTS.map(([site]) => site)].map((site) => site.source).join("|"));
+
   function parse(text, base) {
     try {
       const url = new URL(text, base);
@@ -27,7 +31,7 @@
     const url = parse(href, base);
     if (!url) return null;
     const host = url.hostname;
-    if (/(^|\.)archive\.(org|ph|today|is|li|md|vn|fo)$/.test(host)) {
+    if (ARCHIVES.test(host)) {
       const inner = url.pathname.match(ARCHIVE)?.[1];
       return (inner && parse(/^https?:/.test(inner) ? inner.replace(/^(https?:)\/+/, "$1//") : "http://" + inner)) || url;
     }
@@ -76,6 +80,7 @@
     constructor(list) {
       this.updated = list.updated;
       this.sites = new Map();
+      this.hosts = new Map();
       for (const { sites, ...group } of Object.values(list.groups)) for (const site of sites) this.sites.set(site, group);
     }
 
@@ -85,6 +90,18 @@
     find(host) {
       for (const site of above(host)) if (this.sites.has(site)) return { site, ...this.sites.get(site) };
       return null;
+    }
+
+    /** The same for a link in a page. The browser knows its host already, so nearly every link is done without reading its address. */
+    findAnchor(anchor) {
+      const host = anchor.hostname;
+      if (!host || (anchor.protocol !== "https:" && anchor.protocol !== "http:")) return null;
+      let kind = this.hosts.get(host);
+      if (!kind) {
+        kind = CARRIES.test(host) ? "carries" : this.find(host) ? "listed" : "fine";
+        this.hosts.set(host, kind);
+      }
+      return kind === "fine" ? null : this.findLink(anchor.href);
     }
 
     findLink(href, base) {
@@ -132,7 +149,7 @@
       .find(Boolean) ?? "";
     const hosts = {};
     for (const link of [...document.querySelectorAll("a[href]")].slice(0, 2000)) {
-      const host = parse(link.href)?.hostname.replace(/^www\./, "");
+      const host = link.hostname?.replace(/^www\./, "");
       if (host) hosts[host] = (hosts[host] ?? 0) + 1;
     }
     return {

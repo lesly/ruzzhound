@@ -38,7 +38,7 @@ async function apply() {
   const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: ["everywhere"] })).length > 0;
   if (isOn && !registered) {
     await chrome.scripting.registerContentScripts([{
-      id: "everywhere", matches: EVERYWHERE.origins, js: ["core.js", "ui.js", "labels.js", "publisher.js"], runAt: "document_idle",
+      id: "everywhere", matches: EVERYWHERE.origins, js: ["core.js", "ui.js", "labels.js", "publisher.js"], runAt: "document_start",
       persistAcrossSessions: true,
     }]);
   } else if (!isOn && registered) {
@@ -86,8 +86,11 @@ chrome.permissions.onRemoved.addListener(applyEverywhere);
 chrome.runtime.onMessage.addListener((message, sender, answer) => {
   if (sender.id !== chrome.runtime.id) return;
   if (message.type === "labels" && sender.tab && sender.frameId === 0) {
-    chrome.action.setBadgeBackgroundColor({ color: "#c22f35", tabId: sender.tab.id });
-    chrome.action.setBadgeText({ text: message.count ? String(message.count) : "", tabId: sender.tab.id }).catch(() => {});
+    // The icon turns red. A number on it would cover the face.
+    const tabId = sender.tab.id, name = message.count ? "alert" : "icon";
+    const links = message.count === 1 ? "1 link" : `${message.count} links`;
+    chrome.action.setIcon({ path: { 16: `/icons/${name}-16.png`, 32: `/icons/${name}-32.png` }, tabId }).catch(() => {});
+    chrome.action.setTitle({ title: message.count ? `Ruzzhound: ${links} to listed sites on this page` : "Ruzzhound", tabId }).catch(() => {});
   } else if (message.type === "open" && sender.url?.startsWith(chrome.runtime.getURL("warning.html"))) {
     openAnyway(message.site).then(() => answer(true), () => answer(false));
     return true;

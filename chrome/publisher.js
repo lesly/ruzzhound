@@ -3,7 +3,9 @@
   if (globalThis.ruzzhoundPublisher || window !== top) return;
   globalThis.ruzzhoundPublisher = true;
   const { readPage, judge } = globalThis.Ruzzhound, ui = globalThis.ruzzhoundUI;
-  chrome.storage.local.get("publishers").then(({ publishers }) => {
+  // When the page is there and has a free moment: this one is never urgent.
+  const check = async () => {
+    const { publishers } = await chrome.storage.local.get("publishers");
     const result = publishers && judge(readPage(document), publishers);
     if (result?.kind !== "other") return;
     ui.show({
@@ -11,5 +13,7 @@
       text: [`This page calls itself ${result.publisher}, but you are on ${location.hostname}. ${result.publisher} uses ${result.site}.`, "It can be a copy, or a site of theirs that we do not know."],
       rows: [ui.foot(ui.link(`Open ${result.site}`, `https://${result.site}/`, "main"), ui.mistake(location.hostname))],
     });
-  });
+  };
+  const wait = () => requestIdleCallback(check, { timeout: 2000 });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wait, { once: true }); else wait();
 })();

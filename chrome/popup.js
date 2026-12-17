@@ -38,18 +38,20 @@ function showNetworks(networks, tab) {
   find("#networks").hidden = !networks.length;
 }
 
-async function look(sites, publishers) {
+/** Asks the page in front, without waiting for its pictures. null where Chrome does not allow it. */
+async function ask() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  let page, summary;
   try {
-    const where = { tabId: tab.id };
-    await chrome.scripting.executeScript({ target: where, func: () => { globalThis.ruzzhoundOnce ??= !globalThis.ruzzhoundLabels; } });
-    await chrome.scripting.executeScript({ target: where, files: ["core.js", "ui.js", "labels.js"] });
-    [{ result: page }] = await chrome.scripting.executeScript({ target: where, func: () => globalThis.Ruzzhound.readPage(document) });
-    [{ result: summary }] = await chrome.scripting.executeScript({ target: where, func: () => globalThis.ruzzhoundLabels.summary() });
-  } catch {
-    return state("none", "Not on this page", "Chrome keeps extensions out here. Open a website and try again.");
-  }
+    const [{ result }] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id }, files: ["once.js", "core.js", "ui.js", "labels.js", "look.js"], injectImmediately: true,
+    });
+    return result && { tab, ...result };
+  } catch { return null; }
+}
+
+function show(answer, sites, publishers) {
+  if (!answer) return state("none", "Not on this page", "Chrome keeps extensions out here. Open a website and try again.");
+  const { tab, page, ...summary } = answer;
   showNetworks(summary.networks, tab);
 
   const listed = sites.find(page.host);
@@ -80,9 +82,11 @@ function age(seconds) {
 }
 
 async function start() {
+  // All at the same time: the page, the saved lists and the permission.
+  const asked = ask(), isAllowed = chrome.permissions.contains(EVERYWHERE);
   const { list, publishers } = await chrome.storage.local.get(["list", "publishers"]);
   const toggle = find("#everywhere");
-  toggle.checked = await chrome.permissions.contains(EVERYWHERE);
+  toggle.checked = await isAllowed;
   toggle.addEventListener("change", async () => {
     const isOn = toggle.checked;
     try {
@@ -96,6 +100,6 @@ async function start() {
   find("#count").textContent = sites.count;
   find("#age").textContent = age(list.updated);
   find("#age").title = new Date(list.updated * 1000).toLocaleString("en-GB");
-  await look(sites, publishers);
+  show(await asked, sites, publishers);
 }
 start();

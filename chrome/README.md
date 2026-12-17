@@ -9,6 +9,8 @@ Puts a label in front of links to documented Russian propaganda sites, and tells
 - **Work on every website**, a switch that is off at first. Chrome then asks for your permission. It also shows a page in between before a listed site opens, and speaks up when a page looks like a copy of a newspaper.
 - **In the editor of Wikipedia**, it tells you when the text has a listed source. It never changes the text.
 
+The icon turns red when a page links to a listed site. A label glows three times when it comes into view, unless your system asks for less motion.
+
 It does not judge if a story is true. No label does not mean that a site is fine.
 
 ## Privacy
@@ -24,6 +26,6 @@ Everything happens in your browser. The extension reads the addresses of links, 
 
 `node --test chrome/tests/*.mjs` runs the tests. `scripts/pack-extension.sh` makes the file for the Chrome Web Store. There is no build step and no code from others.
 
-The icon is drawn in `design/extension-icon.svg`. 16 and 32 pixels come from `extension-icon-small.svg`, which has fewer details. `rsvg-convert` turns them into pictures.
+The icon is drawn in `design/extension-icon.svg`. 16 and 32 pixels come from `extension-icon-small.svg`, which has fewer details, and from `extension-icon-alert.svg`, the red one for pages with listed links. `rsvg-convert` turns them into pictures.
 
 How a site gets on the list: [docs/PROPAGANDA-LIST.md](../docs/PROPAGANDA-LIST.md).

@@ -4,22 +4,28 @@
 (() => {
   if (globalThis.ruzzhoundUI) return;
   const MISTAKE = "https://github.com/lesly/ruzzhound/issues/new?title=";
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(`
+  // Made when the first label is drawn. Most pages never need one.
+  let sheet = null;
+  const STYLE = `
     :host { all: initial !important; }
     * { box-sizing: border-box; margin: 0; }
-    .light { --surface: #fff; --ink: #18181b; --muted: #535358; --line: #e7e7ea; --edge: #d4d4d8; --fill: #f0f0f2; --hover: #f0f5ff; --link: #1a5fdb; --bad: #e5484d; --wash: #fdf1f1; --on: #fff; }
-    .dark { --surface: #292929; --ink: #ededed; --muted: #aaaaaf; --line: #3a3a3a; --edge: #505050; --fill: #363636; --hover: #2c3340; --link: #7aabff; --bad: #f06464; --wash: #3a2a2b; --on: #0a0a0a; }
+    .light { --surface: #fff; --ink: #18181b; --muted: #535358; --line: #e7e7ea; --fill: #f0f0f2; --hover: #f0f5ff; --link: #1a5fdb; --on: #fff; }
+    .dark { --surface: #292929; --ink: #ededed; --muted: #aaaaaf; --line: #3a3a3a; --fill: #363636; --hover: #2c3340; --link: #7aabff; --on: #0a0a0a; }
     .label, .card { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
     .label {
-      display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 22px; margin: 0 6px 0 0; padding: 0 9px 0 5px;
-      font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; background: var(--surface); border: 1px solid var(--edge); border-radius: 11px;
-      box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); cursor: pointer; vertical-align: middle; user-select: none;
-      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms, border-color 150ms;
+      position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 24px; margin: 0 6px 0 0; padding: 0 10px 0 7px;
+      font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; background: #d3222a; border: 0; border-radius: 12px;
+      box-shadow: 0 1px 3px rgb(120 10 14 / 0.35); cursor: pointer; vertical-align: middle; user-select: none;
+      transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms;
     }
-    .label:hover, .label[aria-expanded="true"] { background: var(--wash); border-color: var(--bad); }
+    .label:hover, .label[aria-expanded="true"] { background: #a8151c; }
     .label:active { transform: scale(0.97); }
-    .label svg { width: 12px; height: 14px; }
+    /* The halo. Only its size and opacity move, which costs the page next to nothing. */
+    .label::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #ff3b41; border-radius: inherit; filter: blur(4px); opacity: 0; pointer-events: none; }
+    .label.breathes::before { animation: breathe 1.6s ease-in-out 3; }
+    @keyframes breathe { 50% { opacity: 0.75; transform: scale(1.1, 1.65); } }
+    .label svg { width: 14px; height: 17px; }
+    .label .mark { stroke: #d3222a; stroke-width: 62; }
     svg { flex: none; overflow: visible; }
     .mark { fill: none; stroke: #fff; stroke-width: 52; stroke-linecap: round; stroke-linejoin: round; }
     :focus-visible { outline: 2px solid #1e6af1; outline-offset: 2px; }
@@ -54,9 +60,48 @@
     .card:hover .close, .card .close:focus-visible { opacity: 1 !important; }
     .close:hover { color: var(--ink); }
     .close svg { width: 8px; height: 8px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
     @media print { .label, .card { display: none; } }
-  `);
+  `;
+  // On the page itself: the link behind a label gets a red tint.
+  const MARK = "data-ruzzhound", TINT = `a[${MARK}] { --ruzzhound: rgb(224 38 45 / 0.14); background-color: var(--ruzzhound) !important; border-radius: 4px; box-shadow: 0 0 0 2px var(--ruzzhound); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    a[${MARK}="dark"] { --ruzzhound: rgb(255 92 92 / 0.28); }
+    @media (prefers-reduced-motion: no-preference) { a[${MARK}-breathes] { animation: ruzzhound-breathe 1.6s ease-in-out 3; } }
+    @keyframes ruzzhound-breathe { 50% { box-shadow: 0 0 0 4px var(--ruzzhound), 0 0 14px 5px rgb(255 59 65 / 0.45); } }
+    @media print { a[${MARK}] { background: none !important; box-shadow: none !important; } }`;
+
+  function prepare() {
+    if (sheet) return;
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(STYLE);
+    const tint = new CSSStyleSheet();
+    tint.replaceSync(TINT);
+    document.adoptedStyleSheets.push(tint);
+  }
+  const buttons = new WeakMap(), links = new WeakMap();  // of each label
+  /** Three breaths, when a label comes into view for the first time or the window points to it. */
+  const eye = globalThis.IntersectionObserver && new IntersectionObserver((seen) => {
+    for (const { isIntersecting, target } of seen) if (isIntersecting) breathe(target);
+  }, { threshold: 1 });
+  function breathe(label) {
+    eye?.unobserve(label);
+    const button = buttons.get(label), anchor = links.get(label);
+    button?.classList.remove("breathes");
+    anchor?.removeAttribute(MARK + "-breathes");
+    requestAnimationFrame(() => {
+      button?.classList.add("breathes");
+      if (anchor?.hasAttribute(MARK)) anchor.setAttribute(MARK + "-breathes", "");
+    });
+  }
+  function mark(anchor, label) {
+    anchor.setAttribute(MARK, theme(anchor));
+    links.set(label, anchor);
+    eye?.observe(label);
+  }
+  function unmark(anchor) {
+    anchor.removeAttribute(MARK);
+    anchor.removeAttribute(MARK + "-breathes");
+  }
 
   const SVG = "http://www.w3.org/2000/svg";
   function draw(box, ...paths) {
@@ -82,6 +127,7 @@
   };
 
   function host(child) {
+    prepare();
     const element = document.createElement("span");
     element.className = "ruzzhound";
     const root = element.attachShadow({ mode: "closed" });
@@ -113,8 +159,10 @@
   function close() {
     clearTimeout(opening);
     clearTimeout(closing);
-    open?.element.remove();
-    open?.from?.setAttribute("aria-expanded", "false");
+    if (!open) return;
+    listen(false);
+    open.element.remove();
+    open.from?.setAttribute("aria-expanded", "false");
     open = null;
   }
 
@@ -145,15 +193,23 @@
       if (isFocused) button.focus({ preventScroll: true });
     }
     open = { element: shown, from, isPinned: isFocused };
+    listen(true);
   }
   const closeSoon = () => { clearTimeout(closing); closing = setTimeout(close, 250); };
-  addEventListener("keydown", (event) => { if (event.key === "Escape") close(); }, true);
-  addEventListener("pointerdown", (event) => {
+  const onKey = (event) => { if (event.key === "Escape") close(); };
+  const onPress = (event) => {
     const path = event.composedPath();
     // A click on the label itself closes the card there.
     if (open?.from && !path.includes(open.element) && !path.includes(open.from.getRootNode().host)) close();
-  }, true);
-  addEventListener("scroll", () => { if (open?.from) close(); }, { capture: true, passive: true });
+  };
+  const onScroll = () => { if (open?.from) close(); };
+  /** Only while a card is open, so that typing and scrolling never wait for us. */
+  function listen(isOn) {
+    const change = isOn ? addEventListener : removeEventListener;
+    change("keydown", onKey, true);
+    change("pointerdown", onPress, true);
+    change("scroll", onScroll, { capture: true, passive: true });
+  }
 
   /** Who named it, with the proof one click away. */
   function source(found) {
@@ -168,9 +224,9 @@
     return row;
   }
 
-  function label(found, place) {
-    const button = element("button", "", { className: `label ${theme(place)}`, type: "button" });
-    button.append(shield("look", "#e5484d"), found.name);
+  function label(found) {
+    const button = element("button", "", { className: "label", type: "button" });
+    button.append(shield("look", "#fff"), found.name);
     button.setAttribute("aria-label", `${found.name}. Why?`);
     button.setAttribute("aria-expanded", "false");
     // The label sits inside a link: a click on it explains, and never opens the link.
@@ -191,8 +247,10 @@
       clearTimeout(opening);
       if (open?.from === button && !open.isPinned) closeSoon();
     });
-    return host(button);
+    const made = host(button);
+    buttons.set(made, button);
+    return made;
   }
 
-  globalThis.ruzzhoundUI = { label, show, close, source, foot, link, mistake, shield, chevron, element };
+  globalThis.ruzzhoundUI = { label, mark, unmark, breathe, show, close, source, foot, link, mistake, shield, chevron, element };
 })();

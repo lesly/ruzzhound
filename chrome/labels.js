@@ -5,8 +5,10 @@
   // Opened from the window on a page where Ruzzhound does not work by itself: one look for each click, and no more.
   const isOnce = globalThis.ruzzhoundOnce === true;
   const { Sites, isList } = globalThis.Ruzzhound, ui = globalThis.ruzzhoundUI;
-  let sites = null, timer = 0, told = "", lastCount = 0, seen = new Map();
-  const known = new WeakMap();  // link: { href, found, label, times }
+  const PAUSE = 100;  // milliseconds between two looks at a page that keeps changing
+  let sites = null, timer = 0, lastLook = -PAUSE, told = "", lastCount = 0;
+  const fresh = new Set();  // parts of the page that are new
+  let known = new WeakMap();  // link: { href, found, label, times }
   const labels = new Map();  // label: link
 
   /** Also a picture that comes from the style sheet, or an empty link with a name that lies over a card. */
@@ -17,8 +19,12 @@
     const before = known.get(anchor);
     // The page drew the link again and our label went with it. Not for ever, or the two would fight.
     if (before?.href === anchor.href && (!before.found || before.label?.isConnected || !before.label || before.times > 20)) return before;
-    before?.label?.remove();
-    const found = sites.findLink(anchor.href, location.href);
+    if (before?.label) {
+      before.label.remove();
+      labels.delete(before.label);
+      ui.unmark(anchor);
+    }
+    const found = sites.findAnchor(anchor);
     const entry = { href: anchor.href, found, label: null, times: (before?.times ?? 0) + 1 };
     known.set(anchor, entry);
     // Never inside a text that somebody writes: the label would become part of it. A picture has no place for it.
@@ -33,40 +39,55 @@
     const isTwice = box && [...box.querySelectorAll("a[href]")].some((other) => other !== anchor && known.get(other)?.label?.isConnected
       && known.get(other).found.url === found.url);
     if (isTwice) return entry;
-    entry.label = ui.label(found, anchor);
+    entry.label = ui.label(found);
     labels.set(entry.label, anchor);
+    ui.mark(anchor, entry.label);
     // Chats show sources as small buttons with a fixed size. There and at a picture the label goes in front, in a line of text inside the link.
     const style = getComputedStyle(anchor);
     if (!hasText || style.overflowX !== "visible" || /inline-|flex|grid/.test(style.display)) anchor.before(entry.label); else anchor.prepend(entry.label);
     return entry;
   }
 
-  /** A label in front of a link stays behind when the page takes the link away. */
+  /** A label in front of a link stays behind when the page takes the link away. And the page can take only the label away. */
   function tidy() {
     for (const [label, anchor] of labels) {
       if (anchor.isConnected && label.isConnected) continue;
       label.remove();
       labels.delete(label);
+      ui.unmark(anchor);
+      if (anchor.isConnected) fresh.add(anchor);
     }
   }
 
-  function scan() {
+  /** Each listed page once, by address. */
+  const marked = () => new Map([...labels.values()].map((anchor) => known.get(anchor).found).map((found) => [found.url, found]));
+
+  function look() {
     timer = 0;
+    lastLook = performance.now();
     if (!sites) return;
     tidy();
-    const pages = new Map();
-    for (const anchor of document.querySelectorAll("a[href]")) {
-      const { found, label } = place(anchor);
-      // Only what has a label, because the window offers to show it.
-      if (label?.isConnected) pages.set(found.url, found);
+    const parts = [...fresh];
+    fresh.clear();
+    for (const part of parts) {
+      if (!part.isConnected) continue;
+      if (part.matches("a[href]")) place(part);
+      for (const anchor of part.querySelectorAll("a[href]")) place(anchor);
     }
-    seen = pages;
-    if (pages.size !== lastCount) {
-      lastCount = pages.size;
+    const count = labels.size ? marked().size : 0;
+    if (count !== lastCount) {
+      lastCount = count;
       // Fails after an update of the extension, until the page is loaded again.
-      try { chrome.runtime.sendMessage({ type: "labels", count: pages.size }).catch(() => {}); } catch { /* the same */ }
+      try { chrome.runtime.sendMessage({ type: "labels", count }).catch(() => {}); } catch { /* the same */ }
     }
-    if (/(^|\.)wikipedia\.org$/.test(location.hostname)) checkEditor();
+    if (isWikipedia) checkEditor();
+  }
+  const isWikipedia = /(^|\.)wikipedia\.org$/.test(location.hostname);
+
+  function lookAtAll() {
+    fresh.add(document.documentElement);
+    clearTimeout(timer);
+    look();
   }
 
   /** Tells somebody who edits an article that its text has a listed source. The text stays in the page. */
@@ -87,29 +108,59 @@
     });
   }
 
-  const later = () => { timer ||= setTimeout(scan, 300); };
-  if (!isOnce) new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
-  if (!isOnce) document.addEventListener("input", later, { capture: true, passive: true });
+  /** At once after a quiet moment, and then at most ten times a second. */
+  const later = () => { timer ||= setTimeout(look, Math.max(0, lastLook + PAUSE - performance.now())); };
+
+  /** Only what is new: a chat that types would otherwise make us read all its links again for each word. */
+  function changed(records) {
+    for (const { type, target, addedNodes } of records) {
+      if (type === "attributes") fresh.add(target);
+      for (const node of addedNodes) if (node.nodeType === Node.ELEMENT_NODE && node.className !== "ruzzhound") fresh.add(node);
+      // The text of a link can come after the link itself.
+      const anchor = addedNodes.length && target.closest?.("a[href]");
+      if (anchor) fresh.add(anchor);
+    }
+    if (fresh.size || labels.size) later();
+  }
+  if (!isOnce && isWikipedia) document.addEventListener("input", later, { capture: true, passive: true });
 
   function use(list) {
     if (!isList(list)) return;
     sites = new Sites(list);
-    for (const anchor of document.querySelectorAll("a[href]")) {
-      known.get(anchor)?.label?.remove();
-      known.delete(anchor);
+    for (const [label, anchor] of labels) {
+      label.remove();
+      ui.unmark(anchor);
     }
-    scan();
+    labels.clear();
+    known = new WeakMap();
+    lookAtAll();
   }
-  const ready = chrome.storage.local.get("list").then(({ list }) => use(list));
+  const saved = chrome.storage.local.get("list");
+
+  /**
+   * The list loads while the page still arrives. The first look waits for the page's text, not for its pictures, and not
+   * long: some pages send their text in pieces.
+   */
+  async function start() {
+    const readable = document.readyState === "loading" && new Promise((done) => {
+      document.addEventListener("DOMContentLoaded", done, { once: true });
+      setTimeout(done, 500);
+    });
+    const { list } = await saved;
+    await readable;
+    if (!sites) use(list);
+    new MutationObserver(changed).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+  }
+  if (!isOnce) start();
   chrome.storage.onChanged.addListener((changes, area) => { if (!isOnce && area === "local" && changes.list) use(changes.list.newValue); });
 
   /** For the window of the extension. */
   async function summary() {
-    await ready;
-    scan();
-    const networks = {};
-    for (const { name, code } of seen.values()) (networks[name] ??= { name, code, count: 0 }).count++;
-    return { marked: seen.size, networks: Object.values(networks).sort((a, b) => b.count - a.count) };
+    if (!sites) use((await saved).list);
+    lookAtAll();
+    const found = marked(), networks = {};
+    for (const { name, code } of found.values()) (networks[name] ??= { name, code, count: 0 }).count++;
+    return { marked: found.size, networks: Object.values(networks).sort((a, b) => b.count - a.count) };
   }
 
   /** Brings the next label of a network into view. */
@@ -118,7 +169,9 @@
     const places = [...labels].filter(([label, anchor]) => label.isConnected && known.get(anchor)?.found?.name === name).map(([label]) => label)
       .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
     const place = places[turn++ % places.length];
-    place?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!place) return;
+    ui.breathe(place);
+    place.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   globalThis.ruzzhoundLabels = { summary, go };
 })();

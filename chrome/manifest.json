@@ -6,8 +6,8 @@
   "description": "Labels links to documented Russian propaganda sites, with the proof. Checks if a page really comes from the newspaper it names.",
   "homepage_url": "https://ruzzhound.com",
   "minimum_chrome_version": "120",
-  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_popup": "popup.html", "default_title": "Ruzzhound" },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Ruzzhound", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
   "background": { "service_worker": "background.js" },
   "permissions": ["activeTab", "alarms", "declarativeNetRequestWithHostAccess", "scripting", "storage"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
@@ -26,7 +26,7 @@
         "https://www.google.al/search*", "https://www.google.ca/search*", "https://www.google.com.au/search*"
       ],
       "js": ["core.js", "ui.js", "labels.js"],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [{ "resources": ["warning.html", "art/bite.webp"], "matches": ["<all_urls>"], "use_dynamic_url": false }]
