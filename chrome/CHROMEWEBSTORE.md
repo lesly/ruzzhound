@@ -4,7 +4,9 @@ Last updated: 2026-12-18. Everything the developer dashboard asks for, ready to 
 
 Store page: https://chromewebstore.google.com/detail/ruzzhound-spot-russian-pr/bjggecedohlbinmpcakgfkicadkcplng
 
-The website and the README show Google's "Available in the Chrome Web Store" badge (`site/assets/chrome-web-store.png`, from https://developer.chrome.com/docs/webstore/branding). Google's rules for it: only its size may change, it always opens our page in the store, and it is not the main thing on a page. On the website its corners are rounded with CSS, on Lesly's ask of 2026-12-18; the file itself is unchanged. If Google objects, take `border-radius` off `.store img` in `site/assets/style.css`. Take it off if the extension ever leaves the store.
+The website and the README show Google's "Available in the Chrome Web Store" badge (`site/assets/chrome-web-store.png`, from https://developer.chrome.com/docs/webstore/branding). Google's rules for it: only its size may change, it always opens our page in the store, and it is not the main thing on a page. On the website its corners are rounded with CSS, on Lesly's ask of 2026-12-18; the file itself is unchanged. If Google objects, take `border-radius` off `.store img` in `site/assets/style.css`.
+
+The "Add to Chrome" buttons on the home page show Google's Chrome logo (`site/assets/chrome-logo.svg`, the file from google.com/chrome, unchanged), on Lesly's ask of 2026-12-18. Google offers its badge for this, not the logo by itself. If Google objects, put a neutral icon back. Take it off if the extension ever leaves the store.
 
 Change this file whenever the manifest, the look or the privacy text changes. `scripts/pack-extension.sh` makes the upload and leaves this file out.
 
