@@ -70,4 +70,4 @@ The code is [open source](https://github.com/lesly/ruzzhound). You don't have to
 
 Blocking connections is the part I could build first. But the war Russia runs against the rest of us is bigger than network traffic. There are fake news sites built to look like real ones, and networks of sites that publish thousands of articles a day, which researchers say are written less for people than for search engines and AI chatbots.
 
-I want to do more with Ruzzhound, and that side comes next. The first piece is here: a page that [finds links to those sites](../propaganda.html) on your own website or in Wikipedia. An extension for Chrome and a switch in the app are on their way. I'll write about them here.
+I want to do more with Ruzzhound, and that side has started. There is a page that [finds links to those sites](../propaganda.html) on your own website or in Wikipedia. Two more pieces are out now: [an extension for Chrome](https://chromewebstore.google.com/detail/ruzzhound-spot-russian-pr/bjggecedohlbinmpcakgfkicadkcplng) that puts a red label on those links while you read, and a switch in the app that blocks the sites themselves. I'll write more about them here.
