@@ -26,6 +26,8 @@
 .moon .nav { background: rgb(16 21 64 / 0.78); border-color: rgb(255 255 255 / 0.14); box-shadow: 0 8px 32px rgb(0 0 0 / 0.36); }
 .moon .button { color: var(--dark); background: var(--yellow); }
 .moon .button:hover { color: var(--dark); background: #fff; }
+.moon .button.alt { background: #fff; }
+.moon .button.alt:hover { color: var(--dark); background: var(--yellow); }
 .moon .hero-copy .button { box-shadow: 0 12px 32px rgb(0 0 0 / 0.36); }
 
 /* 1. Sky */

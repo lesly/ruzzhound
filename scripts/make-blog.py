@@ -237,6 +237,7 @@ def page(title, description, address, main, kind="website", extra="", sky="", cs
         <a href="../#limits">Limits</a>
         <a href="../#questions">Questions</a>
         <a href="./">Blog</a>
+        <a href="../#chrome">Chrome extension</a>
       </div>
       <div>
         <h2>The list</h2>

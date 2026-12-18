@@ -14,7 +14,6 @@
 .hero-copy { position: relative; z-index: 3; padding: 120px 24px 0; }
 .world h1 { max-width: none; font-size: 80px; line-height: 1.04; }
 .hero .lead { max-width: 680px; margin: 16px auto 0; color: #2b3350; }
-.hero .button { margin-top: 24px; }
 .hero .small-print { margin-top: 12px; color: #2b3350; }
 .stage { position: relative; z-index: 3; width: min(1136px, 100%); height: 560px; margin: 32px auto 0; }
 .screen { position: absolute; left: 50%; top: 0; width: 344px; padding: 12px; background: linear-gradient(#f4f6ff, #cfd8fb); border-radius: 32px; box-shadow: 0 32px 64px rgb(47 62 130 / 0.32), inset 0 1px 0 #fff; transform: translateX(-50%); }
@@ -134,8 +133,10 @@
 .night .final .inner { padding-top: 128px; }
 .final h2 { margin: 0; font-size: 80px; line-height: 1.04; }
 .final .lead { margin: 16px auto 0; }
-.world .final .button { margin-top: 24px; color: var(--ink); background: var(--yellow); }
+.world .final .button { color: var(--ink); background: var(--yellow); }
 .world .final .button:hover { background: #fff; }
+.world .final .button.alt { background: #fff; }
+.world .final .button.alt:hover { color: #151822; background: var(--yellow); }
 .sitter { position: absolute; left: 50%; bottom: 5vw; z-index: 2; width: 15vw; min-width: 160px; transform: translateX(-50%); }
 .world .soil { filter: saturate(0.7) brightness(0.6); }
 .under :focus-visible, .night :focus-visible { outline-color: var(--yellow); }
