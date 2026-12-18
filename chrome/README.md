@@ -2,6 +2,8 @@
 
 Puts a label in front of links to documented Russian propaganda sites, and tells you when a page calls itself a newspaper but has another address.
 
+[Get it in the Chrome Web Store](https://chromewebstore.google.com/detail/ruzzhound-spot-russian-pr/bjggecedohlbinmpcakgfkicadkcplng). It is free.
+
 ## What it does
 
 - **Labels** on Wikipedia, Google, Bing, DuckDuckGo, Claude, Copilot and You.com. Point at a label to see who named the site, with a link to the proof.

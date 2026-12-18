@@ -112,6 +112,16 @@
 .plain { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; color: rgb(255 255 255 / 0.8); }
 .plain li { padding: 24px; background: rgb(255 255 255 / 0.08); border-radius: 24px; }
 .plain strong { display: block; margin-bottom: 4px; font-size: 18px; line-height: 28px; color: #fff; }
+/* The Chrome extension. Its picture is the first one of the store listing (design/chrome-store/screenshot-1-links.png) without the headline. */
+.chrome { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: center; }
+.checks { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; color: rgb(255 255 255 / 0.84); }
+.checks li { position: relative; padding-left: 32px; }
+.checks li::before { content: ""; position: absolute; left: 6px; top: 4px; width: 7px; height: 12px; border: solid var(--yellow); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.chrome .store { margin-top: 32px; }
+.chrome .fine { margin-top: 16px; font-size: 14px; line-height: 20px; color: rgb(255 255 255 / 0.72); }
+.chrome figure { margin: 0; }
+.chrome figure img { width: 100%; border-radius: 28px; box-shadow: 0 24px 56px rgb(0 0 0 / 0.4); }
+.chrome figcaption { margin-top: 12px; font-size: 12px; line-height: 16px; color: rgb(255 255 255 / 0.64); }
 .paper { display: grid; grid-template-columns: 1fr 1.8fr; gap: 48px; padding: 48px; color: var(--ink); background: #fbf6ea; border-radius: 40px; }
 .paper .text-link:hover { color: var(--blue); }
 .paper details { background: none; border: 0; border-bottom: 1px solid #e3dbc8; border-radius: 0; }
@@ -177,7 +187,8 @@
   .tagline { padding: 112px 24px; }
   .tagline p { font-size: 40px; }
   .tagline br { display: none; }
-  .steps, .limits, .paper { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .steps, .limits, .chrome, .paper { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .chrome figure img { border-radius: 20px; }
   .steps li { max-width: 360px; }
   .paper { gap: 16px; padding: 32px 24px; border-radius: 32px; }
   .final { padding-bottom: 400px !important; }
