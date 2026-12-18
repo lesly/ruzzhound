@@ -107,7 +107,7 @@
 
 /* 5. The night section: only its light parts */
 .moon .steps h3::before { color: var(--dark); }
-.moon .steps .shot { filter: brightness(0.86); }
+.moon .steps .shot, .moon .chrome figure img { filter: brightness(0.86); }
 .moon .paper { background: #161c50; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
 .moon .paper details { background: none; border-color: #2f3874; }
 .moon .paper summary:hover { color: var(--blue); }

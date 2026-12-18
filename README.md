@@ -39,7 +39,9 @@ Puts a red label on links to documented Russian propaganda sites, so you see it 
 
 It does not judge if a story is true, and a page without a label is not proven to be fine.
 
-It is waiting for Google's review before it opens in the Chrome Web Store. Until then you can [try it from the source](chrome/README.md#try-it-from-the-source). The code is in [`chrome/`](chrome).
+<a href="https://chromewebstore.google.com/detail/ruzzhound-spot-russian-pr/bjggecedohlbinmpcakgfkicadkcplng"><img src="site/assets/chrome-web-store.png" width="206" alt="Available in the Chrome Web Store"></a>
+
+It is free. The code is in [`chrome/`](chrome), and you can also [try it from the source](chrome/README.md#try-it-from-the-source).
 
 ## What the Mac app does
 

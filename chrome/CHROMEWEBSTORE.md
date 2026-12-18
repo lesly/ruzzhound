@@ -1,6 +1,10 @@
 # Chrome Web Store: Ruzzhound
 
-Last updated: 2026-12-17. Everything the developer dashboard asks for, ready to copy. Status: submitted for review on 2026-12-17. It does not publish itself after approval. Item ID: `bjggecedohlbinmpcakgfkicadkcplng`.
+Last updated: 2026-12-18. Everything the developer dashboard asks for, ready to copy. Status: version 1.0.0 is public in the store since 2026-12-18 (submitted for review on 2026-12-17). A new version does not publish itself after approval. Item ID: `bjggecedohlbinmpcakgfkicadkcplng`.
+
+Store page: https://chromewebstore.google.com/detail/ruzzhound-spot-russian-pr/bjggecedohlbinmpcakgfkicadkcplng
+
+The website and the README show Google's "Available in the Chrome Web Store" badge (`site/assets/chrome-web-store.png`, from https://developer.chrome.com/docs/webstore/branding). Google's rules for it: only its size may change, it always opens our page in the store, and it is not the main thing on a page. Take it off if the extension ever leaves the store.
 
 Change this file whenever the manifest, the look or the privacy text changes. `scripts/pack-extension.sh` makes the upload and leaves this file out.
 

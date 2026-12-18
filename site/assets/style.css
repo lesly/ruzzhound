@@ -75,6 +75,12 @@ h3 { font-size: 18px; line-height: 28px; font-weight: 700; }
 .button svg { width: 20px; height: 20px; fill: currentColor; }
 .button.small { padding: 12px 20px; font-size: 14px; line-height: 20px; }
 
+/* Google's badge for the Chrome Web Store. Its rules: only its size may change, and it always opens our page in the store. */
+.store { display: inline-block; border-radius: 4px; transition: transform 500ms var(--curve); }
+.store:hover { transform: translateY(-2px); }
+.store:active { transform: scale(0.98); }
+.store img { width: 212px; }
+
 /* Sections */
 main > section { max-width: 1120px; margin: 0 auto; padding: 96px 24px 0; }
 .lead { max-width: 680px; margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--muted); }
@@ -240,5 +246,5 @@ footer :focus-visible { outline-color: var(--yellow); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; }
   .js .reveal { transform: none; }
-  .button:hover, .button:active { transform: none; }
+  .button:hover, .button:active, .store:hover, .store:active { transform: none; }
 }

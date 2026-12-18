@@ -3,6 +3,7 @@
 .box:first-of-type { margin-top: 64px; }
 .page .box h2 { margin-top: 0; font-size: 30px; line-height: 36px; }
 .box > p { max-width: 680px; }
+.box > .store { margin-top: 20px; }
 .drop { position: relative; display: grid; justify-items: center; gap: 4px; margin-top: 24px; padding: 32px 16px; text-align: center; color: var(--muted); background: #f3f6ff; border: 2px dashed #9fb4e6; border-radius: 16px; cursor: pointer; transition: border-color 300ms var(--curve), background-color 300ms var(--curve); }
 .drop strong { color: var(--ink); }
 .drop span { font-size: 14px; line-height: 20px; }
