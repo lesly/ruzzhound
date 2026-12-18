@@ -74,11 +74,11 @@ h3 { font-size: 18px; line-height: 28px; font-weight: 700; }
 .button:active { transform: scale(0.98); }
 .button svg { width: 20px; height: 20px; fill: currentColor; }
 .button.small { padding: 12px 20px; font-size: 14px; line-height: 20px; }
-/* The Chrome extension, beside a download button: white, with the puzzle piece of Chrome's extensions in blue */
-.button.alt { color: #151822; background: #fff; }
-.button.alt svg { fill: #1a73e8; transition: fill 300ms var(--curve); }
-.button.alt:hover { color: #fff; background: var(--blue); }
-.button.alt:hover svg { fill: currentColor; }
+/* The Chrome extension, beside a download button: white, with Google's Chrome logo (Lesly's call, 2026-12-18). The logo keeps its colors,
+   so the button stays light when the pointer is on it. */
+.button.alt, .button.alt:hover { color: #151822; background: #fff; }
+.button.alt:hover { background: #dfe9ff; }
+.button img { width: 20px; height: 20px; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 .actions .button, .final .actions .button { margin-top: 0; }
 

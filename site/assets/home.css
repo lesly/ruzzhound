@@ -136,7 +136,7 @@
 .world .final .button { color: var(--ink); background: var(--yellow); }
 .world .final .button:hover { background: #fff; }
 .world .final .button.alt { background: #fff; }
-.world .final .button.alt:hover { color: #151822; background: var(--yellow); }
+.world .final .button.alt:hover { color: #151822; background: #dfe9ff; }
 .sitter { position: absolute; left: 50%; bottom: 5vw; z-index: 2; width: 15vw; min-width: 160px; transform: translateX(-50%); }
 .world .soil { filter: saturate(0.7) brightness(0.6); }
 .under :focus-visible, .night :focus-visible { outline-color: var(--yellow); }

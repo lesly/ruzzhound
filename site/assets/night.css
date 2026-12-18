@@ -27,7 +27,7 @@
 .moon .button { color: var(--dark); background: var(--yellow); }
 .moon .button:hover { color: var(--dark); background: #fff; }
 .moon .button.alt { background: #fff; }
-.moon .button.alt:hover { color: var(--dark); background: var(--yellow); }
+.moon .button.alt:hover { color: var(--dark); background: #dfe9ff; }
 .moon .hero-copy .button { box-shadow: 0 12px 32px rgb(0 0 0 / 0.36); }
 
 /* 1. Sky */
