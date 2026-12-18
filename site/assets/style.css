@@ -74,12 +74,19 @@ h3 { font-size: 18px; line-height: 28px; font-weight: 700; }
 .button:active { transform: scale(0.98); }
 .button svg { width: 20px; height: 20px; fill: currentColor; }
 .button.small { padding: 12px 20px; font-size: 14px; line-height: 20px; }
+/* The Chrome extension, beside a download button: white, with the puzzle piece of Chrome's extensions in blue */
+.button.alt { color: #151822; background: #fff; }
+.button.alt svg { fill: #1a73e8; transition: fill 300ms var(--curve); }
+.button.alt:hover { color: #fff; background: var(--blue); }
+.button.alt:hover svg { fill: currentColor; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.actions .button, .final .actions .button { margin-top: 0; }
 
-/* Google's badge for the Chrome Web Store. Its rules: only its size may change, and it always opens our page in the store. */
-.store { display: inline-block; border-radius: 4px; transition: transform 500ms var(--curve); }
+/* Google's badge for the Chrome Web Store. It always opens our page in the store. Lesly asked for round corners (2026-12-18). */
+.store { display: inline-block; border-radius: 14px; transition: transform 500ms var(--curve); }
 .store:hover { transform: translateY(-2px); }
 .store:active { transform: scale(0.98); }
-.store img { width: 212px; }
+.store img { width: 212px; border-radius: 14px; box-shadow: 0 0 0 1px #dadce0; }
 
 /* Sections */
 main > section { max-width: 1120px; margin: 0 auto; padding: 96px 24px 0; }
