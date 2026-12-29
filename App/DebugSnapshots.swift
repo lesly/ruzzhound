@@ -26,6 +26,7 @@ enum DebugSnapshots {
             event(3, 95, nil, .gray, nil, "203.0.113.9", port: 443, data: true, count: 6),
             event(4, 41, "Weather Bar", .systemBlue, "ads.weatherbar.example", "203.0.113.77", port: 80, count: 14),
             event(6, 9, "Example Browser", .systemIndigo, "france.pravda.example", "203.0.113.5", port: 443, network: "Pravda network"),
+            event(7, 2, nil, .gray, nil, "203.0.113.21", port: 443, data: false),
             event(5, 2, "Photo Filters", .systemPurple, "stats.photofilters.example", "203.0.113.21", port: 443, count: 2),
         ]
     }()

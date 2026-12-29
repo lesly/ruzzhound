@@ -23,7 +23,8 @@ struct LogView: View {
     @State private var blocking: BlockedEvent?
 
     var body: some View {
-        let rows = rows
+        let sources = model.events.likelySources()
+        let rows = rows(sources: sources)
         VStack(alignment: .leading, spacing: 14) {
             summary
             VStack(spacing: 0) {
@@ -36,7 +37,7 @@ struct LogView: View {
                         LazyVStack(spacing: 0) {
                             ForEach(Array(rows.enumerated()), id: \.element.id) { index, event in
                                 LogRow(
-                                    model: model, event: event, isShaded: index % 2 == 1, report: { reporting = event },
+                                    model: model, event: event, source: sources[event.id], isShaded: index % 2 == 1, report: { reporting = event },
                                     unblock: { unblocking = event }, block: { blocking = event })
                             }
                         }
@@ -74,7 +75,7 @@ struct LogView: View {
     }
 
     /// Newest first.
-    private var rows: [BlockedEvent] {
+    private func rows(sources: [Int: BlockedEvent]) -> [BlockedEvent] {
         let search = filter.search.trimmingCharacters(in: .whitespaces)
         var isReported: [String: Bool] = [:]
         return model.events.reversed().filter { event in
@@ -91,7 +92,7 @@ struct LogView: View {
                 isReported[path] = known
                 if !known { return false }
             }
-            return search.isEmpty || [event.app, event.destination, event.address, event.country?.name, event.network, event.purpose]
+            return search.isEmpty || [event.app, sources[event.id]?.app, event.destination, event.address, event.country?.name, event.network, event.purpose]
                 .contains { $0?.localizedCaseInsensitiveContains(search) == true }
         }
     }
@@ -182,6 +183,8 @@ private struct LogHeader: View {
 private struct LogRow: View {
     @ObservedObject var model: AppModel
     let event: BlockedEvent
+    /// For a row of packets: the blocked connection it most likely belongs to.
+    let source: BlockedEvent?
     let isShaded: Bool
     let report: () -> Void
     let unblock: () -> Void
@@ -211,16 +214,21 @@ private struct LogRow: View {
     /// Clicking an app shows it in Finder, so people can look at it, or delete it.
     @ViewBuilder private var app: some View {
         let label = HStack(spacing: 9) {
-            BlockedAppIcon(event: event, size: 24)
-            Text(event.appLabel ?? "Unknown").fontWeight(.medium).lineLimit(1)
-                .foregroundStyle(event.app == nil ? Color.inkMuted : Color.ink)
+            BlockedAppIcon(event: source ?? event, size: 24)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(event.appLabel ?? source?.appLabel ?? "Unknown").fontWeight(.medium).lineLimit(1)
+                    .foregroundStyle(event.app == nil && source == nil ? Color.inkMuted : Color.ink)
+                if source != nil { Text("probably").font(.system(size: 11)).foregroundStyle(Color.inkMuted) }
+            }
         }
         .padding(.trailing, 10)
         if let file = event.appFile {
             Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: { label.contentShape(Rectangle()) }
                 .buttonStyle(.plain).help("Show in Finder: \(file.path)").accessibilityHint("Shows the app in Finder")
         } else {
-            label.help(event.appPath.map { "No longer at \($0)" } ?? "")
+            label.help(source == nil
+                ? event.appPath.map { "No longer at \($0)" } ?? "Packets carry no app name."
+                : "Packets carry no app name. This app tried to reach the same address at about the same time.")
         }
     }
 

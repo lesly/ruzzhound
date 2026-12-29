@@ -118,6 +118,25 @@ public struct BlockedEvent: Codable, Equatable, Sendable, Identifiable {
     }
 }
 
+extension Sequence where Element == BlockedEvent {
+    /// The connection that a row of packets most likely belongs to, by the id of that row. Packets carry no app name, but a
+    /// first packet can leave while the connection filter still decides, and then one attempt gives two rows, in any order.
+    /// Rows stay out when two apps tried the same address at that time.
+    public func likelySources() -> [Int: BlockedEvent] {
+        let connections = Dictionary(grouping: filter { $0.kind == .connection && $0.app != nil }, by: \.address)
+        var sources: [Int: BlockedEvent] = [:]
+        for packet in self where packet.kind == .packet && packet.app == nil {
+            func distance(_ other: BlockedEvent) -> TimeInterval { abs(other.date.timeIntervalSince(packet.date)) }
+            let matches = (connections[packet.address] ?? []).filter {
+                $0.transport == packet.transport && $0.port == packet.port && distance($0) < BlockLog.mergeWindow
+            }
+            guard Set(matches.map { $0.appPath ?? $0.app }).count == 1 else { continue }
+            sources[packet.id] = matches.min { distance($0) < distance($1) }
+        }
+        return sources
+    }
+}
+
 /// Blocked events and today's totals, kept for 7 days and at most 1,000 rows.
 public struct BlockLog: Codable, Equatable, Sendable {
     public static let maxEvents = 1000

@@ -102,6 +102,23 @@ import Testing
         #expect(log.events.count == 1 && log.events[0].outcome == "Cut off while sending data")
     }
 
+    @Test func findsTheAppBehindPackets() {
+        func row(_ id: Int, _ app: String?, after: TimeInterval = 0, address: String = "77.88.8.8", port: UInt16 = 443) -> BlockedEvent {
+            BlockedEvent(
+                id: id, kind: app == nil ? .packet : .connection, date: start + after, app: app, address: address,
+                country: .russia, transport: 6, port: port)
+        }
+        // The packet can come first or last.
+        #expect([row(1, nil), row(2, "Mail", after: 0.1)].likelySources()[1]?.app == "Mail")
+        #expect([row(1, "Mail"), row(2, nil, after: 30)].likelySources()[2]?.app == "Mail")
+        #expect([row(1, "Mail"), row(2, "Mail", after: 9), row(3, nil, after: 10)].likelySources()[3]?.id == 2)
+        // Another time, address or port, or two apps at once: nobody knows.
+        #expect([row(1, "Mail"), row(2, nil, after: 60)].likelySources().isEmpty)
+        #expect([row(1, "Mail"), row(2, nil, address: "77.88.8.1")].likelySources().isEmpty)
+        #expect([row(1, "Mail"), row(2, nil, port: 80)].likelySources().isEmpty)
+        #expect([row(1, "Mail"), row(2, "Safari"), row(3, nil)].likelySources().isEmpty)
+    }
+
     @Test func marksCommandLineTools() {
         func label(_ path: String?) -> String? {
             BlockedEvent(kind: .connection, app: "curl", appPath: path, address: "77.88.8.8", country: .russia, transport: 6).appLabel
